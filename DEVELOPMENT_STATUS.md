@@ -153,7 +153,7 @@ The opening scene ("Arrival", the first two Dungeon Master screens) is narrated 
 
 ## Continuity notes for future sessions
 
-- **Published on davyschroeder.nl** at `/chronicles-of-aether/` (Cloudflare, deployed on every push to `main` of the `davyschroeder/davyschroeder.nl` repository). To publish a new version: in that repository run `sh tools/sync-chronicles.sh` (builds this branch and copies `dist/`), then `python3 tools/build.py`, then commit and push. Keep the folder name: visitors' saves belong to that address.
+- **Published on davyschroeder.nl** at `/chronicles-of-aether/` (Cloudflare, deployed on every push to `main` of the `davyschroeder/davyschroeder.nl` repository). The website builds the `main` branch of this repository. To publish a new version: bring `main` up to date with the work (`git push origin HEAD:main` from the development branch), then in the website repository run `sh tools/sync-chronicles.sh` (builds `main` and copies `dist/`), then `python3 tools/build.py`, then commit and push. Keep the folder name: visitors' saves belong to that address.
 
 - Content ids are stable: flags such as `bell_rang`, `lira_fate`, `maren_forgets`, `corvin_fate`, `ysolt_outcome`, `hawks_help`, `rescued_count`, `halric_named`, `heart_touched`, `prologue_complete` are referenced by later-act design and saves — do not rename.
 - Add new content in `src/data/**` and run `npm test`: the content test catches broken references.
