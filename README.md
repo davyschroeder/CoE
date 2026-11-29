@@ -22,6 +22,7 @@ npm run build        # type-check and build a static bundle into dist/
 npm run preview      # serve the built bundle locally (http://localhost:4173)
 npm test             # run the automated test suite (rules, content, combat AI, saves, full prologue playthrough)
 npm run typecheck    # TypeScript only
+node tools/smoke.cjs # after a build: plays the game in Chromium and checks the known pitfalls (also runs on GitHub for every push)
 ```
 
 The build in `dist/` is fully static (relative paths), so it can be opened from any static web server or wrapped later in a desktop shell (Electron/Tauri) for Windows and Linux packages.
@@ -102,6 +103,7 @@ tests/         Vitest suites, incl. end-to-end Prologue and Act I playthroughs a
 ## Documentation
 
 - `UPDATE_RULES.md` — **read first when making an update** (rules learned from earlier updates, and the checks to run)
+- `HANDOFF.md` — the shared logbook between Claude and ChatGPT: who is working on what, what changed, what needs checking
 
 - `STORY_BIBLE.md` — world, history, factions, companions, the six-act plot and endings (canon reference)
 - `GAME_DESIGN.md` — rules, systems, AI, content formats and how they fit together

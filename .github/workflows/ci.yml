@@ -1,0 +1,48 @@
+# Checks every push on every branch: types, all tests, the build, and a browser smoke test that plays the game
+# (character creation, exploration HUD, world map, a whole fight, autosave/Continue, phone taps).
+# Screenshots of the smoke test are attached to each run as the artifact "smoke-shots".
+# The result shows next to every commit and pull request; see HANDOFF.md for how Claude and ChatGPT use it.
+name: CI
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install
+        run: npm ci --no-audit --no-fund
+      - name: Type check
+        run: npx tsc --noEmit
+      - name: Tests
+        run: npm test
+      - name: Build
+        run: npm run build
+      - name: Install browser
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Browser smoke test
+        run: node tools/smoke.cjs | tee smoke-report.txt
+      - name: Summary
+        if: always()
+        run: |
+          { echo '## Browser smoke test'; echo '```'; cat smoke-report.txt 2>/dev/null || echo 'did not run'; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: smoke-shots
+          path: smoke-shots/
+          retention-days: 14

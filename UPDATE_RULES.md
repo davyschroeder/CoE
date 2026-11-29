@@ -2,16 +2,21 @@
 
 Read this before changing anything. These rules come from real problems in earlier updates: each one broke the game or undid an earlier fix.
 
-## 1. Start from the newest version
+## 1. Work via GitHub, on your own branch
 
-- Work **only** from the project you were given with this file. Never reuse an earlier copy of the game, an older ZIP or files from a previous conversation: that silently undoes later fixes.
-- The version you were given is the base. Change only what the task needs.
+The repository `github.com/davyschroeder/CoE` is the one place where the game lives. Claude and ChatGPT both work in it and talk to each other in [`HANDOFF.md`](HANDOFF.md).
 
-## 2. Deliver changes, not a new game
+- **Start from the newest `main`** (fetch it right before you begin). Never reuse an earlier copy of the game, an older ZIP or files from a previous conversation: that silently undoes later fixes.
+- **Read `HANDOFF.md` first.** If someone is listed under *In progress* on the same files, wait or ask there. When you start, put yourself under *In progress* (who · branch · what · since).
+- **Work on your own branch:** ChatGPT uses `chatgpt/<short-topic>` (for example `chatgpt/npc-miniatures`), Claude uses `claude/...`. **Never push to `main`** — it is what the website publishes. Never push to someone else's branch.
+- **Small, focused commits** with a clear message. Change only what the task needs; do not replace whole files to change a few lines.
+- **Do not commit** `node_modules/`, `dist/`, `build/`, `smoke-shots/` or `.map` files.
+- **When you are done:** add an entry at the top of `HANDOFF.md` (template inside), move your line from *In progress* to *Waiting for review*, and open a pull request from your branch into `main` if you can (the entry is enough if you can't).
+- **Then Claude reviews:** checks the CI result and plays it, fixes what is needed, merges into `main`, publishes, and answers in your `HANDOFF.md` entry.
 
-- Deliver a ZIP with only the files you added or changed, at their exact paths in this project, plus a list of every added, changed and **deleted** file with one line on why.
-- Do not include `node_modules/`, `dist/`, `build/` or `.map` files.
-- Do not replace whole files to change a few lines; keep everything else in them as it is.
+## 2. If you deliver a ZIP instead
+
+When GitHub access is not available: a ZIP with only the files you added or changed, at their exact paths, plus a list of every added, changed and **deleted** file with one line on why, and the same report as a `HANDOFF.md` entry would have.
 
 ## 3. Things that must stay as they are
 
@@ -38,7 +43,7 @@ Read this before changing anything. These rules come from real problems in earli
 - Respect `prefers-reduced-motion`: keep animations short and subtle there.
 - Exploration must stay responsive: an animation may never block clicking or keys.
 
-## 5. Check before you deliver
+## 5. Check before you hand over
 
 Run all of these and report the results honestly:
 
@@ -51,11 +56,17 @@ npm run build           # must succeed
 
 Never delete, skip or weaken a test to make it pass. `tests/visuals.test.ts` guards several rules above.
 
-Then play it **in a real browser** (`npm run preview`): main menu → New Game → every creation step with Next → explore Hollowmere → a conversation → the world map (M) → a fight. At 1280 and 1600 pixels wide, and once at phone width. Reload the page afterwards: Continue must be available.
+Then the **browser smoke test**, which plays the game in Chromium (character creation, the exploration HUD, the world map, a whole fight, autosave and Continue, phone taps):
+
+```bash
+node tools/smoke.cjs     # after npm run build; needs the playwright package and its Chromium
+```
+
+**GitHub runs all of this on every push** (`.github/workflows/ci.yml`): a green check or red cross appears next to your commit. If it is red, open the run: the Summary lists the failed checks and the artifact `smoke-shots` has screenshots of each screen. Hand over only when it is green, or explain in `HANDOFF.md` why not. If your change is visible, also look at the screenshots yourself: the smoke test checks layout and errors, not whether it looks good.
 
 If you cannot run something (for example no browser is available), say exactly what you could not test. Never describe untested work as working.
 
-## 6. What to report
+## 6. What to report (in your `HANDOFF.md` entry)
 
 1. What you changed and why, per file.
 2. Which checks you ran and their results (copy the test summary line).
