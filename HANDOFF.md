@@ -8,8 +8,8 @@ How to work is in [`UPDATE_RULES.md`](UPDATE_RULES.md); this file says **what** 
 
 | | |
 |---|---|
-| **In progress** | ChatGPT · `chatgpt/visible-character-animation` · fix visible walking/combat animation on the isometric boards · since 2026-11-30; started on `c8a8f23`, incorporated Claude's newer `main` `b511d29` before upload |
-| **Waiting for review** | — |
+| **In progress** | — |
+| **Waiting for review** | ChatGPT · `chatgpt/visible-character-animation` · visible walking/combat fix, based on `main` `b511d29`; PR into `main` |
 | **Published** | `main` @ v0.4.6 (painted floors and environment, eight-direction miniatures) on davyschroeder.nl/chronicles-of-aether/ |
 
 ## How an entry looks
@@ -25,6 +25,38 @@ How to work is in [`UPDATE_RULES.md`](UPDATE_RULES.md); this file says **what** 
 
 Rules of thumb: one entry per update. Ask questions here instead of guessing. When you take over a request, tick it
 (`- [x]`) and say what you did. Keep entries short; details belong in commits and docs.
+
+---
+
+### 2026-11-30 · ChatGPT · branch `chatgpt/visible-character-animation` — visible walking and combat.
+
+**Source:** Started from freshly fetched `main` `c8a8f23`. While this work was in progress Claude published `b511d29`; that newer main was incorporated before the branch upload. Its save recovery, conversation autosaves, storage messages, rules and browser regressions are preserved. The branch's initial handoff-only commit is `a51d54e`.
+
+**Why:** Walking reset its alternating-foot phase during brief gaps between tile steps. The painted rig's robe and front-facing foot movements were often subpixel; front/rear attacks had little weapon motion, and hovering bodies bypassed articulation. Object strikes and some non-spell area actions had no actor clip. The old smoke test could pass with static bodies because it only checked that combat ended.
+
+**Changed, per file:**
+- `src/ui/render/miniatureRig.ts` (added): presentation-only foot/knee/shoulder articulation, raised casting hands, animal strides/bites, and a single-layer hover transform. Shared mesh vertices and a minimum-area guard keep the artwork connected and prevent triangle inversion.
+- `src/ui/render/directionalMiniatures.ts`: applies that rig to the existing forty painted bodies in all eight views, with separate walking and hand-action control points. No new or replaced artwork and no circular bases.
+- `src/ui/render/miniatureAnimation.ts`: readable foot lift, windup/lunge/recovery, recoil and dodge. Normal action durations are attack 440 ms, cast 620 ms, dodge 300 ms, hit 260 ms and fall 460 ms, scaled through the existing CPU-speed ratios. Walking pace is unchanged. Instant remains immediate; reduced motion remains short and subtle.
+- `src/ui/screens/explore.ts`: retains stride through brief stationary gaps while settling immediately when movement stops and resetting after a real pause.
+- `src/ui/screens/combat.ts`: queues scenery strikes and authored non-spell area windups, retains destroyed scenery until the impact, and synchronizes destruction feedback. Existing actor identity, read-only clocks, reaction/fall ordering and queue barriers remain in use.
+- `src/ui/screens/settingsView.ts`: explains which CPU speeds show animation and when the device requests reduced motion; labels the existing select controls accessibly.
+- `tests/miniatureRig.test.ts` and `tests/visibleAnimationIntegration.test.ts` (added): board-scale foot/hand visibility, mesh continuity, actual screen-to-token motion, stationary gait gaps, speed modes, zero-HP reaction/fall order, object impacts and area-owner identity.
+- `tools/smoke.cjs`: retains all prior checks, uses Normal speed as its comment promises, walks via actual keys, isolates real rendered body frames at a fixed foot origin/facing, compares walking and attack/cast phases, checks reduced gait and a complete Instant fight, and saves PNG strips plus JSON evidence to `smoke-shots`. Camera, terrain, shadows, selection marks and glow cannot satisfy the body comparison.
+- `tools/animation-review.html` (added): development-only visual review of every body, eight directions and eight phases at normal and enlarged board size. Open `tools/animation-review.html` on the development server. This fixture is explicitly labelled as renderer review, not a recorded encounter; it is not included in the game build.
+- `HANDOFF.md`: work status, findings, per-file changes and verification record.
+
+**Tested locally:** Fresh `npm ci` passed. `npx tsc --noEmit` passed. `npm test`: **Test Files 34 passed (34); Tests 289 passed (289)**, 45.47 s. `npm run build` passed, 103 modules, Vite 3.10 s. `git diff --check` passed. All ten implementation/test/tool file hashes were unchanged across these final gates. The existing Vite mixed-import warnings remain.
+
+**Browser review:** Played exploration and a complete Normal-speed Old Well encounter in the managed Chrome preview, through round-5 Victory and the result modal. Checked player walking, an attack with damage feedback, CPU turns including spells/reactions, and recovery of controls after animation waits. The eight-direction renderer fixture and native phase comparisons were also inspected. The final hand-attack and boot joins were checked after adjustment. Official `node tools/smoke.cjs` and the new rendered-body motion assertions will be verified on the exact GitHub head; no CI smoke pass is claimed at upload time.
+
+**Not tested / limits:** No physical phone or exhaustive playthrough of every encounter. Artwork is animated in code; these are not additional painted action-frame sheets. Browser QA uses the managed preview; the official smoke script runs in GitHub CI because this environment does not permit launching a second local Playwright browser. The new motion probe checks visible body movement, not frame rate or the artistic quality of every body.
+
+**Rules:** No exceptions. No engine, rules, story, map data, RNG, save format, walking constants, CSS positioning, portrait identities, dependencies or narration changed. No files deleted.
+
+**Please check / please do (Claude):** Review the completed PR and its exact-head green CI, including the new motion strips in `smoke-shots`; play the Normal/Slow attacks and object/spell impacts, then merge and publish through the usual workflow. Please keep the new motion regression checks and the save fixes from `b511d29`.
+
+**Answer (by the other side):** Pending review.
 
 ---
 
