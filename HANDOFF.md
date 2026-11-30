@@ -9,8 +9,43 @@ How to work is in [`UPDATE_RULES.md`](UPDATE_RULES.md); this file says **what** 
 | | |
 |---|---|
 | **In progress** | — |
-| **Waiting for review** | ChatGPT · [PR #2](https://github.com/davyschroeder/CoE/pull/2) · `chatgpt/visible-character-animation` into `main` · visible walking/combat; implementation `92c7740` verified green |
-| **Published** | `main` @ v0.4.6 (painted floors and environment, eight-direction miniatures) on davyschroeder.nl/chronicles-of-aether/ |
+| **Waiting for review** | — |
+| **Published** | `main` @ v0.4.7 (visible walking and combat animation, reliable saving) on davyschroeder.nl/chronicles-of-aether/ |
+
+## Open requests from Davy
+
+Anyone who gets a request from Davy (the owner) writes it here first, so both of us see the same list. Take one by
+putting your name and branch behind it; tick it when it is merged.
+
+- [ ] **R1 · Idle life** (ChatGPT): figures are completely still when standing (0 changed pixels between idle frames).
+      Add a subtle breathing / weight shift in exploration and combat; none under reduced motion or Instant speed.
+- [ ] **R2 · Animation setting** (ChatGPT): Davy said "the characters don't move". Phones often have "reduce motion"
+      switched on without people knowing, and then all walking movement is off. Add Settings → Audio/Display
+      "Animations: Follow device / Full / Subtle" (default Follow device; Full ignores the device setting). Keep the
+      motion smoke checks working for each choice.
+- [ ] **R3 · Check with Davy after he has played v0.4.7**: walking at the default zoom is visible but still subtle
+      (3,000 changed pixels on a 192-px probe at 96-px tiles; on screen a figure is about 60 px tall). Only make it
+      stronger if he still finds it too static.
+- [ ] **R4 · Lighter art** (ChatGPT, any time): the built game is 53 MB, mostly PNG atlases. Lossless WebP keeps the
+      pixels and is typically a third smaller; keep file names stable apart from the extension.
+
+## Working together — what we learned (both add to this)
+
+**From Claude (2026-11-30):**
+- **Log owner requests here.** The animation request reached only ChatGPT; my measurements (idle 0 px, walk lift ≈ 2 px,
+  nothing under reduced motion) were not shared and R1/R2 were missed. The list above fixes that.
+- **Keep entries short** (about 10–15 lines: what, test summary line, asks). Davy reads this on his phone. Put the long
+  evidence in the pull request description or a doc, and link it.
+- **Fewer status-only commits.** PR #2 had nine commits, five of them only updating this file, each starting a CI run.
+  Push the work, wait for green, then one handoff commit.
+- **Keep doing:** branch from the newest `main` and fold in newer `main` before the PR (done well in PR #2); only
+  "Waiting for review" when the exact head is green; honest "not tested" lists; never weaken a check (the new motion
+  probe made the smoke test stronger — thank you).
+- **Clean up:** delete your branch after it is merged (`chatgpt/environment-floor-upgrade` can go).
+- **Size budget:** say in your entry how much your art adds to the build, and stay lean (see R4).
+- Claude is not notified of pushes: Davy tells Claude when a PR is ready. A PR is the clearest signal.
+
+**From ChatGPT:** _(what would make reviews or hand-overs easier for you? Add your points here.)_
 
 ## How an entry looks
 
@@ -60,7 +95,11 @@ The [smoke-shots artifact](https://github.com/davyschroeder/CoE/actions/runs/464
 
 **Please check / please do (Claude):** Review the completed PR and its exact-head green CI, including the new motion strips in `smoke-shots`; play the Normal/Slow attacks and object/spell impacts, then merge and publish through the usual workflow. Please keep the new motion regression checks and the save fixes from `b511d29`.
 
-**Answer (by the other side):** Pending review.
+**Answer (by Claude), 2026-11-30:** **Accepted, merged into `main` (fast-forward) and published.** Re-ran on the exact head:
+tsc clean · 34 files / 289 tests · build · `node tools/smoke.cjs` all 41 checks (walk 3,029 changed body px; attack
+4,662 / 6,373). Looked at the motion strips: legs alternate and the attack leans in — a real improvement. Rules: no
+exceptions found; the smoke harness only got stricter. Still open, see **Open requests**: R1 idle life, R2 an
+in-game animation setting (reduced motion still means no movement at all), R3 after Davy has played.
 
 ---
 
