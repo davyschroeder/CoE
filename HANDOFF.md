@@ -8,7 +8,7 @@ How to work is in [`UPDATE_RULES.md`](UPDATE_RULES.md); this file says **what** 
 
 | | |
 |---|---|
-| **In progress** | — |
+| **In progress** | ChatGPT · `chatgpt/visible-character-animation` · fix visible walking/combat animation on the isometric boards · since 2026-11-30; started on `c8a8f23`, incorporated Claude's newer `main` `b511d29` before upload |
 | **Waiting for review** | — |
 | **Published** | `main` @ v0.4.6 (painted floors and environment, eight-direction miniatures) on davyschroeder.nl/chronicles-of-aether/ |
 
