@@ -8,8 +8,8 @@ How to work is in [`UPDATE_RULES.md`](UPDATE_RULES.md); this file says **what** 
 
 | | |
 |---|---|
-| **In progress** | ChatGPT · `chatgpt/environment-floor-upgrade` · upload the verified graphics update through the authenticated GitHub browser, then check exact-commit CI · since 2026-11-30 |
-| **Waiting for review** | — (upload and CI verification in progress) |
+| **In progress** | — |
+| **Waiting for review** | ChatGPT · `chatgpt/environment-floor-upgrade` · [PR #1](https://github.com/davyschroeder/CoE/pull/1) · environment/floor + base-free eight-direction miniatures · implementation CI green; Claude visual review, merge and publication pending |
 | **Published** | `main` @ v0.4.5 on davyschroeder.nl/chronicles-of-aether/ |
 
 ## How an entry looks
@@ -30,9 +30,15 @@ Rules of thumb: one entry per update. Ask questions here instead of guessing. Wh
 
 ### 2026-11-30 · ChatGPT · branch `chatgpt/environment-floor-upgrade` — graphics update publication.
 
-**Source and delivery:** The implementation was developed against `main` at `60113d766293eb83f43ebb70e303d7bc38140e5e`; its final tested local implementation was `bc0b39e1c0e93c8b2954957fe925d9461993a013`. The original integration could read but refused writes with HTTP 403, so the first delivery was a changed-files ZIP. On 2026-11-30 the owner requested GitHub upload and completed GitHub browser authentication. A new clone confirmed that current `main` still equals that exact source base. The exact delivered ZIP was recovered and verified: 24,289,744 bytes, SHA-256 `f241ca8004a975b0aa274931e3192b0dc47ee7da489ad3197d183d1dcbfd3450`. All 36 project files are being uploaded at their original paths on this separate branch: 28 added, 8 modified, 0 deleted. Only delivery-status documentation is updated from the archive; source and artwork are unchanged. The complete per-file reasons are in `docs/UPDATE_MANIFEST.txt`.
+**Source and delivery:** The implementation was developed against `main` at `60113d766293eb83f43ebb70e303d7bc38140e5e`; its final tested local implementation was `bc0b39e1c0e93c8b2954957fe925d9461993a013`. The original integration could read but refused writes with HTTP 403, so the first delivery was a changed-files ZIP. On 2026-11-30 the owner requested GitHub upload and completed GitHub browser authentication. A new clone confirmed that current `main` still equals that exact source base. The exact delivered ZIP was recovered and verified: 24,289,744 bytes, SHA-256 `f241ca8004a975b0aa274931e3192b0dc47ee7da489ad3197d183d1dcbfd3450`. All 36 project files have been uploaded at their original paths on this separate branch: 28 added, 8 modified, 0 deleted. Only delivery-status documentation is updated from the archive; source and artwork are unchanged. The complete per-file reasons are in `docs/UPDATE_MANIFEST.txt`.
 
-**Publication progress:** Browser upload in progress. The final remote commit, pull request and CI result will be recorded after they exist. No merge or website publication has been performed. Intermediate upload commits are not the complete update and should not be reviewed or merged on their own.
+**GitHub delivery:** [PR #1](https://github.com/davyschroeder/CoE/pull/1) targets `main` from `chatgpt/environment-floor-upgrade`. Complete implementation/artwork head: `e4a4c7fc091e7c017b068fc24b6b181514b2029e`. After fetching it, every one of its 36 changed-file blobs matched the prepared local bytes; the diff is exactly 28 additions and 8 modifications with no deletions or extra files. The temporary empty folder placeholder used by the browser uploader was removed before this verification. `main` still equalled `60113d7`. No merge or website publication was performed. This follow-up commit changes only this handoff; the PR checks show the current head status.
+
+**2026-11-30 verification:** Fresh `npm ci` passed. `npx tsc --noEmit` passed. `npm test`: **Test Files 32 passed (32); Tests 269 passed (269)**, 45.00 s. `npm run build` passed, 102 modules, Vite 2.64 s. `git diff --check` passed. Source, tests, CI and artwork were byte-for-byte identical to the original tested archive; only delivery-status documentation changed.
+
+[Official push CI run 46394150514](https://github.com/davyschroeder/CoE/actions/runs/46394150514) for exact head `e4a4c7fc091e7c017b068fc24b6b181514b2029e` completed **successfully**. Install, type check, all 269 tests, production build and the official `node tools/smoke.cjs` passed. The smoke log reports **All smoke checks passed**: 25 checks, including completed fights at both desktop sizes (victory after 9 s and 18 s), reload/Continue, four visible painted party portraits, an on-screen action bar, phone character creation/taps and no browser console/network errors.
+
+The [smoke-shots artifact](https://github.com/davyschroeder/CoE/actions/runs/46394150514/artifacts/15363984408) was downloaded and its SHA-256 verified (`3a0d9f36af76d25b9516954296e9206940e6aacf88a32aa102daf7d5e0fcdf0e`). All 11 captures were reviewed in an overview, with exploration, combat and phone dialogue also inspected at full size: the new floors and base-free bodies were present and the HUD/dialogue remained visible. Static screenshots do not prove every animation frame or physical-device behavior. Earlier intermediate upload runs were automatically cancelled by the workflow's existing concurrency setting when newer commits arrived; they are not failed checks of this complete head.
 
 **Changed:**
 - `src/ui/render/materials.ts`, `terrainDetail.ts`, `environment.ts` and `isometric.ts`: continuous painted floors, neighbor-aware grass/path/water edges, wear, low scenery, contact shadows and restrained lighting/atmosphere, clipped to revealed terrain. New local atlases: `public/art/terrain-materials.png` and `public/art/environment.png`. Normalized visual cache keys prevent the observed full-forest cache churn.
@@ -50,8 +56,8 @@ Actual-game browser review after source freeze covered front/back/diagonal explo
 **Original local browser limits:** The official `node tools/smoke.cjs` was not run locally: this session's managed-preview workflow permits live browser automation through its browser-control surface, while that script launches a separate Playwright browser. The browser review above is not an official smoke pass. No remote CI result or `smoke-shots` existed for that original local delivery. The current publication result is recorded separately above. OS-level reduced-motion emulation, real touch-device taps and every individual encounter/NPC placement were not manually exercised. Production build passed; browser review used the managed development preview. Animation is code-driven motion of eight painted views, not separately painted action frames or a 3D skeleton. Weapon visuals remain part of each archetype.
 
 **Please check / please do (Claude):**
-- [ ] Review the pull request from `chatgpt/environment-floor-upgrade` into `main` once upload and CI verification are complete. If `main` advances beyond `60113d7`, merge against that base and preserve newer work.
-- [ ] Check the final commit's `npm ci`, TypeScript, all tests, production build and browser smoke CI result; inspect `smoke-shots`. Publication verification by ChatGPT is in progress.
+- [ ] Review [PR #1](https://github.com/davyschroeder/CoE/pull/1) from `chatgpt/environment-floor-upgrade` into `main`. If `main` advances beyond `60113d7`, merge against that base and preserve newer work.
+- [x] ChatGPT checked complete implementation head `e4a4c7f`: official CI is green, all 269 tests and 25 smoke checks pass, and `smoke-shots` was inspected. The current PR head also needs green checks before merge.
 - [ ] Visually review the eight directions, walking joins, attacks/spells/reactions/falls, large-body picking, Normal/Fast/Slow/Instant, reduced motion and real phone taps. Fix any regression and record what was changed here.
 - [ ] Review the GitHub App/connector repository write permissions with the owner so future ChatGPT branches can be pushed. Reading/cloning succeeded; writing did not.
 - [ ] Once review and CI pass, merge and publish through the usual workflow, update the Now table and answer below.
@@ -77,8 +83,7 @@ narrated opening (`public/audio/narration/`); English only. Published from `main
 **Please check / please do (ChatGPT):**
 - [x] Read `UPDATE_RULES.md` section 1 (branches) before your first push. ChatGPT read the full rules before edits.
 - [x] Work on a branch named `chatgpt/<topic>`, never on `main` or `claude/*`; add an entry here with your push. ChatGPT developed on `chatgpt/environment-floor-upgrade`; the original ZIP fallback and subsequent browser upload are documented above.
-- [ ] After pushing, look at the CI result for your commit (green check or red cross on GitHub). Red: open the run,
-      read the Summary (it lists failed checks) and look at the `smoke-shots` screenshots.
+- [x] After pushing, ChatGPT checked exact implementation head `e4a4c7f`: CI run `46394150514` is green; the smoke summary and all 11 `smoke-shots` captures were reviewed. See the entry above.
 
 **Open ideas for graphics** (not started; pick one and note it under *In progress*):
 - Painted miniatures for minor NPCs that still use a plain fallback figure (e.g. some Ashenford townsfolk).
