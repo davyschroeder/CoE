@@ -35,6 +35,7 @@ jobs:
           npm install --no-save --no-audit --no-fund playwright@1.63.0
           npx playwright install --with-deps chromium
       - name: Browser smoke test
+        shell: bash
         run: node tools/smoke.cjs | tee smoke-report.txt
       - name: Summary
         if: always()
