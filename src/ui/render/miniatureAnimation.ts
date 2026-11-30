@@ -22,7 +22,7 @@ export interface MiniatureMotionOptions {
 export type MiniatureAction = 'attack' | 'cast' | 'dodge' | 'hit' | 'fall';
 
 const ACTION_MS: Record<MiniatureAction, number> = {
-  attack: 360, cast: 540, dodge: 260, hit: 220, fall: 420,
+  attack: 440, cast: 620, dodge: 300, hit: 260, fall: 460,
 };
 const clamp01 = (n: number): number => Math.max(0, Math.min(1, Number.isFinite(n) ? n : 0));
 const smooth = (n: number): number => { const t = clamp01(n); return t * t * (3 - 2 * t); };
@@ -52,8 +52,8 @@ export function walkPose(distanceInTiles: number, direction: MiniatureDirection,
   return {
     offsetX: -d.y * stride * .012,
     offsetY: d.x * stride * .003,
-    lift: rise * .025,
-    rotation: stride * .035 + d.x * rise * .015,
+    lift: rise * .04,
+    rotation: stride * .045 + d.x * rise * .015,
     scaleX: 1 + rise * .01,
     scaleY: 1 - rise * .012,
   };
@@ -104,21 +104,21 @@ export function actionPose(kind: MiniatureAction, progress: number, direction: M
   let pose: MiniaturePose;
   switch (kind) {
     case 'attack': {
-      const thrust = p < .18 ? -.035 * smooth(p / .18)
-        : p < .42 ? -.035 + .215 * smooth((p - .18) / .24)
-        : .18 * (1 - smooth((p - .42) / .58));
-      pose = { offsetX: d.x * thrust, offsetY: d.y * thrust, lift: pulse * .012, rotation: d.x * thrust * .53, scaleX: 1 + pulse * .018, scaleY: 1 - pulse * .012 };
+      const thrust = p < .18 ? -.055 * smooth(p / .18)
+        : p < .42 ? -.055 + .285 * smooth((p - .18) / .24)
+        : .23 * (1 - smooth((p - .42) / .58));
+      pose = { offsetX: d.x * thrust, offsetY: d.y * thrust, lift: pulse * .018, rotation: d.x * thrust * .40, scaleX: 1 + pulse * .018, scaleY: 1 - pulse * .012 };
       break;
     }
     case 'cast':
-      pose = { lift: pulse * .045, rotation: d.x * pulse * .025, scaleX: 1 - pulse * .015, scaleY: 1 + pulse * .025, glow: { color: options.color ?? '#a6c9ff', strength: Math.pow(pulse, .75) } };
+      pose = { lift: pulse * .055, rotation: d.x * pulse * .035, scaleX: 1 - pulse * .02, scaleY: 1 + pulse * .035, glow: { color: options.color ?? '#a6c9ff', strength: Math.pow(pulse, .75) } };
       break;
     case 'dodge':
-      pose = { offsetX: -d.y * pulse * .15, offsetY: (d.x || 1) * pulse * .08, lift: pulse * .022, rotation: -d.y * pulse * .10, scaleX: 1 - pulse * .035, scaleY: 1 - pulse * .025 };
+      pose = { offsetX: -d.y * pulse * .19, offsetY: (d.x || 1) * pulse * .10, lift: pulse * .025, rotation: -d.y * pulse * .12, scaleX: 1 - pulse * .035, scaleY: 1 - pulse * .025 };
       break;
     case 'hit': {
       const recoil = Math.sin(Math.PI * Math.min(1, p / .78));
-      pose = { offsetX: d.x * recoil * .11, offsetY: d.y * recoil * .11, rotation: d.x * recoil * .12, scaleY: 1 - recoil * .035, alpha: 1 - recoil * .12, glow: { color: options.color ?? '#efb1a0', strength: recoil * .35 } };
+      pose = { offsetX: d.x * recoil * .14, offsetY: d.y * recoil * .14, rotation: d.x * recoil * .14, scaleY: 1 - recoil * .045, alpha: 1 - recoil * .12, glow: { color: options.color ?? '#efb1a0', strength: recoil * .35 } };
       break;
     }
   }

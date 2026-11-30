@@ -1,5 +1,6 @@
 import type { MiniatureAction } from './miniatureAnimation';
 import { DIRECTIONAL_SHEETS, type MiniatureAppearance } from './miniatureAppearance';
+import { articulateMiniaturePoint, fitMiniatureMesh, hoverMiniatureTransform, type MiniatureRig } from './miniatureRig';
 
 /** Screen compass, clockwise from the front: S, SW, W, NW, N, NE, E, SE. */
 export type DirectionIndex = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7;
@@ -14,6 +15,7 @@ export interface DirectionalMiniatureOptions {
 interface Frame {
   x: number; y: number; w: number; h: number;
   anchorX: number; anchorY: number; bodyFraction: number;
+  footLeft: number; footRight: number;
 }
 interface Sheet { image: HTMLImageElement; ready: boolean; failed: boolean; frames: Frame[] | null; }
 interface Kinematics { step: number; dx: number; dy: number; strike: number; cast: number; }
@@ -49,24 +51,44 @@ function readFrames(image: HTMLImageElement): Frame[] {
         if (pixels[(py * image.naturalWidth + px) * 4 + 3] > 48) { top = Math.min(top, py); bottom = Math.max(bottom, py); count++; }
       }
       let anchorX = .5, anchorY = .92, bodyFraction = .82;
+      let footLeft = -.19 * bodyFraction, footRight = .19 * bodyFraction;
       if (pixels && count > 12 && bottom > top) {
         anchorY = clamp((bottom + 1 - y) / h, .4, 1);
         bodyFraction = clamp((bottom - top + 1) / h, .25, .98);
         // Anchor on the lower silhouette mass, not a sword, staff or cape width.
         // Each view may be padded differently, but no view is scaled separately.
-        let mass = 0, weightedX = 0;
+        let mass = 0, weightedX = 0, footTotal = 0;
+        const footMass = new Float64Array(Math.ceil(w) + 1);
         const band = top + (bottom - top) * .82;
         for (let py = Math.ceil(band); py <= bottom; py++) for (let px = Math.ceil(x); px < x + w; px++) {
           const alpha = pixels[(py * image.naturalWidth + px) * 4 + 3];
-          if (alpha > 96) { mass += alpha; weightedX += (px + .5 - x) * alpha; }
+          if (alpha > 96) {
+            mass += alpha; weightedX += (px + .5 - x) * alpha;
+            if (py >= top + (bottom - top) * .88) { footMass[Math.floor(px - x)] += alpha; footTotal += alpha; }
+          }
         }
         if (mass) anchorX = clamp(weightedX / mass / w, .14, .86);
+        // Protect this view's actual feet/hem, including asymmetrically padded
+        // side views. Trim thin outlying staffs/blades from the mass quantiles.
+        if (footTotal) {
+          let sum = 0, first = 0, last = footMass.length - 1;
+          for (let px = 0; px < footMass.length; px++) {
+            sum += footMass[px];
+            if (sum < footTotal * .12) first = px + 1;
+            if (sum >= footTotal * .88) { last = px; break; }
+          }
+          footLeft = (first - anchorX * w) / h;
+          footRight = (last + 1 - anchorX * w) / h;
+        }
       }
-      rowFrames.push({ x, y, w, h, anchorX, anchorY, bodyFraction }); heights.push(bodyFraction);
+      rowFrames.push({ x, y, w, h, anchorX, anchorY, bodyFraction, footLeft, footRight }); heights.push(bodyFraction);
     }
     heights.sort((a, b) => a - b);
     const commonHeight = (heights[3] + heights[4]) / 2;
-    for (const frame of rowFrames) { frame.bodyFraction = commonHeight; frames.push(frame); }
+    for (const frame of rowFrames) {
+      frame.bodyFraction = commonHeight; frame.footLeft /= commonHeight; frame.footRight /= commonHeight;
+      frames.push(frame);
+    }
   }
   return frames;
 }
@@ -109,7 +131,6 @@ function kinematics(options: DirectionalMiniatureOptions, index: DirectionIndex)
 }
 
 interface MeshPoint { x: number; y: number; }
-const smooth = (n: number): number => { const t = clamp(n, 0, 1); return t * t * (3 - 2 * t); };
 
 /** Adjacent triangles share vertices, so a boot, robe or staff can never split. */
 function meshTriangle(
@@ -144,35 +165,29 @@ function painted(
   const left = -cellW * frame.anchorX, top = -cellH * frame.anchorY;
   const draw = (): void => { ctx.drawImage(sheet.image, frame.x, frame.y, frame.w, frame.h, left, top, cellW, cellH); };
   const active = Math.abs(motion.step) + Math.abs(motion.strike) + motion.cast > .0001;
-  if (!active || appearance.motion === 'hover') { draw(); return; }
-  const robe = appearance.motion === 'robe';
+  if (!active) { draw(); return; }
+  const rig: MiniatureRig = { kind: appearance.motion, ...motion, footLeft: frame.footLeft, footRight: frame.footRight };
+  if (appearance.motion === 'hover') {
+    ctx.save(); ctx.transform(...hoverMiniatureTransform(rig)); draw(); ctx.restore(); return;
+  }
   const animal = appearance.motion === 'quadruped' || appearance.motion === 'crawler';
-  const hip = -height * (animal ? .24 : robe ? .21 : .34);
-  const factor = robe ? .22 : animal ? .62 : 1;
-  const legBand = height * (animal ? .44 : robe ? .16 : .20);
-  const sway = motion.step * (robe ? .011 : .016);
-  const lean = motion.strike * .095 * motion.dx + sway * (Math.abs(motion.dx) + .35);
-  const cosine = Math.cos(lean), sine = Math.sin(lean);
-  const stretch = 1 - Math.abs(motion.strike) * .025 + motion.cast * .014;
-  const deform = (x: number, y: number): MeshPoint => {
-    const lower = smooth((y - hip) / -hip), upper = 1 - lower;
-    const upperX = x * cosine - (y - hip) * stretch * sine - motion.step * height * .004;
-    const upperY = x * sine + (y - hip) * stretch * cosine + hip - motion.cast * height * .008;
-    const stride = motion.step * clamp(x / (height * .075), -1, 1);
-    // Ease leg motion into the hips and out towards long weapons/cape edges;
-    // there is no hard boundary that can detach a foot or cut a robe in half.
-    const limb = lower * (1 - smooth((Math.abs(x) - legBand) / (height * .19))) * factor;
-    return {
-      x: x + (upperX - x) * upper + motion.dx * stride * height * .047 * limb,
-      y: y + (upperY - y) * upper + (motion.dy * stride * .029 - Math.max(0, stride) * .027) * height * limb,
-    };
-  };
   const right = left + cellW;
-  const xs = [left, clamp(-legBand, left, 0), 0, clamp(legBand, 0, right), right]
+  // Forty triangles for walking, fifty during a hand action. Vertices sit on shoulders,
+  // knees and both feet instead of spreading a subpixel gait across the torso.
+  const handAction = !animal && (Math.abs(motion.strike) + motion.cast > .0001);
+  const bodyLeft = Math.min(-.14, frame.footLeft - .045), bodyRight = Math.max(.14, frame.footRight + .045);
+  const columns = handAction ? [bodyLeft - .14, bodyLeft, bodyRight, bodyRight + .14] : [-.26, -.08, .08, .26];
+  const xs = [left, ...columns.map(x => clamp(x * height, left, right)), right]
     .filter((x, i, values) => i === 0 || x - values[i - 1] > .001);
-  const ys = [top, hip, hip * .45, top + cellH];
+  const bottom = top + cellH;
+  const rows = handAction ? [-.74, -.36, -.16, -.06] : [animal ? -.65 : -.74, -.36, -.16];
+  const ys = [top, ...rows.map(y => clamp(y * height, top, bottom)), bottom]
+    .filter((y, i, values) => i === 0 || y - values[i - 1] > .001);
   const source = ys.map(y => xs.map(x => ({ x, y })));
-  const target = source.map(row => row.map(p => deform(p.x, p.y)));
+  const target = fitMiniatureMesh(source, source.map(row => row.map(p => {
+    const point = articulateMiniaturePoint({ x: p.x / height, y: p.y / height }, rig);
+    return { x: point.x * height, y: point.y * height };
+  })));
   for (let row = 0; row < ys.length - 1; row++) for (let col = 0; col < xs.length - 1; col++) {
     const a = source[row][col], b = source[row][col + 1], c = source[row + 1][col], d = source[row + 1][col + 1];
     const aa = target[row][col], bb = target[row][col + 1], cc = target[row + 1][col], dd = target[row + 1][col + 1];
