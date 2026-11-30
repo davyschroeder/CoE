@@ -19,7 +19,7 @@ import { skillCheck } from '../../rules/checks';
 import { evalCond } from '../../engine/conditions';
 import { saveGame } from '../../engine/save';
 import { glow, lightingTint } from '../render/tiles';
-import { createIsoView, isoPoint, isoTileAt, drawIsoGround, drawIsoProp, drawIsoHighlight, drawIsoToken, drawIsoBuilding, hasIsoProp, isoElevation, type IsoView } from '../render/isometric';
+import { createIsoView, isoPoint, isoTileAt, drawIsoGround, drawIsoProp, drawIsoHighlight, drawIsoToken, drawIsoBuilding, drawIsoEnvironment, drawIsoAtmosphere, hasIsoProp, isoElevation, type IsoView, type IsoEnvironmentTile } from '../render/isometric';
 import { mapArchitecture } from '../render/mapArchitecture';
 import { charPortrait } from '../portraits';
 import { playMusic, sfx } from '../../audio/audio';
@@ -37,8 +37,10 @@ import { openCamp } from './camp';
 import { rollDie } from '../../core/dice';
 import { walkToward, WALK_MS_PER_TILE } from '../render/motion';
 import { walkPose, fallenPose, type MiniaturePose } from '../render/miniatureAnimation';
+import { resolveMiniatureAppearance } from '../render/miniatureAppearance';
 
 interface Float { x: number; y: number; text: string; color: string; born: number; }
+interface ExplorationActor { x: number; y: number; facing: number; stride: number; moving?: boolean; pose?: MiniaturePose; }
 
 export class ExploreScreen implements Screen {
   el: HTMLElement;
@@ -52,7 +54,8 @@ export class ExploreScreen implements Screen {
   private panY = 0;
   private showGrid = false;
   private drag: { x: number; y: number; ox: number; oy: number } | null = null;
-  private actors = new Map<string, { x: number; y: number; facing: number; stride: number; pose?: MiniaturePose }>();
+  private actors = new Map<string, ExplorationActor>();
+  private npcFacing = new Map<string, number>();
   private motionPreference = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
   private lastFrameTime = 0;
   private hitActors: { x: number; y: number; w: number; h: number; tileX: number; tileY: number }[] = [];
@@ -385,6 +388,32 @@ export class ExploreScreen implements Screen {
     return !a || (Math.abs(a.x - this.s.location.x) < 0.05 && Math.abs(a.y - this.s.location.y) < 0.05);
   }
 
+  private walkActor(actor: ExplorationActor, tx: number, ty: number, dt: number, reducedMotion: boolean, down: boolean): void {
+    const dx = tx - actor.x, dy = ty - actor.y, fromX = actor.x, fromY = actor.y;
+    walkToward(actor, tx, ty, dt);
+    // Both the gait and heading follow actual displayed travel, never a clock
+    // or the hero's already-updated logical destination.
+    const travelled = Math.max(Math.abs(actor.x - fromX), Math.abs(actor.y - fromY));
+    actor.moving = travelled > .0001;
+    actor.stride = actor.moving ? actor.stride + travelled : 0;
+    const direction = { x: (dx - dy) / 2, y: (dx + dy) / 4 };
+    if (actor.moving) actor.facing = Math.atan2(direction.y, direction.x);
+    actor.pose = down ? fallenPose(Math.cos(actor.facing) < 0 ? -1 : 1) : actor.moving
+      ? walkPose(actor.stride, direction, { moving: true, reducedMotion })
+      : reducedMotion ? {} : undefined;
+  }
+
+  private npcFacingFor(mapId: string, npc: { id: string; x: number; y: number }, hero: { x: number; y: number }, attentive: boolean): number {
+    const key = `${mapId}:${npc.id}`;
+    let facing = this.npcFacing.get(key) ?? Math.PI / 2;
+    const dx = hero.x - npc.x, dy = hero.y - npc.y;
+    if (attentive && Math.max(Math.abs(dx), Math.abs(dy)) <= 3 && Math.hypot(dx, dy) > .0001) {
+      facing = Math.atan2((dx + dy) / 4, (dx - dy) / 2);
+    }
+    this.npcFacing.set(key, facing);
+    return facing;
+  }
+
   private update(time: number): void {
     if (this.app.busy || document.getElementById('modal-layer')!.children.length) return;
     if (this.path.length && time - this.stepTimer > WALK_MS_PER_TILE) {
@@ -502,6 +531,10 @@ export class ExploreScreen implements Screen {
   interact(o: MapObject): void {
     const s = this.s;
     const m = getMap(s.location.mapId);
+    if (o.kind === 'npc') {
+      const leader = activeParty(s)[0];
+      this.npcFacingFor(m.id, o, (leader && this.actors.get(leader.id)) || s.location, true);
+    }
     switch (o.kind) {
       case 'npc': case 'inspect': case 'resonance':
         if (o.dialogue) this.app.openDialogue(o.dialogue);
@@ -643,24 +676,24 @@ export class ExploreScreen implements Screen {
     const dt = Math.min(60, this.lastFrameTime ? time - this.lastFrameTime : 16);
     this.lastFrameTime = time;
     const reducedMotion = this.motionPreference?.matches ?? false;
+    const environmentMotion = !reducedMotion, environmentTime = environmentMotion ? time : 0;
+    const environmentTiles: IsoEnvironmentTile[] = [];
+    const resolvedGround = new Map<number, string>();
+    const knownGround = (x: number, y: number): string | undefined => {
+      if (x < 0 || y < 0 || x >= cols || y >= rows || !bits[y * cols + x]) return undefined;
+      const key = y * cols + x;
+      let ch = resolvedGround.get(key);
+      if (ch === undefined) { ch = tileAt(state, m, x, y); resolvedGround.set(key, ch); }
+      return ch;
+    };
     const partyPoints: { x: number; y: number }[] = [];
     this.hitActors = [];
     for (let i = 0; i < party.length; i++) {
       const c = party[i], target = positions[i];
       const tx = target.x, ty = target.y;
       let a = this.actors.get(c.id);
-      if (!a || Math.hypot(a.x - tx, a.y - ty) > 6) { a = { x: tx, y: ty, facing: 1, stride: 0 }; this.actors.set(c.id, a); }
-      const dx = tx - a.x, dy = ty - a.y;
-      if (Math.abs(dx - dy) > .01) a.facing = dx - dy < 0 ? -1 : 1;
-      const fromX = a.x, fromY = a.y;
-      walkToward(a, tx, ty, dt);
-      // Drive the step from actual displayed travel, never from game positions or dice.
-      const travelled = Math.max(Math.abs(a.x - fromX), Math.abs(a.y - fromY));
-      const moving = travelled > .0001;
-      a.stride = moving ? a.stride + travelled : 0;
-      a.pose = c.hp <= 0 ? fallenPose(a.facing) : moving
-        ? walkPose(a.stride, { x: (dx - dy) / 2, y: (dx + dy) / 4 }, { moving, reducedMotion })
-        : reducedMotion ? {} : undefined;
+      if (!a || Math.hypot(a.x - tx, a.y - ty) > 6) { a = { x: tx, y: ty, facing: Math.PI / 2, stride: 0 }; this.actors.set(c.id, a); }
+      this.walkActor(a, tx, ty, dt, reducedMotion, c.hp <= 0);
       const p = isoPoint(a.x, a.y, view);
       p.y -= isoElevation(tileAt(state, m, target.x, target.y), tw);
       partyPoints.push(p);
@@ -678,12 +711,14 @@ export class ExploreScreen implements Screen {
       if (!bits[k]) continue;
       const p = isoPoint(x, y, view);
       if (p.x < -tw * 2 || p.x > width + tw * 2 || p.y < -tw || p.y > height + tw * 4) continue;
-      const ch = tileAt(state, m, x, y), dim = !this.visible.has(k);
-      drawIsoGround(ctx, ch, x, y, view, m.tileset, time, { dim, grid: this.showGrid });
+      const ch = knownGround(x, y)!, dim = !this.visible.has(k);
+      environmentTiles.push({ x, y, ch, dim });
+      drawIsoGround(ctx, ch, x, y, view, m.tileset, environmentTime, { dim, grid: this.showGrid, motion: environmentMotion,
+        neighbors: { north: knownGround(x, y - 1), east: knownGround(x + 1, y), south: knownGround(x, y + 1), west: knownGround(x - 1, y) } });
       if (hasIsoProp(ch) && !architecture.covered.has(k) && !facadeDoors.has(k)) {
         const fade = foregroundFade(p.x, p.y, ch === 'T' || ch === 'L' ? tw * 2.2 : tw * 1.2);
         const prop = ch === 'c' && chestTiles.has(k) ? 'C' : ch;
-        layers.push({ depth: x + y, draw: () => drawIsoProp(ctx, prop, x, y, view, m.tileset, time, { dim, fade }) });
+        layers.push({ depth: x + y, draw: () => drawIsoProp(ctx, prop, x, y, view, m.tileset, environmentTime, { dim, fade, motion: environmentMotion }) });
       }
     }
     for (const b of architecture.buildings) {
@@ -692,8 +727,9 @@ export class ExploreScreen implements Screen {
       if (!seen) continue;
       const left = isoPoint(b.x, b.y + b.h, view), right = isoPoint(b.x + b.w, b.y, view), front = isoPoint(b.x + b.w - .5, b.y + b.h - .5, view), back = isoPoint(b.x, b.y, view);
       const fade = partyPoints.some(p => p.x > left.x - tw / 2 && p.x < right.x + tw / 2 && p.y <= front.y && p.y >= back.y - tw * 2) ? .30 : 1;
-      layers.push({ depth: b.x + b.w - 1 + b.y + b.h - 1, draw: () => drawIsoBuilding(ctx, b, view, time, m.tileset, fade) });
+      layers.push({ depth: b.x + b.w - 1 + b.y + b.h - 1, draw: () => drawIsoBuilding(ctx, b, view, environmentTime, m.tileset, fade) });
     }
+    drawIsoEnvironment(ctx, environmentTiles, view, m.tileset, environmentTime, { motion: environmentMotion });
     if (this.path.length) {
       for (const p of this.path) drawIsoHighlight(ctx, p.x, p.y, view, 'rgba(239,197,119,.13)', 'rgba(243,206,142,.40)');
       ctx.beginPath();
@@ -710,13 +746,18 @@ export class ExploreScreen implements Screen {
       const visible = this.visible.has(o.y * cols + o.x), p = isoPoint(o.x, o.y, view);
       if (p.x < -tw * 2 || p.x > width + tw * 2 || p.y < -tw || p.y > height + tw * 3) continue;
       const elev = isoElevation(tileAt(state, m, o.x, o.y), tw);
+      const bodyHeight = o.kind === 'npc' ? resolveMiniatureAppearance(undefined, o.name, o.id).height : 0;
       if (o.kind === 'npc' && visible) {
+        const leader = party[0] && this.actors.get(party[0].id);
+        const selected = this.hover?.x === o.x && this.hover?.y === o.y;
+        const facing = this.npcFacingFor(m.id, o, leader || state.location, !!leader?.moving || selected);
         layers.push({ depth: o.x + o.y + .08, draw: () => {
-          drawIsoToken(ctx, p.x, p.y - elev, tw, npcColor(o), '', { npcId: o.id, role: o.name, time: reducedMotion ? 0 : time, pose: reducedMotion ? {} : undefined, selected: this.hover?.x === o.x && this.hover?.y === o.y });
-          this.hitActors.push({ x: p.x, y: p.y - elev, w: tw * .64, h: tw * 1.12, tileX: o.x, tileY: o.y });
+          drawIsoToken(ctx, p.x, p.y - elev, tw, npcColor(o), '', { npcId: o.id, role: o.name, time: reducedMotion ? 0 : time, pose: reducedMotion ? {} : undefined, selected,
+            facing, motion: !reducedMotion, gait: { distance: 0, moving: false } });
+          this.hitActors.push({ x: p.x, y: p.y - elev, w: tw * .64, h: tw * (bodyHeight + .04), tileX: o.x, tileY: o.y });
         } });
       } else if (o.kind === 'container' && !rt.removed.includes(o.id) && tileAt(state, m, o.x, o.y) !== 'c') {
-        layers.push({ depth: o.x + o.y + .03, draw: () => drawIsoProp(ctx, 'C', o.x, o.y, view, m.tileset, time, { dim: !visible }) });
+        layers.push({ depth: o.x + o.y + .03, draw: () => drawIsoProp(ctx, 'C', o.x, o.y, view, m.tileset, environmentTime, { dim: !visible, motion: environmentMotion }) });
       } else if (o.kind === 'exit') {
         for (let yy = 0; yy < (o.h ?? 1); yy++) for (let xx = 0; xx < (o.w ?? 1); xx++)
           drawIsoHighlight(ctx, o.x + xx, o.y + yy, view, `rgba(112,196,216,${.13 + .05 * Math.sin(time / 650)})`, 'rgba(171,233,231,.64)');
@@ -743,14 +784,15 @@ export class ExploreScreen implements Screen {
           ctx.fillStyle = o.kind === 'lockedDoor' && !rt.opened.includes(o.id) ? '#f3be6e' : '#e8d9a4'; ctx.fill();
         });
       }
-      if (visible && this.hover?.x === o.x && this.hover?.y === o.y) late.push(() => this.drawMapLabel(ctx, p.x, p.y - tw * (o.kind === 'npc' ? 1.12 : .65), o.name, width));
+      if (visible && this.hover?.x === o.x && this.hover?.y === o.y) late.push(() => this.drawMapLabel(ctx, p.x, p.y - elev - tw * (o.kind === 'npc' ? bodyHeight + .12 : .65), o.name, width));
     }
     for (let i = 0; i < party.length; i++) {
       const c = party[i], a = this.actors.get(c.id)!, p = partyPoints[i];
       const hue = c.companionId ? COMPANION_BY_ID[c.companionId].hue : c.portrait.hue;
-      layers.push({ depth: a.x + a.y + .12, draw: () => drawIsoToken(ctx, p.x, p.y, tw, `hsl(${hue},45%,62%)`, '', { character: c, selected: i === 0, dim: c.hp <= 0, time: reducedMotion ? 0 : time, facing: a.facing, pose: a.pose }) });
+      layers.push({ depth: a.x + a.y + .12, draw: () => drawIsoToken(ctx, p.x, p.y, tw, `hsl(${hue},45%,62%)`, '', { character: c, selected: i === 0, dim: c.hp <= 0, time: reducedMotion ? 0 : time, facing: a.facing, pose: a.pose,
+        motion: !reducedMotion, gait: { distance: a.stride, moving: !!a.moving && c.hp > 0 } }) });
       const b = c.companionId ? this.bubbles.get(c.companionId) : undefined;
-      if (b && b.until > performance.now()) late.push(() => this.drawBubble(ctx, p.x, p.y - tw * .95, b.text));
+      if (b && b.until > performance.now()) late.push(() => this.drawBubble(ctx, p.x, p.y - tw * (resolveMiniatureAppearance(c).height + .04), b.text));
     }
     layers.sort((a, b) => a.depth - b.depth).forEach(l => l.draw());
     const tint = lightingTint(lighting(state, m));
@@ -760,16 +802,7 @@ export class ExploreScreen implements Screen {
       light.addColorStop(0, `rgba(${tint.color},${tint.alpha * .05})`); light.addColorStop(1, `rgba(${tint.color},${Math.min(.53, tint.alpha * .95)})`);
       ctx.fillStyle = light; ctx.fillRect(0, 0, width, height);
     }
-    // Sparse fireflies for outdoor areas; deterministic positions, no gameplay RNG involved.
-    if (['town', 'forest', 'ruins'].includes(m.tileset)) {
-      for (let i = 0; i < 16; i++) {
-        const x = ((i * 297.31 + time * .009) % (width + 40)) - 20;
-        const y = ((i * 173.71) % height) + Math.sin(time / 1600 + i) * 7;
-        ctx.globalAlpha = .12 + .16 * (1 + Math.sin(time / 1000 + i));
-        ctx.fillStyle = i % 3 ? '#f8d58d' : '#b9d9db'; ctx.beginPath(); ctx.arc(x, y, 1.2, 0, Math.PI * 2); ctx.fill();
-      }
-      ctx.globalAlpha = 1;
-    }
+    drawIsoAtmosphere(ctx, environmentTiles, view, m.tileset, environmentTime, { motion: environmentMotion });
     late.forEach(draw => draw());
     const now = performance.now();
     this.floats = this.floats.filter(f => now - f.born < 1800);

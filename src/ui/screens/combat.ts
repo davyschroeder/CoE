@@ -14,12 +14,13 @@ import { bark } from '../../engine/companionMind';
 import { glow } from '../render/tiles';
 import {
   createIsoView, isoPoint, isoTileAt, isoElevation, drawIsoGround, drawIsoProp,
-  drawIsoHighlight, drawIsoToken, drawIsoBuilding, hasIsoProp, type IsoView,
+  drawIsoHighlight, drawIsoToken, drawIsoBuilding, drawIsoEnvironment, drawIsoAtmosphere, hasIsoProp, type IsoView, type IsoEnvironmentTile,
 } from '../render/isometric';
 import { mapArchitecture } from '../render/mapArchitecture';
 import { walkToward, WALK_MS_PER_TILE, COMBAT_WALK_MS } from '../render/motion';
 import { actionDuration, combinePoses, fallenPose, walkPose, type MiniatureAction } from '../render/miniatureAnimation';
 import { CombatAnimationQueue, orderPresentationEvents, type CombatAnimationStep, type CombatClip, type CombatWalkHooks } from '../render/combatAnimation';
+import { resolveMiniatureAppearance } from '../render/miniatureAppearance';
 import { charPortrait } from '../portraits';
 import { settings, cpuDelay } from '../../core/settings';
 import { playMusic, sfx } from '../../audio/audio';
@@ -62,7 +63,7 @@ export class CombatScreen implements Screen {
   private waits = new Set<() => void>();
   private tools: HTMLElement;
   private raf = 0;
-  private disp = new Map<string, { x: number; y: number; queue: { x: number; y: number }[]; distance?: number; direction?: { x: number; y: number }; moving?: boolean }>();
+  private disp = new Map<string, { x: number; y: number; queue: { x: number; y: number }[]; distance?: number; direction?: { x: number; y: number }; moving?: boolean; facing?: number }>();
   private floats: FloatText[] = [];
   private flashes: Flash[] = [];
   private selected: ActionDef | null = null;
@@ -78,21 +79,45 @@ export class CombatScreen implements Screen {
       const d = this.disp.get(id);
       if (d) { d.queue = path; d.moving = path.length > 0; }
     },
-    advanceWalk: (id, dt) => {
-      const d = this.disp.get(id), target = d?.queue[0];
-      if (!d || !target) { if (d) d.moving = false; return true; }
-      const dx = target.x - d.x, dy = target.y - d.y, ox = d.x, oy = d.y;
-      d.direction = { x: (dx - dy) / 2, y: (dx + dy) / 4 };
-      if (walkToward(d, target.x, target.y, dt, COMBAT_WALK_MS[settings().cpuSpeed] ?? WALK_MS_PER_TILE)) d.queue.shift();
-      d.distance = (d.distance ?? 0) + Math.max(Math.abs(d.x - ox), Math.abs(d.y - oy));
-      d.moving = d.queue.length > 0;
-      return !d.moving;
-    },
-    skipWalk: (id, path) => {
-      const d = this.disp.get(id), last = path[path.length - 1];
-      if (d) { if (last) { d.x = last.x; d.y = last.y; } d.queue = []; d.moving = false; }
-    },
+    advanceWalk: (id, dt) => this.advanceDisplayedWalk(id, dt),
+    skipWalk: (id, path) => this.skipDisplayedWalk(id, path),
   };
+
+  private faceDisplayed(id: string, direction: { x: number; y: number }): void {
+    const d = this.disp.get(id);
+    if (d && Math.hypot(direction.x, direction.y) > .00001) d.facing = Math.atan2(direction.y, direction.x);
+  }
+
+  private advanceDisplayedWalk(id: string, dt: number): boolean {
+    const d = this.disp.get(id), target = d?.queue[0];
+    if (!d || !target) { if (d) d.moving = false; return true; }
+    const dx = target.x - d.x, dy = target.y - d.y, ox = d.x, oy = d.y;
+    d.direction = { x: (dx - dy) / 2, y: (dx + dy) / 4 };
+    if (walkToward(d, target.x, target.y, dt, COMBAT_WALK_MS[settings().cpuSpeed] ?? WALK_MS_PER_TILE)) d.queue.shift();
+    const travelled = Math.max(Math.abs(d.x - ox), Math.abs(d.y - oy));
+    d.distance = (d.distance ?? 0) + travelled;
+    if (travelled > .00001) this.faceDisplayed(id, d.direction);
+    d.moving = d.queue.length > 0;
+    return !d.moving;
+  }
+
+  private skipDisplayedWalk(id: string, path: readonly { x: number; y: number }[]): void {
+    const d = this.disp.get(id), last = path[path.length - 1];
+    if (!d) return;
+    let from = { x: d.x, y: d.y };
+    // Instant movement still leaves the figure looking along its final segment.
+    // Repeated endpoints and a mid-walk speed change must not reset it to east.
+    for (const point of path) {
+      const dx = point.x - from.x, dy = point.y - from.y;
+      if (Math.hypot(dx, dy) > .00001) {
+        d.direction = { x: (dx - dy) / 2, y: (dx + dy) / 4 };
+        this.faceDisplayed(id, d.direction);
+      }
+      from = point;
+    }
+    if (last) { d.x = last.x; d.y = last.y; }
+    d.queue = []; d.moving = false;
+  }
 
   constructor(private app: App, encounterId: string, ambush: 'party' | 'enemy' | undefined, private onDone: (r: 'victory' | 'defeat' | 'fled') => void) {
     this.cb = new Combat(app.state!, encounterId, { ambush });
@@ -142,7 +167,7 @@ export class CombatScreen implements Screen {
     this.canvas.addEventListener('click', (e) => this.onClick(e));
     this.canvas.addEventListener('contextmenu', (e) => { e.preventDefault(); this.selected = null; this.renderActions(); });
     for (const c of this.cb.combatants) {
-      this.disp.set(c.id, { x: c.x, y: c.y, queue: [] });
+      this.disp.set(c.id, { x: c.x, y: c.y, queue: [], facing: Math.PI / 2 });
       if (c.char.hp <= 0) this.fallen.add(c.id);
     }
   }
@@ -363,7 +388,7 @@ export class CombatScreen implements Screen {
           }
           break;
         }
-        case 'spawn': { const c = this.cb.get(e.id); if (c) this.disp.set(c.id, { x: c.x, y: c.y, queue: [] }); break; }
+        case 'spawn': { const c = this.cb.get(e.id); if (c) this.disp.set(c.id, { x: c.x, y: c.y, queue: [], facing: Math.PI / 2 }); break; }
         case 'text': {
           if (e.kind === 'phase') toast(e.text, 'quest', 4500);
           break;
@@ -382,7 +407,7 @@ export class CombatScreen implements Screen {
   private duration(kind: MiniatureAction): number { return actionDuration(kind, settings().cpuSpeed, this.reducedMotion()); }
 
   private displayPoint(id: string): { x: number; y: number } {
-    const p = this.disp.get(id) ?? this.cb.get(id);
+    const p = this.disp.get(id) ?? this.cb.get(id) ?? this.cb.objects?.find(o => o.id === id);
     return { x: p?.x ?? 0, y: p?.y ?? 0 };
   }
 
@@ -397,11 +422,32 @@ export class CombatScreen implements Screen {
       if (fromId && target) {
         const a = this.displayPoint(fromId), b = typeof target === 'string' ? this.displayPoint(target) : target;
         clip.direction = { x: ((b.x - a.x) - (b.y - a.y)) / 2, y: ((b.x - a.x) + (b.y - a.y)) / 4 };
+        if (fromId === id && (kind === 'attack' || kind === 'cast')) this.faceDisplayed(id, clip.direction);
       } else if (kind === 'fall') clip.direction = { x: this.fallDirection.get(id) ?? 1, y: 0 };
       if (kind === 'hit') this.fallDirection.set(id, clip.direction.x || 1);
       if (kind === 'fall') this.fallen.delete(id);
     };
     return clip;
+  }
+
+  private castAim(events: readonly CombatEvent[], start: number, actorId: string, action: ActionDef): string | { x: number; y: number } | undefined {
+    if (action.target === 'self' || (action.area?.fromSelf && action.area.shape === 'radius')) return undefined;
+    let affected: string | undefined;
+    // AI actions expose effects rather than their requested aim. Read only this
+    // action's existing events; no plan evaluation, dice, or game-state writes.
+    for (let i = start; i < events.length; i++) {
+      const event = events[i];
+      if (event.type === 'move' || (event.type === 'text' && event.text.includes(' casts '))) break;
+      if (event.type === 'attack' && event.attackerId === actorId) return event.targetId;
+      if (event.type === 'aoe' && event.actionId === action.id && event.tiles.length) {
+        const center = event.tiles.reduce((p, tile) => ({ x: p.x + tile.x, y: p.y + tile.y }), { x: 0, y: 0 });
+        return { x: center.x / event.tiles.length, y: center.y / event.tiles.length };
+      }
+      if ((event.type === 'save' || event.type === 'heal' || event.type === 'damage' || (event.type === 'condition' && event.added)) && event.targetId !== actorId) {
+        affected ??= event.targetId;
+      }
+    }
+    return affected;
   }
 
   private queueEvents(events: CombatEvent[], context?: ActionContext): void {
@@ -419,12 +465,13 @@ export class CombatScreen implements Screen {
       this.addClip(step, id, 'cast', 0, id, target, action.heal ? '#a6e6bb' : '#b5caff');
       this.animations.enqueue(step); castActors.add(id); impact = null;
     };
-    for (const e of events) {
+    for (let index = 0; index < events.length; index++) {
+      const e = events[index];
       if (e.type === 'text') {
         // Actor identity is captured before the rules call; the engine's cast
         // message supplies only the action name, including CPU heals and buffs.
         const action = actor && Object.values(ACTION_BY_ID).find(a => a.kind === 'spell' && e.text.startsWith(`${actor.char.name} casts ${a.name}`));
-        if (action) cast(actorId, action);
+        if (action) cast(actorId, action, aim ?? this.castAim(events, index + 1, actorId, action));
         continue;
       }
       if (e.type === 'move') {
@@ -448,7 +495,7 @@ export class CombatScreen implements Screen {
       }
       if (e.type === 'aoe') {
         const action = ACTION_BY_ID[e.actionId];
-        if (action?.kind === 'spell') cast(actorId, action);
+        if (action?.kind === 'spell') cast(actorId, action, aim ?? this.castAim(events, index, actorId, action));
         const step: CombatAnimationStep = { duration: this.duration('hit'), marks: [{ at: 0, fire: instant => this.feedback(e, instant) }] };
         this.animations.enqueue(step); impact = { step, at: 0, source: actorId }; fall = null;
         continue;
@@ -485,7 +532,7 @@ export class CombatScreen implements Screen {
       }
       if (e.type === 'heal') {
         if (e.amount > 0) plannedDown.delete(e.targetId);
-        if (context?.action?.kind === 'spell') cast(actorId, context.action);
+        if (context?.action?.kind === 'spell') cast(actorId, context.action, aim ?? e.targetId);
         const step: CombatAnimationStep = { duration: this.duration('hit'), marks: [{ at: 0, fire: instant => {
           if (e.amount > 0) this.fallen.delete(e.targetId);
           this.feedback(e, instant);
@@ -555,7 +602,8 @@ export class CombatScreen implements Screen {
           if (dx * dx + dy * dy <= 1) return { x: c.x, y: c.y };
         }
         const half = this.ts * (c.char.creatureType === 'dragon' ? 0.43 : 0.27);
-        if (Math.abs(x - p.x) < half && y < feet + this.ts * 0.12 && y > feet - this.ts * 0.91) return { x: c.x, y: c.y };
+        const height = resolveMiniatureAppearance(c.char).height;
+        if (Math.abs(x - p.x) < half && y < feet + this.ts * 0.12 && y > feet - this.ts * (height + .04)) return { x: c.x, y: c.y };
       }
       for (const obj of [...(this.cb.objects ?? [])].filter(o => !o.destroyed).sort((a, b) => b.x + b.y - a.x - a.y)) {
         const p = isoPoint(obj.x, obj.y, this.view);
@@ -905,6 +953,20 @@ export class CombatScreen implements Screen {
     const gridWidth = grid[0].length;
     const now = performance.now();
     const reducedMotion = this.reducedMotion(), instant = settings().cpuSpeed === 'instant';
+    const environmentMotion = !reducedMotion && !instant, environmentTime = environmentMotion ? time : 0;
+    const environmentTiles: IsoEnvironmentTile[] = [];
+    const fireTiles = new Set(this.cb.fires.map(f => f.y * gridWidth + f.x));
+    const resolvedGround = new Map<number, string>();
+    const boardGround = (x: number, y: number): string | undefined => {
+      if (x < visualBounds.x0 || y < visualBounds.y0 || x > visualBounds.x1 || y > visualBounds.y1) return undefined;
+      const key = y * gridWidth + x;
+      let ch = resolvedGround.get(key);
+      if (ch === undefined) {
+        ch = this.cb.inBounds(x, y) ? this.cb.tileChar(x, y) : (grid[y]?.[x] ?? '#');
+        resolvedGround.set(key, ch);
+      }
+      return ch;
+    };
 
     const backdrop = ctx.createRadialGradient(width * 0.48, height * 0.45, 30, width * 0.48, height * 0.45, Math.max(width, height) * 0.68);
     backdrop.addColorStop(0, '#171a24'); backdrop.addColorStop(0.55, '#0d121a'); backdrop.addColorStop(1, '#050810');
@@ -921,10 +983,13 @@ export class CombatScreen implements Screen {
     ctx.beginPath(); outer.forEach((p, i) => i ? ctx.lineTo(p.x, p.y + 10) : ctx.moveTo(p.x, p.y + 10));
     ctx.closePath(); ctx.fillStyle = '#141019'; ctx.fill(); ctx.restore();
     for (let y = visualBounds.y0; y <= visualBounds.y1; y++) for (let x = visualBounds.x0; x <= visualBounds.x1; x++) {
-      const playable = this.cb.inBounds(x, y);
-      drawIsoGround(ctx, playable ? this.cb.tileChar(x, y) : (grid[y]?.[x] ?? '#'), x, y, view, this.cb.map.tileset, time,
-        { grid: playable && this.gridVisible, dim: !playable });
+      const playable = this.cb.inBounds(x, y), ch = boardGround(x, y)!;
+      environmentTiles.push({ x, y, ch: fireTiles.has(y * gridWidth + x) ? 'F' : ch, dim: !playable });
+      drawIsoGround(ctx, ch, x, y, view, this.cb.map.tileset, environmentTime,
+        { grid: playable && this.gridVisible, dim: !playable, motion: environmentMotion,
+          neighbors: { north: boardGround(x, y - 1), east: boardGround(x + 1, y), south: boardGround(x, y + 1), west: boardGround(x - 1, y) } });
     }
+    drawIsoEnvironment(ctx, environmentTiles, view, this.cb.map.tileset, environmentTime, { motion: environmentMotion });
     ctx.strokeStyle = 'rgba(205,165,102,0.48)'; ctx.lineWidth = 1;
     ctx.beginPath(); corners.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.closePath(); ctx.stroke();
 
@@ -980,7 +1045,7 @@ export class CombatScreen implements Screen {
       if (!this.disp.has(c.id)) this.disp.set(c.id, d);
       const p = isoPoint(d.x, d.y, view);
       p.y -= isoElevation(this.cb.tileChar(Math.round(d.x), Math.round(d.y)), ts);
-      return { c, d, p };
+      return { c, d, p, height: resolveMiniatureAppearance(c.char).height };
     });
     const layers: { depth: number; draw: () => void }[] = [];
     for (let y = b.y0; y <= b.y1; y++) for (let x = b.x0; x <= b.x1; x++) {
@@ -992,7 +1057,7 @@ export class CombatScreen implements Screen {
       const p = isoPoint(x, y, view);
       const tree = ch === 'T' || ch === 't';
       const fade = actors.some((a) => !this.fallen.has(a.c.id) && Math.abs(a.p.x - p.x) < ts * (tree ? .95 : .6) && a.p.y < p.y + ts * .15 && a.p.y > p.y - ts * (tree ? 2.65 : 1.65));
-      layers.push({ depth: x + y + 0.1, draw: () => drawIsoProp(ctx, ch, x, y, view, this.cb.map.tileset, time, { fade: fade ? 0.3 : 1 }) });
+      layers.push({ depth: x + y + 0.1, draw: () => drawIsoProp(ctx, ch, x, y, view, this.cb.map.tileset, environmentTime, { fade: fade ? 0.3 : 1, motion: environmentMotion }) });
     }
     for (const building of buildings) {
       const pts = [isoPoint(building.x - 0.5, building.y - 0.5, view), isoPoint(building.x + building.w - 0.5, building.y - 0.5, view),
@@ -1000,21 +1065,21 @@ export class CombatScreen implements Screen {
       const left = Math.min(...pts.map(p => p.x)), right = Math.max(...pts.map(p => p.x)), top = Math.min(...pts.map(p => p.y)) - ts * 2, bottom = Math.max(...pts.map(p => p.y));
       const fade = actors.some(a => !this.fallen.has(a.c.id) && a.p.x > left && a.p.x < right && a.p.y > top && a.p.y < bottom) ? 0.3 : 1;
       layers.push({ depth: building.x + building.w - 1 + building.y + building.h - 1,
-        draw: () => drawIsoBuilding(ctx, building, view, time, this.cb.map.tileset, fade) });
+        draw: () => drawIsoBuilding(ctx, building, view, environmentTime, this.cb.map.tileset, fade) });
     }
     for (const fire of this.cb.fires) layers.push({ depth: fire.x + fire.y + 0.25, draw: () => {
-      drawIsoHighlight(ctx, fire.x, fire.y, view, `rgba(239,97,32,${0.2 + 0.08 * Math.sin(time / 170 + fire.x)})`);
-      drawIsoProp(ctx, 'F', fire.x, fire.y, view, this.cb.map.tileset, time);
+      drawIsoHighlight(ctx, fire.x, fire.y, view, `rgba(239,97,32,${0.2 + 0.08 * Math.sin(environmentTime / 170 + fire.x)})`);
+      drawIsoProp(ctx, 'F', fire.x, fire.y, view, this.cb.map.tileset, environmentTime, { motion: environmentMotion });
     } });
     for (const obj of this.cb.objects) {
       if (obj.destroyed) continue;
       if (obj.kind === 'barrel') {
-        if (this.cb.tileChar(obj.x, obj.y) !== 'b') layers.push({ depth: obj.x + obj.y + 0.2, draw: () => drawIsoProp(ctx, 'b', obj.x, obj.y, view, this.cb.map.tileset, time) });
+        if (this.cb.tileChar(obj.x, obj.y) !== 'b') layers.push({ depth: obj.x + obj.y + 0.2, draw: () => drawIsoProp(ctx, 'b', obj.x, obj.y, view, this.cb.map.tileset, environmentTime, { motion: environmentMotion }) });
         continue;
       }
       layers.push({ depth: obj.x + obj.y + 0.3, draw: () => {
         const p = isoPoint(obj.x, obj.y, view), h = ts * 0.75;
-        glow(ctx, p.x, p.y - h * 0.45, ts * 0.48, `rgba(115,126,249,${0.21 + Math.sin(time / 400) * 0.04})`);
+        glow(ctx, p.x, p.y - h * 0.45, ts * 0.48, `rgba(115,126,249,${0.21 + Math.sin(environmentTime / 400) * 0.04})`);
         ctx.fillStyle = '#3b3b5c'; ctx.beginPath(); ctx.ellipse(p.x, p.y, ts * 0.23, ts * 0.11, 0, 0, Math.PI * 2); ctx.fill();
         ctx.beginPath(); ctx.moveTo(p.x, p.y - h); ctx.lineTo(p.x + ts * 0.18, p.y - h * 0.3); ctx.lineTo(p.x, p.y); ctx.closePath();
         const gl = ctx.createLinearGradient(p.x - ts * 0.2, p.y - h, p.x + ts * 0.2, p.y); gl.addColorStop(0, '#e9d8ff'); gl.addColorStop(1, '#7a75b9'); ctx.fillStyle = gl; ctx.fill();
@@ -1023,7 +1088,7 @@ export class CombatScreen implements Screen {
       } });
     }
     for (const actor of actors) layers.push({ depth: actor.d.x + actor.d.y + 0.4, draw: () => {
-      const { c, p, d } = actor, ch = c.char;
+      const { c, p, d, height } = actor, ch = c.char;
       const color = c.side === 'enemy' ? (ENEMY_BY_ID[ch.templateId ?? '']?.color ?? '#c66') : `hsl(${ch.companionId ? COMPANION_BY_ID[ch.companionId].hue : ch.portrait.hue},45%,62%)`;
       const glyph = c.side === 'enemy' ? (ENEMY_BY_ID[ch.templateId ?? '']?.glyph ?? '') : '';
       const down = this.fallen.has(c.id);
@@ -1032,17 +1097,20 @@ export class CombatScreen implements Screen {
       if ((ch.traits ?? []).includes('echo_touched')) glow(ctx, p.x, p.y - ts * 0.3, ts * 0.32, 'rgba(180,150,255,0.18)');
       drawIsoToken(ctx, p.x, p.y, ts, color, glyph, {
         character: ch, role: ch.classId, enemy: c.side === 'enemy', dim: down, down, pose,
-        selected: c.id === this.cur.id && !this.cb.over, time, facing: d.direction ? Math.atan2(d.direction.y, d.direction.x) : undefined,
+        selected: c.id === this.cur.id && !this.cb.over, time, facing: d.facing ?? Math.PI / 2,
+        motion: !reducedMotion && !instant, gait: { distance: d.distance ?? 0, moving: !!d.moving && !down },
+        action: this.animations.activeClipFor(c.id),
       });
       if (ch.conditions.some((k) => ['stunned', 'incapacitated', 'prone', 'restrained', 'frightened', 'poisoned'].includes(k.id))) {
         ctx.save(); ctx.strokeStyle = '#edc991'; ctx.lineWidth = 1.3;
-        for (let i = 0; i < 3; i++) { const a = time / 700 + i * Math.PI * 2 / 3; const xx = p.x + Math.cos(a) * ts * 0.2, yy = p.y - ts * 0.91 + Math.sin(a) * ts * 0.05;
+        for (let i = 0; i < 3; i++) { const a = time / 700 + i * Math.PI * 2 / 3; const xx = p.x + Math.cos(a) * ts * 0.2, yy = p.y - ts * (height + .02) + Math.sin(a) * ts * 0.05;
           ctx.beginPath(); ctx.moveTo(xx - 3, yy); ctx.lineTo(xx + 3, yy); ctx.moveTo(xx, yy - 3); ctx.lineTo(xx, yy + 3); ctx.stroke(); }
         ctx.restore();
       }
     } });
     layers.sort((a, b2) => a.depth - b2.depth);
     for (const layer of layers) layer.draw();
+    drawIsoAtmosphere(ctx, environmentTiles, view, this.cb.map.tileset, environmentTime, { motion: environmentMotion });
 
     this.flashes = this.flashes.filter((f) => now - f.born < f.duration);
     for (const flash of this.flashes) {
@@ -1070,8 +1138,8 @@ export class CombatScreen implements Screen {
 
     // Health/status UI stays above scenery; this prevents a foreground wall from
     // concealing essential tactical information even while its art fades out.
-    for (const { c, p } of actors) {
-      const ch = c.char, barW = Math.max(24, ts * 0.5), top = p.y - ts * 0.97;
+    for (const { c, p, height } of actors) {
+      const ch = c.char, barW = Math.max(24, ts * 0.5), top = p.y - ts * (height + .08);
       if (!(settings().hideEnemyHp && c.side === 'enemy') && ch.hp > 0) {
         ctx.fillStyle = 'rgba(8,10,17,0.94)'; ctx.fillRect(p.x - barW / 2 - 2, top - 2, barW + 4, 7);
         ctx.fillStyle = '#3c2930'; ctx.fillRect(p.x - barW / 2, top, barW, 3);
