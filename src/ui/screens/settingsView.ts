@@ -10,7 +10,7 @@ export function openSettings(app: App): void {
     clear(root);
     const st = settings();
     const sel = <K extends keyof Settings>(label: string, key: K, opts: [Settings[K], string][], tip = '') =>
-      h('div', { class: 'set-row', 'data-tip': tip }, h('span', null, label), h('select', { onchange: (e: Event) => { const v = (e.target as HTMLSelectElement).value; const o = opts.find(([x]) => String(x) === v)!; set(key, o[0]); } },
+      h('div', { class: 'set-row', 'data-tip': tip }, h('span', null, label), h('select', { 'aria-label': label, onchange: (e: Event) => { const v = (e.target as HTMLSelectElement).value; const o = opts.find(([x]) => String(x) === v)!; set(key, o[0]); } },
         opts.map(([v, l]) => h('option', { value: String(v), selected: st[key] === v }, l))));
     const chk = <K extends keyof Settings>(label: string, key: K, tip = '') =>
       h('label', { class: 'set-row check', 'data-tip': tip }, h('span', null, label), h('input', { type: 'checkbox', checked: !!st[key], onchange: (e: Event) => set(key, (e.target as HTMLInputElement).checked as any) }));
@@ -19,6 +19,9 @@ export function openSettings(app: App): void {
     put(root, 
       h('h4', null, 'Gameplay'),
       sel('CPU turn speed', 'cpuSpeed', [['slow', 'Slow'], ['normal', 'Normal'], ['fast', 'Fast'], ['instant', 'Instant']]),
+      h('p', { class: 'muted small' }, 'Slow, Normal and Fast show combat animations. Instant skips them.'),
+      typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+        ? h('p', { class: 'muted small' }, 'Your device requests reduced motion, so movement effects are kept subtle.') : null,
       chk('Manual dice rolling (click to roll)', 'manualDice', 'You trigger skill-check rolls yourself. The result is still random.'),
       chk('Show detailed dice calculations', 'showDiceDetails'),
       chk('Hide exact enemy health', 'hideEnemyHp'),

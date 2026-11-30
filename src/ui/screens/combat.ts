@@ -56,6 +56,7 @@ export class CombatScreen implements Screen {
   private strikes: Strike[] = [];
   private animations = new CombatAnimationQueue();
   private retained = new Set<string>();
+  private retainedObjects = new Set<string>();
   private fallen = new Set<string>();
   private fallDirection = new Map<string, number>();
   private disposed = false;
@@ -189,6 +190,7 @@ export class CombatScreen implements Screen {
     cancelAnimationFrame(this.raf);
     document.removeEventListener('visibilitychange', this.visibilityChanged);
     this.animations.clear();
+    this.retainedObjects?.clear();
     for (const d of this.disp.values()) { d.queue = []; d.moving = false; }
     for (const finish of [...this.waits]) finish();
   }
@@ -456,15 +458,50 @@ export class CombatScreen implements Screen {
     const castActors = new Set<string>();
     const plannedDown = new Set(this.fallen);
     let impact: { step: CombatAnimationStep; at: number; source?: string } | null = null;
+    let objectImpact: { step: CombatAnimationStep; at: number; source: string } | null = null;
     let fall: { owner: CombatAnimationStep | null; step: CombatAnimationStep } | null = null;
     const requested = context?.target;
     const aim = requested ? ('id' in requested ? requested.id : requested) : undefined;
     const cast = (id: string, action: ActionDef, target = aim) => {
       if (castActors.has(id)) return;
-      const step: CombatAnimationStep = { duration: 0 };
+      const step: CombatAnimationStep = { duration: 0, marks: [] };
       this.addClip(step, id, 'cast', 0, id, target, action.heal ? '#a6e6bb' : '#b5caff');
       this.animations.enqueue(step); castActors.add(id); impact = null;
+      return step;
     };
+    const retainObject = (target: string, step: CombatAnimationStep, at: number) => {
+      if (!this.cb.objects?.some(o => o.id === target && o.destroyed)) return;
+      (this.retainedObjects ??= new Set()).add(target);
+      step.marks!.push({ at, fire: () => this.retainedObjects.delete(target) });
+    };
+    const objectAttack = (target?: string): { step: CombatAnimationStep; at: number; source: string } | null => {
+      if (objectImpact || castActors.has(actorId)) return objectImpact;
+      const step: CombatAnimationStep = { duration: 0, marks: [] };
+      const clip = this.addClip(step, actorId, 'attack', 0, actorId, target);
+      if (!target) {
+        const start = step.start;
+        step.start = instant => {
+          start?.(instant);
+          const facing = this.disp.get(actorId)?.facing ?? Math.PI / 2;
+          clip.direction = { x: Math.cos(facing), y: Math.sin(facing) };
+        };
+      }
+      if (target) retainObject(target, step, clip.duration * .42);
+      this.animations.enqueue(step);
+      return { step, at: clip.duration * .42, source: actorId };
+    };
+    // Attacks on scenery emit text, not attack events. Player commands already
+    // carry exact action/target metadata, so these swings need no log inference.
+    if (context?.action && typeof aim === 'string' && this.cb.objects?.some(o => o.id === aim)) {
+      if (context.action.kind === 'spell' || context.action.attack === 'spell') {
+        const step = cast(actorId, context.action, aim);
+        if (step) {
+          impact = objectImpact = { step, at: step.duration * .7, source: actorId };
+          retainObject(aim, step, objectImpact.at);
+        }
+      }
+      else if (context.action.attack || context.action.useWeapon) impact = objectImpact = objectAttack(aim);
+    }
     for (let index = 0; index < events.length; index++) {
       const e = events[index];
       if (e.type === 'text') {
@@ -472,11 +509,18 @@ export class CombatScreen implements Screen {
         // message supplies only the action name, including CPU heals and buffs.
         const action = actor && Object.values(ACTION_BY_ID).find(a => a.kind === 'spell' && e.text.startsWith(`${actor.char.name} casts ${a.name}`));
         if (action) cast(actorId, action, aim ?? this.castAim(events, index + 1, actorId, action));
+        // CPU object actions have no actionId in their events. Recognize only
+        // the engine's exact attack-result grammar and an existing object name;
+        // ambiguous identical objects keep the actor's current heading.
+        if (!objectImpact && actor && /: -?\d+ vs AC \d+ — (?:hit|miss)$/.test(e.text)) {
+          const targets = (this.cb.objects ?? []).filter(o => e.text.startsWith(`${actor.char.name} attacks the ${o.name.toLowerCase()}: `));
+          if (targets.length) impact = objectImpact = objectAttack(targets.length === 1 ? targets[0].id : undefined);
+        }
         continue;
       }
       if (e.type === 'move') {
         this.animations.enqueue({ duration: 0, walk: { id: e.id, path: e.path.map(p => ({ ...p })) } });
-        impact = null; fall = null;
+        impact = null; objectImpact = null; fall = null;
         continue;
       }
       if (e.type === 'attack') {
@@ -495,9 +539,18 @@ export class CombatScreen implements Screen {
       }
       if (e.type === 'aoe') {
         const action = ACTION_BY_ID[e.actionId];
-        if (action?.kind === 'spell') cast(actorId, action, aim ?? this.castAim(events, index, actorId, action));
+        if (e.actionId === 'explosion' && objectImpact) {
+          objectImpact.step.marks!.push({ at: objectImpact.at, fire: instant => this.feedback(e, instant) });
+          impact = objectImpact; fall = null;
+          continue;
+        }
+        // Monster beams, breath and other non-spell areas also have a windup.
+        // Outside an explicit action, animate only an unambiguous authored owner.
+        const owners = action && !context?.actorId ? (this.cb.combatants ?? []).filter(c => c.char.actions?.includes(action.id)) : [];
+        const source = context?.actorId ?? (owners.length === 1 ? owners[0].id : action?.kind === 'spell' ? actorId : undefined);
+        if (action && source) cast(source, action, aim ?? this.castAim(events, index, source, action));
         const step: CombatAnimationStep = { duration: this.duration('hit'), marks: [{ at: 0, fire: instant => this.feedback(e, instant) }] };
-        this.animations.enqueue(step); impact = { step, at: 0, source: actorId }; fall = null;
+        this.animations.enqueue(step); impact = { step, at: 0, source: source ?? actorId }; fall = null;
         continue;
       }
       if (e.type === 'damage') {
@@ -541,7 +594,10 @@ export class CombatScreen implements Screen {
         this.animations.enqueue(step); impact = null; fall = null;
         continue;
       }
-      if (e.type === 'explosion') this.animations.enqueue({ duration: 0, start: instant => this.feedback(e, instant) });
+      if (e.type === 'explosion') {
+        if (objectImpact) objectImpact.step.marks!.push({ at: objectImpact.at, fire: instant => this.feedback(e, instant) });
+        else this.animations.enqueue({ duration: 0, start: instant => this.feedback(e, instant) });
+      }
     }
     // Self buffs can legitimately have only a cast log and no damage/attack event.
     if (context?.action?.kind === 'spell' && !castActors.has(actorId)) cast(actorId, context.action);
@@ -1072,7 +1128,7 @@ export class CombatScreen implements Screen {
       drawIsoProp(ctx, 'F', fire.x, fire.y, view, this.cb.map.tileset, environmentTime, { motion: environmentMotion });
     } });
     for (const obj of this.cb.objects) {
-      if (obj.destroyed) continue;
+      if (obj.destroyed && !this.retainedObjects?.has(obj.id)) continue;
       if (obj.kind === 'barrel') {
         if (this.cb.tileChar(obj.x, obj.y) !== 'b') layers.push({ depth: obj.x + obj.y + 0.2, draw: () => drawIsoProp(ctx, 'b', obj.x, obj.y, view, this.cb.map.tileset, environmentTime, { motion: environmentMotion }) });
         continue;

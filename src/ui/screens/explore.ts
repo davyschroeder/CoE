@@ -40,7 +40,7 @@ import { walkPose, fallenPose, type MiniaturePose } from '../render/miniatureAni
 import { resolveMiniatureAppearance } from '../render/miniatureAppearance';
 
 interface Float { x: number; y: number; text: string; color: string; born: number; }
-interface ExplorationActor { x: number; y: number; facing: number; stride: number; moving?: boolean; pose?: MiniaturePose; }
+interface ExplorationActor { x: number; y: number; facing: number; stride: number; idleMs?: number; moving?: boolean; pose?: MiniaturePose; }
 
 export class ExploreScreen implements Screen {
   el: HTMLElement;
@@ -395,7 +395,11 @@ export class ExploreScreen implements Screen {
     // or the hero's already-updated logical destination.
     const travelled = Math.max(Math.abs(actor.x - fromX), Math.abs(actor.y - fromY));
     actor.moving = travelled > .0001;
-    actor.stride = actor.moving ? actor.stride + travelled : 0;
+    actor.idleMs = actor.moving ? 0 : (actor.idleMs ?? 0) + Math.max(0, dt);
+    // Logical tile steps can leave a stationary frame between destinations.
+    // Keep the alternating-foot phase through that gap, then reset after a real stop.
+    if (actor.moving) actor.stride += travelled;
+    else if (actor.idleMs >= WALK_MS_PER_TILE) actor.stride = 0;
     const direction = { x: (dx - dy) / 2, y: (dx + dy) / 4 };
     if (actor.moving) actor.facing = Math.atan2(direction.y, direction.x);
     actor.pose = down ? fallenPose(Math.cos(actor.facing) < 0 ? -1 : 1) : actor.moving
