@@ -1,0 +1,41 @@
+Chronicles of Aether — environment artwork prompts.
+
+Generated with the built-in OpenAI image generation tool on 2026-11-29.
+These are runtime asset sources; no generated code or gameplay data is involved.
+
+ENVIRONMENT SPRITE ATLAS.
+Repository path: public/art/environment.png
+Mode: generate; transparent_background: true.
+Actual output: 1254 × 1254 RGBA, 4 × 4 equal cells.
+The request specified 2048 × 2048; the renderer derives cell sizes from the actual decoded image.
+Post-processing: none. The renderer trims empty alpha within each cell at load time.
+
+Use case: stylized-concept.
+Asset type: production 2D environment sprite atlas for a richly painted isometric dark-fantasy browser RPG, Chronicles of Aether.
+Create one square 2048 by 2048 image with a transparent background, exactly FOUR equally sized columns and FOUR equally sized rows, 16 separate environment decoration sprites in reading order. The output is game art, not a mockup. Each sprite is centered horizontally in its own square cell, fully contained within the central 80 percent of that cell with clear transparent padding all around. No object may cross a cell boundary. Every sprite sits on the same invisible isometric ground plane viewed from above at a 30 degree elevation. No ground tile, pedestal, framing, checkerboard, labels, letters, captions, border or UI.
+Style: premium hand-painted high-fantasy adventure game environment art, finely painted leaves and weathered stone with readable silhouettes, cool blue-green shadows, natural muted emerald foliage and earthy warm highlights. Lighting comes from upper left. Natural asymmetry, crisp cutout edges, real transparent alpha. Small soft contact shadows may be included directly beneath each object.
+The sixteen subjects, row by row, are:
+Row 1: 1 a low tuft of lush meadow grass with three tiny ivory wildflowers; 2 a spreading green woodland fern; 3 three low moss-covered river stones; 4 a weathered fallen branch with moss and a few small mushrooms.
+Row 2: 5 a thin reed and cattail clump for a river bank; 6 a flat cluster of four green lily pads with one tiny pale pink water flower; 7 a flat loose scatter of copper and russet fallen leaves; 8 a low scatter of weathered broken paving fragments and gravel.
+Row 3: 9 a low purple heather and tiny white flower clump; 10 three small woodland mushrooms with moss at their base; 11 a short ruined carved stone plinth fragment, clearly broken and ancient; 12 exposed gnarled tree roots with a small mat of emerald moss.
+Row 4: 13 a small cluster of cool amethyst crystals with a very restrained internal glow; 14 a very low cluster of frost-blue minerals in cracked stone; 15 a cluster of three small ivory candles with tiny warm flames and wax drips, no large holder; 16 a low weathered carved stone rosette fragment with moss in its cracks.
+Keep low natural ground dressing low: grass, leaves, stones, paving and roots must not resemble large obstacles. The fallen branch and plinth may be taller but stay fully within their cells. Maintain consistent viewing angle and coherent scale. Each cell contains only its specified subject, isolated in transparency.
+
+FLOOR MATERIAL ATLAS.
+Repository path: public/art/terrain-materials.png
+Mode: edit / style transfer; transparent_background: false.
+Reference: public/art/materials.png from base 60113d766293eb83f43ebb70e303d7bc38140e5e.
+The reference atlas is unchanged and remains the source for walls and roofs, plus the floor loading fallback.
+Post-processing: none. Floor cells are sampled in world coordinates by the renderer.
+
+Use case: style-transfer.
+Edit target: the attached 4 by 4 environment material texture atlas.
+Create a substantially more beautiful, carefully hand-painted version for an isometric fantasy RPG. Preserve EXACTLY the 4 equally sized columns by 4 equally sized rows, all sixteen material positions, and the top-down orthographic texture-only composition. Full square image, opaque. No margins or gaps between cells, no grid lines, frames, objects, labels, text, borders or perspective. Each square must be an edge-to-edge surface swatch, designed to tile seamlessly when its opposite edges repeat.
+The new style is premium painted fantasy game environment art: clear readable brushwork, lush natural colors, sculpted worn edges, soft sophisticated illumination, and larger forms that remain attractive when projected onto small isometric floor tiles. Avoid photographic noise and crunchy grain. Keep uniform light within each square, no dark vignettes at cell edges, no big isolated landmarks, no repeated clumps. Make natural surfaces varied gently, not a checkerboard.
+Exact reading order:
+Row one: lush short emerald meadow grass with tiny clover and subtle lighter moss (brighter and greener than the source); deep verdant woodland floor with soft moss and small russet leaves; lovely uneven weathered grey-beige cobblestones with beveled highlights and dark moss in the narrow joints, the stones medium-sized and organically arranged; warm earthen path with soft compacted ochre soil, tiny pebbles and faint worn tracks.
+Row two: warm honey-oak floorboards with subtle grain and restrained seams; ivory-grey cathedral limestone flags with rounded worn edges and delicate fine cracks; damp cool blue-grey crypt stone blocks with green moss; deep midnight-blue vault slate with subtle luminous violet mineral veins.
+Row three: ancient pale limestone ruins paving, softly cracked and moss between worn blocks; plum-grey arcane stone with delicate amethyst veins; rich burgundy carpet with a muted woven gold botanical motif and textile texture; smooth deep turquoise water with soft blue-green ripples and restrained reflected light.
+Row four: naturally weathered mossy rock; rustic grey-beige masonry blocks; faded blue slate roof shingles; warm old oak beam grain.
+Preserve material identities and cell positions, but elevate the painting to a cohesive cinematic fantasy game palette. The first two grass cells should feel alive and verdant, while all walkable stone and wood remain easy to read beneath characters. No dramatic directional cast shadows. Top-down flat material textures, not isometric objects or raised cubes.
+

@@ -1,0 +1,111 @@
+CHRONICLES OF AETHER — ENVIRONMENT AND DIRECTIONAL MINIATURE UPDATE.
+
+Repository: davyschroeder/CoE
+Source base: 60113d766293eb83f43ebb70e303d7bc38140e5e
+Local branch: chatgpt/environment-floor-upgrade
+Manifest comparison: source base versus the final local working tree, including added files.
+Archive contents: 36 changed or added project files; 28 added, 8 modified, 0 deleted.
+
+The status letters below are relative to the source base, not to the latest local commit.
+A = added file. M = modified existing file. D = deleted file.
+There are no deleted or renamed project files. Keep unchanged files and existing artwork.
+The delivery owner reconciles this list with the actual archive during packaging.
+
+EXACT FILE LIST.
+
+M	.github/workflows/ci.yml	Use explicit bash for the browser-smoke pipeline so a failing smoke process is not hidden by tee.
+M	HANDOFF.md	Record branch coordination, the combined graphics update, verification evidence and remaining review work.
+M	docs/ART_ASSETS.md	Append the environment/floor and eight-direction artwork contracts while preserving existing asset documentation.
+A	docs/DIRECTIONAL_ART_PROMPTS.txt	Record the exact ten directional-sheet generation prompts and their reference paths.
+A	docs/DIRECTIONAL_MINIATURES.md	Document all 40 body archetypes, eight views, identity rules, animation approach, limits and verification status.
+A	docs/ENVIRONMENT_ART_PROMPTS.txt	Record the exact generation prompts for the new environment and floor atlases.
+A	docs/ENVIRONMENT_UPDATE.md	Document environment behavior, preservation requirements, overlay installation and the environment-stage evidence.
+A	docs/UPDATE_MANIFEST.txt	List every added or modified delivery file against the exact source base and explain safe application.
+A	public/art/directional/civilians-a.png	Add eight-direction cutout bodies for the innkeeper, smith, witch and mayor archetypes.
+A	public/art/directional/civilians-b.png	Add eight-direction cutout bodies for the scholar, guard, merchant and bard archetypes.
+A	public/art/directional/civilians-c.png	Add eight-direction cutout bodies for Pell, Mira, Lira and Jory.
+A	public/art/directional/companions-a.png	Add distinct eight-direction cutout bodies for Brakka, Vaelis, Orren and Tessa.
+A	public/art/directional/companions-b.png	Add distinct eight-direction cutout bodies for Kael, Seris, Nima and Ilyra.
+A	public/art/directional/companions-c.png	Add eight-direction cutout bodies for Varek, Korr, the Bellwarden and the crawler.
+A	public/art/directional/heroes-a.png	Add eight-direction cutout bodies for knight, arcanist, wayfarer and veilborn player archetypes.
+A	public/art/directional/heroes-b.png	Add eight-direction cutout bodies for stoneguard, ashkin, warden and lightbearer player archetypes.
+A	public/art/directional/monsters-a.png	Add eight-direction cutout bodies for wolf, wraith, skeleton and cultist archetypes.
+A	public/art/directional/monsters-b.png	Add eight-direction cutout bodies for ogre, crystal wyrm, sentinel and brigand archetypes.
+A	public/art/environment.png	Add a local transparent scenery atlas for ground dressing and existing terrain props.
+A	public/art/terrain-materials.png	Add a dedicated painted floor atlas while retaining the original wall/roof material source.
+M	src/ui/render/combatAnimation.ts	Expose read-only active clip samples from the existing animation queue for local body articulation.
+A	src/ui/render/directionalMiniatures.ts	Load and draw local eight-view cutouts with stable foot anchoring, body animation and a base-free fallback.
+A	src/ui/render/environment.ts	Draw deterministic scenery, ground shadows, lighting and atmosphere through the revealed-floor mask.
+M	src/ui/render/isometric.ts	Integrate continuous floor detail and directional figures, replacing the active circular-based board-art path.
+M	src/ui/render/materials.ts	Sample continuous world-tile floor textures with lazy atlas loading, fallback and cache invalidation.
+A	src/ui/render/miniatureAppearance.ts	Assign immutable body metadata through explicit companion, enemy, NPC and saved player-portrait IDs.
+A	src/ui/render/terrainDetail.ts	Draw contextual terrain edges and surface detail with normalized visual cache keys and neutral unknown neighbors.
+M	src/ui/screens/combat.ts	Supply environment and directional animation state; keep persistent facing and align visual picking/status heights.
+M	src/ui/screens/explore.ts	Supply environment and travel state; keep party/NPC facing and align NPC interaction and label heights.
+A	tests/boardFacing.test.ts	Check persistent projected heading, actual walking pace, instant paths, action aim and NPC attention.
+A	tests/combatAnimationSample.test.ts	Check delayed and expired clips, reaction priority, immutable samples, instant completion and cancellation.
+A	tests/directionalMiniatures.test.ts	Check eight-direction view selection, canvas-state preservation, loading fallback and motion-disabled rendering.
+A	tests/miniatureAppearance.test.ts	Check authored identity coverage, portrait choices, safe fallbacks, body variants and state/RNG purity.
+A	tests/miniaturePickingHeight.test.ts	Check tall-body targeting and short-body empty space while preserving point and area targeting.
+A	tests/terrainDetail.test.ts	Check shoreline and tree distinctions, equivalent cache keys, unknown fog neighbors and deterministic world phases.
+A	tests/terrainMaterials.test.ts	Check adjacent sampling boundaries, fractional cells, negative coordinates, canvas state and async floor fallback.
+
+APPLYING THE CHANGED-FILES OVERLAY.
+
+1. Use a clean source checkout or worktree at source base
+   60113d766293eb83f43ebb70e303d7bc38140e5e. Preserve any local work before replacing files.
+2. If main or your local source has newer changes, review the diff against the stated
+   base and merge the affected files. Do not blindly overwrite newer work or an older
+   ZIP edition with these complete-file replacements.
+3. Extract the update at the existing project root containing package.json. Merge
+   src/, public/, tests/, docs/ and .github/ into that root and replace HANDOFF.md.
+   Replace only the matching modified paths; add the new paths; keep all other files.
+4. Rebuild from source. This archive is an update for the source project, not a complete
+   standalone game and not a precompiled dist/ folder. An older compiled game folder
+   will not show the new source or artwork until rebuilt.
+
+MANDATORY LOCAL CHECKS.
+
+Run these commands from the project root after applying or merging the update:
+
+    npm ci
+    npx tsc --noEmit
+    npm test
+    npm run build
+
+Then run the repository's browser smoke in an environment with Playwright and its
+Chromium available:
+
+    node tools/smoke.cjs
+
+For direct visual review of the rebuilt application:
+
+    npm run preview
+
+Open the local URL printed by Vite. Check creation, exploration, a complete fight,
+autosave/Continue and the narrow layout. Keep the same browser origin when checking
+an existing browser save; a different origin uses separate browser storage.
+If a command or browser check cannot run, record that limitation rather than claiming
+it passed. Final combined results belong in HANDOFF.md and the directional update report.
+
+PRESERVATION AND DELIVERY STATUS.
+
+This update changes presentation. It does not require a save migration, dependency
+change or deletion of any existing file. Engine/rules/story/map data, narration,
+walking constants, HUD portrait identities and existing tests are preserved.
+In particular, src/ui/render/motion.ts, src/engine/, src/rules/, src/data/, save
+code and schemas, all CSS files, src/ui/portraits.ts and existing HUD portrait
+assets are untouched. Only the source/project files listed above belong in this
+manifest; preview screenshots, native QA output and videos are not archive entries.
+
+Exclude node_modules/, dist/, build/, source maps, unchanged assets and local QA
+tooling from this changed-files archive. The original art atlases may remain on disk;
+the new active board-art path does not use their circular-based miniature images.
+
+At the initial local delivery, the GitHub write integration returned HTTP 403 and
+no remote upload or CI result was available. This is historical delivery status.
+Consult the latest HANDOFF.md entry for subsequent authenticated-browser upload
+attempts, completed operations, remote commit/PR identifiers and CI status, alongside
+the original archive/test evidence and any untested limitations. A local branch,
+local commit or passing local test run alone does not establish those remote outcomes;
+this manifest does not assert a later upload, merge, publication or remote CI pass.

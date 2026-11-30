@@ -1,0 +1,269 @@
+Chronicles of Aether — directional miniature artwork prompts.
+
+Generated on 2026-11-29 with the built-in OpenAI image-generation tool.
+All ten outputs use genuine transparent alpha. The original portrait and miniature sheets remain unchanged.
+Each delivered sheet has eight direction columns and four character rows.
+Direction columns: S, SW, W, NW, N, NE, E, SE.
+Directions are distinct painted views. Walking and combat cycles are animated by code, not extra hand-drawn action frames.
+Requested canvas: 2048 × 1024. The runtime derives its grid from the actual generated dimensions.
+Post-processing: none. Runtime frame cropping, shared row scale and foot anchoring are documented in DIRECTIONAL_MINIATURES.md.
+
+ASSET: public/art/directional/heroes-a.png
+MODE: reference-guided generation; transparent_background: true.
+REFERENCES: public/art/hero-portraits.png
+
+Use case: stylized-concept.
+Asset type: production eight-direction character sprite atlas for Chronicles of Aether, a painted isometric fantasy RPG.
+Create one landscape 2048 by 1024 image, genuinely TRANSPARENT BACKGROUND, EXACTLY eight equally sized columns and four equally sized rows. 32 separate full-body cutout sprites. Each ROW shows the SAME character in eight different viewing directions. No text, labels, grid, border, portrait card, ground plane, display plinth, disc, ring, medallion, oval, floor, circle, backdrop, drop shadow, or cast shadow anywhere.
+The fixed camera is elevated 30 degrees, showing the top of the character's head and shoulders as in an isometric game. ONLY the character rotates; the camera never rotates. The eight columns in EVERY row, left to right:
+1 SOUTH: face and chest toward viewer, looking down-screen.
+2 SOUTHWEST: three-quarter front, facing down-left.
+3 WEST: full left-facing profile.
+4 NORTHWEST: three-quarter BACK, facing up-left, see the back of head and cloak.
+5 NORTH: fully back-facing, face invisible.
+6 NORTHEAST: three-quarter BACK, facing up-right.
+7 EAST: full right-facing profile.
+8 SOUTHEAST: three-quarter front, facing down-right.
+These must be real, distinct body orientations with correct occlusion, not eight similar front views. Each character's anatomy, costume, weapon and hairstyle remain identical across their row. Weapons stay in the same anatomical hand as the character turns.
+Full body including both boots or all feet entirely inside its own cell, no overlap. Character centered at horizontal 50 percent of cell; soles anchored at 89 percent cell height; head at about 12 percent cell height. Broad characters may be slightly shorter to fit. Keep generous transparent padding at all cell edges. Consistent scale across all eight views of a row. Upright relaxed combat-ready stance, feet slightly separated and visible, arms held a little clear of the body, no giant magic effects. Detailed but readable silhouettes at small game sizes. Richly painted dark-fantasy aesthetic, crisp alpha cutouts, warm bronze highlights, natural materials, cool blue-green shadows, soft light from screen upper left.
+Input images are identity/style references only. Their frames, circles, ground bases and scenery must NOT appear.
+
+Row 1: The Knight. Human adult man, dark wavy hair and short beard, steel-and-gold plate armor, burgundy shoulder cloak, one-handed sword and compact metal shield.
+Row 2: The Arcanist. Slender adult elf woman, long platinum hair, violet and indigo embroidered robe, golden belt, slender staff with a small violet crystal.
+Row 3: The Wayfarer. Adult half-elf woman, long auburn braid, fitted dark leather armor, dark red hooded cloak worn down, boots, short bow and quiver.
+Row 4: The Veilborn. Adult male violet-skinned tiefling-like mage with small swept horns, dark hair, long purple and gold coat, dark trousers and boots, a small spellbook and slender wand.
+
+ASSET: public/art/directional/heroes-b.png
+MODE: reference-guided generation; transparent_background: true.
+REFERENCES: public/art/hero-portraits.png
+
+Use case: stylized-concept.
+Asset type: production eight-direction character sprite atlas for Chronicles of Aether, a painted isometric fantasy RPG.
+Create one landscape 2048 by 1024 image, genuinely TRANSPARENT BACKGROUND, EXACTLY eight equally sized columns and four equally sized rows. 32 separate full-body cutout sprites. Each ROW shows the SAME character in eight different viewing directions. No text, labels, grid, border, portrait card, ground plane, display plinth, disc, ring, medallion, oval, floor, circle, backdrop, drop shadow, or cast shadow anywhere.
+The fixed camera is elevated 30 degrees, showing the top of the character's head and shoulders as in an isometric game. ONLY the character rotates; the camera never rotates. The eight columns in EVERY row, left to right:
+1 SOUTH: face and chest toward viewer, looking down-screen.
+2 SOUTHWEST: three-quarter front, facing down-left.
+3 WEST: full left-facing profile.
+4 NORTHWEST: three-quarter BACK, facing up-left, see the back of head and cloak.
+5 NORTH: fully back-facing, face invisible.
+6 NORTHEAST: three-quarter BACK, facing up-right.
+7 EAST: full right-facing profile.
+8 SOUTHEAST: three-quarter front, facing down-right.
+These must be real, distinct body orientations with correct occlusion, not eight similar front views. Each character's anatomy, costume, weapon and hairstyle remain identical across their row. Weapons stay in the same anatomical hand as the character turns.
+Full body including both boots or all feet entirely inside its own cell, no overlap. Character centered at horizontal 50 percent of cell; soles anchored at 89 percent cell height; head at about 12 percent cell height. Broad characters may be slightly shorter to fit. Keep generous transparent padding at all cell edges. Consistent scale across all eight views of a row. Upright relaxed combat-ready stance, feet slightly separated and visible, arms held a little clear of the body, no giant magic effects. Detailed but readable silhouettes at small game sizes. Richly painted dark-fantasy aesthetic, crisp alpha cutouts, warm bronze highlights, natural materials, cool blue-green shadows, soft light from screen upper left.
+Input images are identity/style references only. Their frames, circles, ground bases and scenery must NOT appear.
+
+Row 1: The Stoneguard. Broad stocky male dwarf, rich red beard in braids, navy-and-gold heavy armor, leather boots, hefty warhammer.
+Row 2: The Ashkin. Silver-scaled dragonkin male, long draconic muzzle and swept horns, layered ivory and gold armor with burgundy stole, clawed boots, sun-headed staff and small holy book.
+Row 3: The Warden. Slender adult elf woman, flowing brown hair with a few leaves, green and gold nature robes with a split skirt and brown boots, gnarled wooden staff.
+Row 4: The Lightbearer. Adult pale elf woman with long white hair and fine gold circlet, ivory layered robes with dark violet trim, golden lantern-headed staff.
+
+ASSET: public/art/directional/companions-a.png
+MODE: reference-guided generation; transparent_background: true.
+REFERENCES: public/art/civilians.png
+
+Use case: stylized-concept.
+Asset type: production eight-direction character sprite atlas for Chronicles of Aether, a painted isometric fantasy RPG.
+Create one landscape 2048 by 1024 image, genuinely TRANSPARENT BACKGROUND, EXACTLY eight equally sized columns and four equally sized rows. 32 separate full-body cutout sprites. Each ROW shows the SAME character in eight different viewing directions. No text, labels, grid, border, portrait card, ground plane, display plinth, disc, ring, medallion, oval, floor, circle, backdrop, drop shadow, or cast shadow anywhere.
+The fixed camera is elevated 30 degrees, showing the top of the character's head and shoulders as in an isometric game. ONLY the character rotates; the camera never rotates. The eight columns in EVERY row, left to right:
+1 SOUTH: face and chest toward viewer, looking down-screen.
+2 SOUTHWEST: three-quarter front, facing down-left.
+3 WEST: full left-facing profile.
+4 NORTHWEST: three-quarter BACK, facing up-left, see the back of head and cloak.
+5 NORTH: fully back-facing, face invisible.
+6 NORTHEAST: three-quarter BACK, facing up-right.
+7 EAST: full right-facing profile.
+8 SOUTHEAST: three-quarter front, facing down-right.
+These must be real, distinct body orientations with correct occlusion, not eight similar front views. Each character's anatomy, costume, weapon and hairstyle remain identical across their row. Weapons stay in the same anatomical hand as the character turns.
+Full body including both boots or all feet entirely inside its own cell, no overlap. Character centered at horizontal 50 percent of cell; soles anchored at 89 percent cell height; head at about 12 percent cell height. Broad characters may be slightly shorter to fit. Keep generous transparent padding at all cell edges. Consistent scale across all eight views of a row. Upright relaxed combat-ready stance, feet slightly separated and visible, arms held a little clear of the body, no giant magic effects. Detailed but readable silhouettes at small game sizes. Richly painted dark-fantasy aesthetic, crisp alpha cutouts, warm bronze highlights, natural materials, cool blue-green shadows, soft light from screen upper left.
+Input images are identity/style references only. Their frames, circles, ground bases and scenery must NOT appear.
+
+Use only the four characters from the BOTTOM row of the supplied civilian reference:
+Row 1: Brakka Stonevein. Strong stocky dwarf woman with two thick copper-red braids, weathered steel plate armor, fur collar, square warhammer and compact shield. No beard.
+Row 2: Vaelis Thorne. Tall slim elf man, long straight silver hair, indigo-purple tailored scholar coat and robes with fine gold embroidery, blue crystal staff, small brass instrument at belt.
+Row 3: Orren Mossward. Small male halfling, warm brown curly hair, forest-green hooded cloak worn down, patched brown leather traveling clothes, shortbow and quiver, broad bare feet.
+Row 4: Tessa Quickthorn. Small gnome woman, curly copper hair, brass goggles on forehead, ochre-yellow leather adventurer coat, tool belt, small crossbow slung at hip and compact lute on back.
+
+ASSET: public/art/directional/companions-b.png
+MODE: reference-guided generation; transparent_background: true.
+REFERENCES: src/assets/visuals/kael.webp, src/assets/visuals/seris.webp, src/assets/visuals/nima.webp, src/assets/visuals/ilyra.webp
+
+Use case: stylized-concept.
+Asset type: production eight-direction character sprite atlas for Chronicles of Aether, a painted isometric fantasy RPG.
+Create one landscape 2048 by 1024 image, genuinely TRANSPARENT BACKGROUND, EXACTLY eight equally sized columns and four equally sized rows. 32 separate full-body cutout sprites. Each ROW shows the SAME character in eight different viewing directions. No text, labels, grid, border, portrait card, ground plane, display plinth, disc, ring, medallion, oval, floor, circle, backdrop, drop shadow, or cast shadow anywhere.
+The fixed camera is elevated 30 degrees, showing the top of the character's head and shoulders as in an isometric game. ONLY the character rotates; the camera never rotates. The eight columns in EVERY row, left to right:
+1 SOUTH: face and chest toward viewer, looking down-screen.
+2 SOUTHWEST: three-quarter front, facing down-left.
+3 WEST: full left-facing profile.
+4 NORTHWEST: three-quarter BACK, facing up-left, see the back of head and cloak.
+5 NORTH: fully back-facing, face invisible.
+6 NORTHEAST: three-quarter BACK, facing up-right.
+7 EAST: full right-facing profile.
+8 SOUTHEAST: three-quarter front, facing down-right.
+These must be real, distinct body orientations with correct occlusion, not eight similar front views. Each character's anatomy, costume, weapon and hairstyle remain identical across their row. Weapons stay in the same anatomical hand as the character turns.
+Full body including both boots or all feet entirely inside its own cell, no overlap. Character centered at horizontal 50 percent of cell; soles anchored at 89 percent cell height; head at about 12 percent cell height. Broad characters may be slightly shorter to fit. Keep generous transparent padding at all cell edges. Consistent scale across all eight views of a row. Upright relaxed combat-ready stance, feet slightly separated and visible, arms held a little clear of the body, no giant magic effects. Detailed but readable silhouettes at small game sizes. Richly painted dark-fantasy aesthetic, crisp alpha cutouts, warm bronze highlights, natural materials, cool blue-green shadows, soft light from screen upper left.
+Input images are identity/style references only. Their frames, circles, ground bases and scenery must NOT appear.
+
+Input images respectively identify Kael, Seris, Nima and Ilyra. Preserve their hair, coloring and facial identity, extending each portrait into a complete adventuring outfit.
+Row 1: Kael Veyran. Adult human male with dark wavy hair and short beard, burgundy scarf, fitted charcoal leather armor with discreet bronze buckles, dark trousers and boots, short sword and dagger, agile rogue silhouette.
+Row 2: Seris Dawnbound. Adult woman with auburn braided hair, polished silver armor with blue and gold tabard and blue cloak, sword and shield bearing a small sun motif.
+Row 3: Nima Emberglass. Slender adult half-elf woman with long pale platinum hair, freckles, violet and indigo sorcerer robes with copper accents, split robe and ankle boots, slim wand held loosely, tiny ember jewel at her waist.
+Row 4: Ilyra Voss. Adult woman with long dark brown hair, green-and-ivory priestly travel robes, gold leaf accents, warm golden lantern pendant, simple wooden staff with a small brass lantern at top.
+
+ASSET: public/art/directional/companions-c.png
+MODE: reference-guided generation; transparent_background: true.
+REFERENCES: src/assets/visuals/varek.webp, src/assets/visuals/korr.webp
+
+Use case: stylized-concept.
+Asset type: production eight-direction character sprite atlas for Chronicles of Aether, a painted isometric fantasy RPG.
+Create one landscape 2048 by 1024 image, genuinely TRANSPARENT BACKGROUND, EXACTLY eight equally sized columns and four equally sized rows. 32 separate full-body cutout sprites. Each ROW shows the SAME character in eight different viewing directions. No text, labels, grid, border, portrait card, ground plane, display plinth, disc, ring, medallion, oval, floor, circle, backdrop, drop shadow, or cast shadow anywhere.
+The fixed camera is elevated 30 degrees, showing the top of the character's head and shoulders as in an isometric game. ONLY the character rotates; the camera never rotates. The eight columns in EVERY row, left to right:
+1 SOUTH: face and chest toward viewer, looking down-screen.
+2 SOUTHWEST: three-quarter front, facing down-left.
+3 WEST: full left-facing profile.
+4 NORTHWEST: three-quarter BACK, facing up-left, see the back of head and cloak.
+5 NORTH: fully back-facing, face invisible.
+6 NORTHEAST: three-quarter BACK, facing up-right.
+7 EAST: full right-facing profile.
+8 SOUTHEAST: three-quarter front, facing down-right.
+These must be real, distinct body orientations with correct occlusion, not eight similar front views. Each character's anatomy, costume, weapon and hairstyle remain identical across their row. Weapons stay in the same anatomical hand as the character turns.
+Full body including both boots or all feet entirely inside its own cell, no overlap. Character centered at horizontal 50 percent of cell; soles anchored at 89 percent cell height; head at about 12 percent cell height. Broad characters may be slightly shorter to fit. Keep generous transparent padding at all cell edges. Consistent scale across all eight views of a row. Upright relaxed combat-ready stance, feet slightly separated and visible, arms held a little clear of the body, no giant magic effects. Detailed but readable silhouettes at small game sizes. Richly painted dark-fantasy aesthetic, crisp alpha cutouts, warm bronze highlights, natural materials, cool blue-green shadows, soft light from screen upper left.
+Input images are identity/style references only. Their frames, circles, ground bases and scenery must NOT appear.
+
+The first two reference portraits identify Varek and Korr.
+Row 1: Varek Sable. Adult violet-skinned horned male Veilborn, swept-back black hair, elegant black and deep purple long coat with silver trim, dark boots, slim dark staff and small closed grimoire.
+Row 2: Korr Ashmane. Tall muscular silver-charcoal-scaled male dragonkin barbarian, swept horns, amber eyes, burgundy scarf and rugged fur-and-leather shoulder armor, heavy belt, clawed feet and a large two-handed axe. Distinct strong warrior silhouette.
+Row 3: The Bellwarden. Sinister human-sized hooded armored construct whose LOWER BODY IS AN OLD HANGING BRONZE BELL, instead of ordinary legs. Tall dark slate hood with faint pale eyes, two skeletal armored arms, weathered bronze bell skirt with cracks and pale runes, small clapper underneath. A compact physical monster, not a portrait or a display pedestal. Eight real rotations of the entire hood, shoulders, bell body and arms.
+Row 4: An Ossuary Crawler. Low elongated many-legged crypt beast, segmented bone-and-ivory carapace, ten long articulated clawed legs, small orange eyes and curved mandibles. Seen from above consistently; eight true rotations of its long body. No giant effect cloud or circle.
+
+ASSET: public/art/directional/monsters-a.png
+MODE: reference-guided generation; transparent_background: true.
+REFERENCES: public/art/miniatures.png
+
+Use case: stylized-concept.
+Asset type: production eight-direction character sprite atlas for Chronicles of Aether, a painted isometric fantasy RPG.
+Create one landscape 2048 by 1024 image, genuinely TRANSPARENT BACKGROUND, EXACTLY eight equally sized columns and four equally sized rows. 32 separate full-body cutout sprites. Each ROW shows the SAME character in eight different viewing directions. No text, labels, grid, border, portrait card, ground plane, display plinth, disc, ring, medallion, oval, floor, circle, backdrop, drop shadow, or cast shadow anywhere.
+The fixed camera is elevated 30 degrees, showing the top of the character's head and shoulders as in an isometric game. ONLY the character rotates; the camera never rotates. The eight columns in EVERY row, left to right:
+1 SOUTH: face and chest toward viewer, looking down-screen.
+2 SOUTHWEST: three-quarter front, facing down-left.
+3 WEST: full left-facing profile.
+4 NORTHWEST: three-quarter BACK, facing up-left, see the back of head and cloak.
+5 NORTH: fully back-facing, face invisible.
+6 NORTHEAST: three-quarter BACK, facing up-right.
+7 EAST: full right-facing profile.
+8 SOUTHEAST: three-quarter front, facing down-right.
+These must be real, distinct body orientations with correct occlusion, not eight similar front views. Each character's anatomy, costume, weapon and hairstyle remain identical across their row. Weapons stay in the same anatomical hand as the character turns.
+Full body including both boots or all feet entirely inside its own cell, no overlap. Character centered at horizontal 50 percent of cell; soles anchored at 89 percent cell height; head at about 12 percent cell height. Broad characters may be slightly shorter to fit. Keep generous transparent padding at all cell edges. Consistent scale across all eight views of a row. Upright relaxed combat-ready stance, feet slightly separated and visible, arms held a little clear of the body, no giant magic effects. Detailed but readable silhouettes at small game sizes. Richly painted dark-fantasy aesthetic, crisp alpha cutouts, warm bronze highlights, natural materials, cool blue-green shadows, soft light from screen upper left.
+Input images are identity/style references only. Their frames, circles, ground bases and scenery must NOT appear.
+
+Use the supplied old miniature sheet only for monster identity and painted style. Completely eliminate its circular stone display bases.
+Row 1: A Fog Hound. Large shaggy slate-grey wolf with pointed ears, pale icy eyes, four powerful legs and a long tail. No harness or armor.
+Row 2: A Hollow Echo. Human-sized hovering wraith in ragged blue-grey hooded robes, skeletal pale hands and a shadowed face, thin trailing torn cloth where feet would be. Compact contained silhouette, not a cloud or circular glow.
+Row 3: An Ossuary Guardian. Skeletal humanoid in worn dark navy armor with bronze edges, exposed ivory skull and faint violet eyes, tattered dark red cape, short sword and small shield. Both skeletal feet visible.
+Row 4: A Conclave Arcanist. Hooded adult human spellcaster in dark burgundy robes with gold stitching and dark boots, face mostly shaded, thin staff topped with a small violet gem and a leather book at belt.
+
+ASSET: public/art/directional/monsters-b.png
+MODE: reference-guided generation; transparent_background: true.
+REFERENCES: public/art/miniatures.png
+
+Use case: stylized-concept.
+Asset type: production eight-direction character sprite atlas for Chronicles of Aether, a painted isometric fantasy RPG.
+Create one landscape 2048 by 1024 image, genuinely TRANSPARENT BACKGROUND, EXACTLY eight equally sized columns and four equally sized rows. 32 separate full-body cutout sprites. Each ROW shows the SAME character in eight different viewing directions. No text, labels, grid, border, portrait card, ground plane, display plinth, disc, ring, medallion, oval, floor, circle, backdrop, drop shadow, or cast shadow anywhere.
+The fixed camera is elevated 30 degrees, showing the top of the character's head and shoulders as in an isometric game. ONLY the character rotates; the camera never rotates. The eight columns in EVERY row, left to right:
+1 SOUTH: face and chest toward viewer, looking down-screen.
+2 SOUTHWEST: three-quarter front, facing down-left.
+3 WEST: full left-facing profile.
+4 NORTHWEST: three-quarter BACK, facing up-left, see the back of head and cloak.
+5 NORTH: fully back-facing, face invisible.
+6 NORTHEAST: three-quarter BACK, facing up-right.
+7 EAST: full right-facing profile.
+8 SOUTHEAST: three-quarter front, facing down-right.
+These must be real, distinct body orientations with correct occlusion, not eight similar front views. Each character's anatomy, costume, weapon and hairstyle remain identical across their row. Weapons stay in the same anatomical hand as the character turns.
+Full body including both boots or all feet entirely inside its own cell, no overlap. Character centered at horizontal 50 percent of cell; soles anchored at 89 percent cell height; head at about 12 percent cell height. Broad characters may be slightly shorter to fit. Keep generous transparent padding at all cell edges. Consistent scale across all eight views of a row. Upright relaxed combat-ready stance, feet slightly separated and visible, arms held a little clear of the body, no giant magic effects. Detailed but readable silhouettes at small game sizes. Richly painted dark-fantasy aesthetic, crisp alpha cutouts, warm bronze highlights, natural materials, cool blue-green shadows, soft light from screen upper left.
+Input images are identity/style references only. Their frames, circles, ground bases and scenery must NOT appear.
+
+Use the supplied old miniature sheet only as a painted style/creature reference. Completely eliminate every circular base.
+Row 1: A hulking Ogre. Broad heavy grey-green humanoid brute with muscular arms, small head and crooked tusks, battered leather straps and iron wristguards, loincloth, big bare feet, heavy wooden club. Entire silhouette fits cell.
+Row 2: Ossaryx, a Crystal Wyrm. Low four-legged draconic beast with dark slate scales, purple amethyst crystal spikes along its spine, long tapered tail and broad toothed muzzle. The eight columns must rotate the animal, showing actual front, side and back orientations. Compact whole body with all feet and tail visible.
+Row 3: An Ithari Sentinel. Tall armored humanoid construct, weathered silver-grey plate segments, angular faceless helmet, small cool violet inlaid crystal accents, heavy sword and narrow shield. Clearly bipedal, not a beast.
+Row 4: An armored Brigand Captain. Adult human male, short dark hair and beard, worn iron-and-bronze breastplate, deep red short cape, brown leather trousers and boots, sword and plain compact shield.
+
+ASSET: public/art/directional/civilians-a.png
+MODE: reference-guided generation; transparent_background: true.
+REFERENCES: public/art/civilians.png
+
+Use case: stylized-concept.
+Asset type: production eight-direction character sprite atlas for Chronicles of Aether, a painted isometric fantasy RPG.
+Create one landscape 2048 by 1024 image, genuinely TRANSPARENT BACKGROUND, EXACTLY eight equally sized columns and four equally sized rows. 32 separate full-body cutout sprites. Each ROW shows the SAME character in eight different viewing directions. No text, labels, grid, border, portrait card, ground plane, display plinth, disc, ring, medallion, oval, floor, circle, backdrop, drop shadow, or cast shadow anywhere.
+The fixed camera is elevated 30 degrees, showing the top of the character's head and shoulders as in an isometric game. ONLY the character rotates; the camera never rotates. The eight columns in EVERY row, left to right:
+1 SOUTH: face and chest toward viewer, looking down-screen.
+2 SOUTHWEST: three-quarter front, facing down-left.
+3 WEST: full left-facing profile.
+4 NORTHWEST: three-quarter BACK, facing up-left, see the back of head and cloak.
+5 NORTH: fully back-facing, face invisible.
+6 NORTHEAST: three-quarter BACK, facing up-right.
+7 EAST: full right-facing profile.
+8 SOUTHEAST: three-quarter front, facing down-right.
+These must be real, distinct body orientations with correct occlusion, not eight similar front views. Each character's anatomy, costume, weapon and hairstyle remain identical across their row. Weapons stay in the same anatomical hand as the character turns.
+Full body including both boots or all feet entirely inside its own cell, no overlap. Character centered at horizontal 50 percent of cell; soles anchored at 89 percent cell height; head at about 12 percent cell height. Broad characters may be slightly shorter to fit. Keep generous transparent padding at all cell edges. Consistent scale across all eight views of a row. Upright relaxed combat-ready stance, feet slightly separated and visible, arms held a little clear of the body, no giant magic effects. Detailed but readable silhouettes at small game sizes. Richly painted dark-fantasy aesthetic, crisp alpha cutouts, warm bronze highlights, natural materials, cool blue-green shadows, soft light from screen upper left.
+Input images are identity/style references only. Their frames, circles, ground bases and scenery must NOT appear.
+
+Use the four figures from the TOP ROW of the reference civilian sheet; keep their identity.
+Row 1: Tobin, the innkeeper. Stocky cheerful adult man, short curly brown hair and beard, rolled ivory sleeves, weathered brown leather apron, dark trousers and brown boots, plain ceramic tankard held in one hand.
+Row 2: A village Blacksmith. Broad sturdy older man with swept-back grey hair and grey beard, rolled dark sleeves, long heavy brown leather apron, leather boots, compact metalworking hammer held down at his side.
+Row 3: Wenna, a hedge witch. Elderly woman with long grey braids, weathered kind face, moss-green layered cloak and patched earth-tone dress, wooden staff and a small warm lantern.
+Row 4: Mayor Edda. Dignified older woman with silver hair gathered in a bun, navy-blue and antique gold embroidered long coat and gown with fur collar, a gold chain of office and slender ceremonial staff.
+
+ASSET: public/art/directional/civilians-b.png
+MODE: reference-guided generation; transparent_background: true.
+REFERENCES: public/art/civilians.png
+
+Use case: stylized-concept.
+Asset type: production eight-direction character sprite atlas for Chronicles of Aether, a painted isometric fantasy RPG.
+Create one landscape 2048 by 1024 image, genuinely TRANSPARENT BACKGROUND, EXACTLY eight equally sized columns and four equally sized rows. 32 separate full-body cutout sprites. Each ROW shows the SAME character in eight different viewing directions. No text, labels, grid, border, portrait card, ground plane, display plinth, disc, ring, medallion, oval, floor, circle, backdrop, drop shadow, or cast shadow anywhere.
+The fixed camera is elevated 30 degrees, showing the top of the character's head and shoulders as in an isometric game. ONLY the character rotates; the camera never rotates. The eight columns in EVERY row, left to right:
+1 SOUTH: face and chest toward viewer, looking down-screen.
+2 SOUTHWEST: three-quarter front, facing down-left.
+3 WEST: full left-facing profile.
+4 NORTHWEST: three-quarter BACK, facing up-left, see the back of head and cloak.
+5 NORTH: fully back-facing, face invisible.
+6 NORTHEAST: three-quarter BACK, facing up-right.
+7 EAST: full right-facing profile.
+8 SOUTHEAST: three-quarter front, facing down-right.
+These must be real, distinct body orientations with correct occlusion, not eight similar front views. Each character's anatomy, costume, weapon and hairstyle remain identical across their row. Weapons stay in the same anatomical hand as the character turns.
+Full body including both boots or all feet entirely inside its own cell, no overlap. Character centered at horizontal 50 percent of cell; soles anchored at 89 percent cell height; head at about 12 percent cell height. Broad characters may be slightly shorter to fit. Keep generous transparent padding at all cell edges. Consistent scale across all eight views of a row. Upright relaxed combat-ready stance, feet slightly separated and visible, arms held a little clear of the body, no giant magic effects. Detailed but readable silhouettes at small game sizes. Richly painted dark-fantasy aesthetic, crisp alpha cutouts, warm bronze highlights, natural materials, cool blue-green shadows, soft light from screen upper left.
+Input images are identity/style references only. Their frames, circles, ground bases and scenery must NOT appear.
+
+Use the four figures from the SECOND ROW of the reference civilian sheet; keep their identity.
+Row 1: A Scholar. Older adult man with dark greying beard, hood down enough to show his face, dusty burgundy scholarly robes, book held in his hands, leather satchel.
+Row 2: A town Guard. Adult human man, practical steel helmet and chain-and-plate armor, blue tabard with a small gold sun motif, long spear and modest rectangular shield.
+Row 3: A Merchant. Adult woman with auburn hair under an ochre patterned headscarf, cream blouse and layered burgundy-and-amber skirt, belt purse and small shoulder satchel, ankle boots.
+Row 4: Lio, a Bard. Young adult man with wavy light-brown hair, teal short cloak, cream shirt, brown leather jerkin and trousers, soft boots and a wooden lute held across his torso.
+
+ASSET: public/art/directional/civilians-c.png
+MODE: reference-guided generation; transparent_background: true.
+REFERENCES: public/art/civilians.png
+
+Use case: stylized-concept.
+Asset type: production eight-direction character sprite atlas for Chronicles of Aether, a painted isometric fantasy RPG.
+Create one landscape 2048 by 1024 image, genuinely TRANSPARENT BACKGROUND, EXACTLY eight equally sized columns and four equally sized rows. 32 separate full-body cutout sprites. Each ROW shows the SAME character in eight different viewing directions. No text, labels, grid, border, portrait card, ground plane, display plinth, disc, ring, medallion, oval, floor, circle, backdrop, drop shadow, or cast shadow anywhere.
+The fixed camera is elevated 30 degrees, showing the top of the character's head and shoulders as in an isometric game. ONLY the character rotates; the camera never rotates. The eight columns in EVERY row, left to right:
+1 SOUTH: face and chest toward viewer, looking down-screen.
+2 SOUTHWEST: three-quarter front, facing down-left.
+3 WEST: full left-facing profile.
+4 NORTHWEST: three-quarter BACK, facing up-left, see the back of head and cloak.
+5 NORTH: fully back-facing, face invisible.
+6 NORTHEAST: three-quarter BACK, facing up-right.
+7 EAST: full right-facing profile.
+8 SOUTHEAST: three-quarter front, facing down-right.
+These must be real, distinct body orientations with correct occlusion, not eight similar front views. Each character's anatomy, costume, weapon and hairstyle remain identical across their row. Weapons stay in the same anatomical hand as the character turns.
+Full body including both boots or all feet entirely inside its own cell, no overlap. Character centered at horizontal 50 percent of cell; soles anchored at 89 percent cell height; head at about 12 percent cell height. Broad characters may be slightly shorter to fit. Keep generous transparent padding at all cell edges. Consistent scale across all eight views of a row. Upright relaxed combat-ready stance, feet slightly separated and visible, arms held a little clear of the body, no giant magic effects. Detailed but readable silhouettes at small game sizes. Richly painted dark-fantasy aesthetic, crisp alpha cutouts, warm bronze highlights, natural materials, cool blue-green shadows, soft light from screen upper left.
+Input images are identity/style references only. Their frames, circles, ground bases and scenery must NOT appear.
+
+Use the four children from the THIRD ROW of the reference civilian sheet; preserve their identities and age-appropriate fully clothed designs.
+Row 1: Pell. A young human boy with tousled light brown hair, plain cream shirt, worn brown vest, knee-length brown trousers and scuffed leather boots, carrying a tiny closed wooden music box.
+Row 2: Mira. A young human girl with long auburn-brown hair, plain burgundy dress over a cream blouse, simple leather belt and ankle boots, hands relaxed at her sides.
+Row 3: Lira. A young ghost girl, pale blue and silver translucent hair and modest long old-fashioned dress, bare ghostly feet visible, softly faded blue-grey figure. Keep her actual silhouette compact, without an aura disc or big surrounding cloud.
+Row 4: Jory. A young Veilborn boy with dusky violet skin, two small curved horns, dark curly hair, short navy cloak with a simple gold clasp, plain brown clothing and boots.
+
+
