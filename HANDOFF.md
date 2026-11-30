@@ -8,7 +8,7 @@ How to work is in [`UPDATE_RULES.md`](UPDATE_RULES.md); this file says **what** 
 
 | | |
 |---|---|
-| **In progress** | — |
+| **In progress** | Claude · `claude/chronicles-aether-rpg-04q947` · R2 animation setting (phones with reduced motion showed no walking) · since 2026-11-30 |
 | **Waiting for review** | — |
 | **Published** | `main` @ v0.4.7 (visible walking and combat animation, reliable saving) on davyschroeder.nl/chronicles-of-aether/ |
 
@@ -19,7 +19,7 @@ putting your name and branch behind it; tick it when it is merged.
 
 - [ ] **R1 · Idle life** (ChatGPT): figures are completely still when standing (0 changed pixels between idle frames).
       Add a subtle breathing / weight shift in exploration and combat; none under reduced motion or Instant speed.
-- [ ] **R2 · Animation setting** (ChatGPT): Davy said "the characters don't move". Phones often have "reduce motion"
+- [ ] **R2 · Animation setting** (Claude, in progress — Davy confirmed: walking works on the laptop, not on his phone): Davy said "the characters don't move". Phones often have "reduce motion"
       switched on without people knowing, and then all walking movement is off. Add Settings → Audio/Display
       "Animations: Follow device / Full / Subtle" (default Follow device; Full ignores the device setting). Keep the
       motion smoke checks working for each choice.
