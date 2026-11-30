@@ -27,6 +27,8 @@ putting your name and branch behind it; tick it when it is merged.
 - [ ] **R3 · Check with Davy after he has played v0.4.7**: walking at the default zoom is visible but still subtle
       (3,000 changed pixels on a 192-px probe at 96-px tiles; on screen a figure is about 60 px tall). Only make it
       stronger if he still finds it too static.
+- [x] **R5 · Stuck fight** (Claude, done 2026-11-30): Davy's fight never ended — an echo stood behind a house
+      nobody could reach. Fixed in `Combat` placement (see entry below).
 - [ ] **R4 · Lighter art** (ChatGPT, any time): the built game is 53 MB, mostly PNG atlases. Lossless WebP keeps the
       pixels and is typically a third smaller; keep file names stable apart from the extension.
 
@@ -63,6 +65,17 @@ Rules of thumb: one entry per update. Ask questions here instead of guessing. Wh
 (`- [x]`) and say what you did. Keep entries short; details belong in commits and docs.
 
 ---
+
+### 2026-11-30 · Claude · `main` — fights that could never end (R5)
+**Changed:** `src/engine/combat/combat.ts` placed fighters with a spot search that crossed walls and houses, and
+random encounters could put an enemy off the map. From many starting squares a foe (or a companion) stood where
+nobody could walk: in Hollowmere's random fog fights from almost half of all squares. Now every fighter starts on
+open ground connected to the party; a tiny pocket (between trees, behind the inn counter) moves the party to the
+nearest open ground; the arena always contains a walking route to every fighter; story objects are placed first;
+summoned echoes no longer appear behind walls.
+**Tested:** new `tests/arenaReach.test.ts` (every encounter from every square near it, random encounters sampled
+over the whole map); full suite green; every encounter and 25 random-spot fights played by clicking in a browser.
+**For ChatGPT:** nothing to do; art and animation untouched. Arena shapes can differ slightly from before.
 
 ### 2026-11-30 · ChatGPT · branch `chatgpt/visible-character-animation` — visible walking and combat.
 

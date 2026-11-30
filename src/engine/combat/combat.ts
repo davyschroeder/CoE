@@ -109,6 +109,8 @@ export class Combat {
   loot: { itemId: string; qty: number }[] = [];
   goldLoot = 0;
   legendaryLeft = new Map<string, number>();
+  /** Open ground connected to the party when the fight began (used for the arena's edges). */
+  private region?: Map<string, { x: number; y: number; d: number; prev: string | null }>;
 
   constructor(public s: GameState, encounter: string | EncounterDef, opts: { ambush?: 'party' | 'enemy' } = {}) {
     const enc = typeof encounter === 'string' ? ENCOUNTER_BY_ID[encounter] : encounter;
@@ -118,9 +120,29 @@ export class Combat {
     this.settings = DIFFICULTY_SETTINGS[s.difficulty] ?? DIFFICULTY_SETTINGS.adventurer;
     const lead = { x: s.location.x, y: s.location.y };
     const occupied = new Set<string>();
+    // Story objects (pillars, wards) take their squares before anyone is placed on them.
+    for (const o of enc.objects ?? []) occupied.add(key(o.x, o.y));
+    // Everyone is placed inside the open ground connected to the party, so no fighter starts
+    // behind a house, across a wall or off the map where nobody can ever reach them.
+    let region = this.connectedGround(lead.x, lead.y, occupied);
+    // A pocket between trees or behind a counter is too small to fight in (combat does not
+    // squeeze diagonally between two blocked squares): start on the nearest open ground instead.
+    const room = activeParty(s).length + enc.enemies.length + 8;
+    for (let r = 1; region.size < room && r <= 8; r++) {
+      let found: typeof region | null = null;
+      for (let dy = -r; dy <= r && !found; dy++) for (let dx = -r; dx <= r && !found; dx++) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+        const nx = lead.x + dx, ny = lead.y + dy;
+        if (nx < 0 || ny < 0 || ny >= this.map.grid.length || nx >= this.map.grid[0].length || !this.walkableBase(nx, ny) || occupied.has(key(nx, ny))) continue;
+        const other = this.connectedGround(nx, ny, occupied);
+        if (other.size >= room) found = other;
+      }
+      if (found) region = found;
+    }
+    this.region = region;
     // Party placement around the leader.
     const party = activeParty(s);
-    const spots = this.freeSpotsNear(lead.x, lead.y, party.length, occupied);
+    const spots = [...region.values()].filter((p) => !occupied.has(key(p.x, p.y))).slice(0, party.length);
     party.forEach((c, i) => {
       const p = spots[i] ?? lead;
       occupied.add(key(p.x, p.y));
@@ -133,7 +155,7 @@ export class Combat {
       const ch = createEnemy(e.t, { hpMult: this.settings.enemyHpMult, echoTouched: echo, idSuffix: `${i}`, elite: e.elite });
       let x = e.x, y = e.y;
       if (enc.relative) { x = lead.x + e.x; y = lead.y + e.y; }
-      const p = this.freeSpotsNear(x, y, 1, occupied)[0] ?? { x, y };
+      const p = this.nearestOpenGround(region, x, y, occupied) ?? { x, y };
       occupied.add(key(p.x, p.y));
       this.combatants.push(this.makeCombatant(ch, 'enemy', p.x, p.y));
     });
@@ -156,7 +178,15 @@ export class Combat {
 
   private computeBounds() {
     const W = this.map.grid[0].length, H = this.map.grid.length;
-    const pts = [...this.combatants, ...this.objects];
+    const pts: { x: number; y: number }[] = [...this.combatants, ...this.objects];
+    // Keep a walking route from the party to every fighter inside the arena: a route
+    // around a building must not be cut off by the arena's edge.
+    for (const c of this.combatants) for (let k: string | null = key(c.x, c.y), guard = 0; k && guard < 400; guard++) {
+      const node: { x: number; y: number; prev: string | null } | undefined = this.region?.get(k);
+      if (!node) break;
+      pts.push(node);
+      k = node.prev;
+    }
     let x0 = Math.min(...pts.map((p) => p.x)) - 4, x1 = Math.max(...pts.map((p) => p.x)) + 4;
     let y0 = Math.min(...pts.map((p) => p.y)) - 3, y1 = Math.max(...pts.map((p) => p.y)) + 3;
     const grow = (lo: number, hi: number, min: number, max: number) => {
@@ -169,7 +199,42 @@ export class Combat {
     return { x0, y0, x1, y1 };
   }
 
-  freeSpotsNear(x: number, y: number, n: number, occupied: Set<string>): { x: number; y: number }[] {
+  /** Open ground reachable on foot from (x, y), nearest first, with the step back toward the start. */
+  private connectedGround(x: number, y: number, blocked: Set<string>, maxSteps = 40): Map<string, { x: number; y: number; d: number; prev: string | null }> {
+    const out = new Map<string, { x: number; y: number; d: number; prev: string | null }>();
+    const open = (px: number, py: number) => px >= 0 && py >= 0 && py < this.map.grid.length && px < this.map.grid[0].length && this.walkableBase(px, py) && !blocked.has(key(px, py));
+    x = Math.max(0, Math.min(this.map.grid[0].length - 1, x)); y = Math.max(0, Math.min(this.map.grid.length - 1, y));
+    const seed = open(x, y) ? { x, y } : this.freeSpotsNear(x, y, 1, blocked, true)[0];
+    if (!seed) return out;
+    out.set(key(seed.x, seed.y), { x: seed.x, y: seed.y, d: 0, prev: null });
+    const q = [seed];
+    while (q.length) {
+      const p = q.shift()!;
+      const d = out.get(key(p.x, p.y))!.d;
+      if (d >= maxSteps) continue;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) {
+        const nx = p.x + dx, ny = p.y + dy;
+        if (out.has(key(nx, ny)) || !open(nx, ny)) continue;
+        if (dx && dy && (!open(p.x + dx, p.y) || !open(p.x, p.y + dy))) continue;
+        out.set(key(nx, ny), { x: nx, y: ny, d: d + 1, prev: key(p.x, p.y) });
+        q.push({ x: nx, y: ny });
+      }
+    }
+    return out;
+  }
+
+  /** The free square of the party's ground closest to where the encounter wants a fighter. */
+  private nearestOpenGround(region: Map<string, { x: number; y: number; d: number }>, x: number, y: number, occupied: Set<string>): { x: number; y: number } | null {
+    let best: { x: number; y: number } | null = null, bestScore = Infinity;
+    for (const p of region.values()) {
+      if (occupied.has(key(p.x, p.y))) continue;
+      const score = Math.max(Math.abs(p.x - x), Math.abs(p.y - y)) * 4 + Math.abs(p.x - x) + Math.abs(p.y - y);
+      if (score < bestScore) { bestScore = score; best = p; }
+    }
+    return best;
+  }
+
+  freeSpotsNear(x: number, y: number, n: number, occupied: Set<string>, throughWalls = false): { x: number; y: number }[] {
     const out: { x: number; y: number }[] = [];
     const seen = new Set<string>([key(x, y)]);
     const q = [{ x, y }];
@@ -180,7 +245,9 @@ export class Combat {
         const nx = p.x + dx, ny = p.y + dy;
         if (seen.has(key(nx, ny)) || nx < 0 || ny < 0 || ny >= this.map.grid.length || nx >= this.map.grid[0].length) continue;
         seen.add(key(nx, ny));
-        if (this.walkableBase(nx, ny) || this.walkableBase(p.x, p.y)) q.push({ x: nx, y: ny });
+        // Spread over open ground only, so a summoned creature never appears behind a wall;
+        // throughWalls finds the nearest open square from a point inside a wall or building.
+        if (this.walkableBase(nx, ny) || (throughWalls && !out.length)) q.push({ x: nx, y: ny });
       }
     }
     return out;
