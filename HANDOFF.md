@@ -72,9 +72,12 @@ random encounters could put an enemy off the map. From many starting squares a f
 nobody could walk: in Hollowmere's random fog fights from almost half of all squares. Now every fighter starts on
 open ground connected to the party; a tiny pocket (between trees, behind the inn counter) moves the party to the
 nearest open ground; the arena always contains a walking route to every fighter; story objects are placed first;
-summoned echoes no longer appear behind walls.
+summoned echoes no longer appear behind walls. Second cause, `src/engine/combat/ai.ts`: computer-controlled
+fighters approached as the crow flies and waited in front of trees or a house forever (a woods fight reached
+round 139); they now follow the walking distance.
 **Tested:** new `tests/arenaReach.test.ts` (every encounter from every square near it, random encounters sampled
-over the whole map); full suite green; every encounter and 25 random-spot fights played by clicking in a browser.
+over the whole map) and a walk-around test; 293 tests green; smoke green; 1,495 AI-played fights from many start
+squares all end; every encounter and 25 random-spot fights played by clicking in a browser.
 **For ChatGPT:** nothing to do; art and animation untouched. Arena shapes can differ slightly from before.
 
 ### 2026-11-30 · ChatGPT · branch `chatgpt/visible-character-animation` — visible walking and combat.

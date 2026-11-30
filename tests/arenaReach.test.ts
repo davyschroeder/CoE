@@ -1,5 +1,6 @@
 import { it, expect } from 'vitest';
 import { Combat } from '../src/engine/combat/combat';
+import { aiStep } from '../src/engine/combat/ai';
 import { ENCOUNTERS } from '../src/data/encounters';
 import { getMap, isPassable } from '../src/engine/exploration';
 import { setRandomSource, seeded } from '../src/core/rng';
@@ -51,3 +52,25 @@ it('every fighter can reach every foe inside the arena, wherever the fight start
   setRandomSource(null);
   expect(report.join('\n')).toBe('');
 }, 300000);
+
+/**
+ * Computer-controlled fighters walked toward the nearest foe as the crow flies and stopped in front of a
+ * row of trees forever (a Gloam Stalker fight in the woods reached round 139). They follow walking routes now.
+ */
+it('companions and enemies walk around trees and houses to reach each other', () => {
+  for (let seed = 1; seed <= 10; seed++) {
+    setRandomSource(seeded(seed));
+    const s = makeGame();
+    s.location.mapId = 'woods'; s.location.x = 35; s.location.y = 9;
+    for (const c of s.party) { c.maxHp = 150; c.hp = 150; }
+    const cb = new Combat(s, 'a1_enc_gloam');
+    let guard = 0;
+    while (!cb.over && cb.round <= 40 && guard++ < 6000) {
+      const c = cb.current();
+      for (let i = 0; i < 14 && !cb.over && c.char.hp > 0; i++) if (!aiStep(cb, c)) break;
+      if (!cb.over) cb.endTurn();
+    }
+    expect(cb.over, `seed ${seed}`).toBeTruthy();
+  }
+  setRandomSource(null);
+});

@@ -363,11 +363,16 @@ function approachOrEnd(cb: Combat, c: Combatant): CombatEvent[] | null {
   if (!foes.length) return null;
   const reach = cb.reachable(c);
   const all = cb.reachableAll(c);
+  // Walking distance, not distance as the crow flies: a fighter must go around a row of trees
+  // or a house instead of waiting in front of it forever.
+  const walk = walkingDistance(cb, foes);
+  const steps = (v: { x: number; y: number }) => walk.get(`${v.x},${v.y}`) ?? 1000 + Math.min(...foes.map((f) => dist(f, v)));
   const ranged = c.char.kind !== 'enemy' ? isRangedWeapon(mainWeapon(c.char)) || p.role === 'controller' || p.role === 'healer' : c.char.aiProfile === 'archer' || c.char.aiProfile === 'caster';
   let best: { x: number; y: number; s: number } | null = null;
   for (const v of reach.values()) {
     const dNear = Math.min(...foes.map((f) => dist(f, v)));
-    let s = ranged ? -Math.abs(dNear - 5) : -dNear;
+    // Ranged fighters keep about 5 squares away but still need a way to the foes.
+    let s = ranged ? -Math.abs(dNear - 5) - Math.max(0, steps(v) - dNear) * 0.5 : -steps(v);
     s -= exposure(cb, c, v.x, v.y, p);
     if (best && s - 3 < best.s) continue;
     const path = cb.pathTo(c, v.x, v.y, all);
@@ -390,6 +395,23 @@ function approachOrEnd(cb: Combat, c: Combatant): CombatEvent[] | null {
   const ev = cb.moveAlong(c, path);
   c.movement = Math.min(c.movement, 0) === 0 && ev.length ? c.movement : c.movement;
   return ev.length ? ev : null;
+}
+
+/** Steps to the nearest foe over open ground (other creatures do not block the count). */
+function walkingDistance(cb: Combat, foes: Combatant[]): Map<string, number> {
+  const out = new Map<string, number>();
+  const q: { x: number; y: number }[] = [];
+  for (const f of foes) { out.set(`${f.x},${f.y}`, 0); q.push({ x: f.x, y: f.y }); }
+  for (let i = 0; i < q.length; i++) {
+    const p = q[i], d = out.get(`${p.x},${p.y}`)!;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) {
+      const nx = p.x + dx, ny = p.y + dy, k = `${nx},${ny}`;
+      if (out.has(k) || !cb.walkable(nx, ny)) continue;
+      if (dx && dy && (!cb.walkable(p.x + dx, p.y) || !cb.walkable(p.x, p.y + dy))) continue;
+      out.set(k, d + 1); q.push({ x: nx, y: ny });
+    }
+  }
+  return out;
 }
 
 function bossScript(cb: Combat, c: Combatant): CombatEvent[] | null {
