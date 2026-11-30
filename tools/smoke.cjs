@@ -85,6 +85,9 @@ async function desktop(browser, width, height) {
   await page.screenshot({ path: path.join(SHOTS, `${label}-4-worldmap.png`) });
   await page.keyboard.press('Escape'); await page.waitForTimeout(300);
   // A whole fight, ending the player's turns so companions and enemies act; it must reach the end.
+  const savedAt = () => page.evaluate(() => { try { return JSON.parse(localStorage.getItem('coe.save.auto')).meta.savedAt; } catch { return 0; } });
+  const beforeFight = await savedAt();
+  await page.waitForTimeout(50);
   await page.evaluate(() => { const a = window.aether; a.state.location = { mapId: 'hollowmere', x: 25, y: 20 }; a.startCombat('enc_well'); });
   const t0 = Date.now(); let ended = null, shot = false;
   while (Date.now() - t0 < 120000) {
@@ -95,6 +98,16 @@ async function desktop(browser, width, height) {
     if (st.mine) await page.keyboard.press('Space');
   }
   check(!!ended, `${label}: a fight runs to its end without hanging (${ended ?? 'timed out after 120 s'}, ${Math.round((Date.now() - t0) / 1000)} s)`);
+  await page.waitForTimeout(1500);
+  const afterFight = await savedAt();
+  check(afterFight > beforeFight, `${label}: the autosave keeps up — renewed after the fight (${beforeFight ? new Date(beforeFight).toISOString().slice(11, 19) : 'none'} → ${afterFight ? new Date(afterFight).toISOString().slice(11, 19) : 'none'})`);
+  // Starting a conversation saves first, so closing the app mid-conversation loses little.
+  const beforeTalk = await savedAt();
+  await page.waitForTimeout(50);
+  await page.evaluate(() => { document.querySelectorAll('#modal-layer .modal-head .icon-btn').forEach((b) => b.click()); window.aether.openDialogue('wenna'); });
+  await page.waitForTimeout(400);
+  const duringTalk = await savedAt();
+  check(duringTalk > beforeTalk, `${label}: starting a conversation saves first`);
   // Continue on the main menu after a reload (autosave).
   await page.goto(BASE); await page.waitForTimeout(1000);
   const cont = await page.$eval('.menu-btn:nth-child(2)', (b) => !b.disabled).catch(() => false);
@@ -121,6 +134,24 @@ async function phone(browser) {
   await ctx.close();
 }
 
+/** When the browser refuses to store saves, the player is told instead of losing progress silently. */
+async function blockedStorage(browser) {
+  const label = 'storage blocked';
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+  await ctx.addInitScript(() => {
+    const set = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (k, v) { if (String(k).startsWith('coe.save.')) throw new DOMException('full', 'QuotaExceededError'); return set.call(this, k, v); };
+  });
+  const page = await ctx.newPage();
+  await page.goto(BASE); await page.waitForTimeout(800);
+  await createCharacter(page, label);
+  await page.waitForTimeout(800);
+  const toastText = await page.$$eval('#toast-layer *', (els) => els.map((e) => e.textContent).join(' ')).catch(() => '');
+  check(/could not be saved/i.test(toastText), `${label}: the player is told that saving failed`);
+  await page.screenshot({ path: path.join(SHOTS, 'storage-blocked.png') });
+  await ctx.close();
+}
+
 (async () => {
   const srv = startServer();
   try {
@@ -129,6 +160,7 @@ async function phone(browser) {
     await desktop(browser, 1600, 900);
     await desktop(browser, 1280, 720);
     await phone(browser);
+    await blockedStorage(browser);
     await browser.close();
   } catch (e) {
     failures.push(`smoke test crashed: ${e.message}`);

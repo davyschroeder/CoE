@@ -119,11 +119,18 @@ export function saveGame(s: GameState, slot: string, auto = false, st: Storage |
   // Verify our own output before committing.
   deserialize(text);
   const key = PREFIX + slot;
-  st.setItem(key + '.tmp', text);
-  const prev = st.getItem(key);
-  if (prev) st.setItem(key + '.bak', prev);
-  st.setItem(key, text);
-  st.removeItem(key + '.tmp');
+  try {
+    st.setItem(key + '.tmp', text);
+    const prev = st.getItem(key);
+    if (prev) st.setItem(key + '.bak', prev);
+    st.setItem(key, text);
+    st.removeItem(key + '.tmp');
+  } catch {
+    // Storage full (it is shared with other pages on the same site): drop this slot's temporary and backup
+    // copies and write the save itself. A failure here reaches the caller, which tells the player.
+    try { st.removeItem(key + '.tmp'); st.removeItem(key + '.bak'); } catch { /* nothing to free */ }
+    st.setItem(key, text);
+  }
 }
 
 export function loadGame(slot: string, st: Storage | null = store()): { state: GameState; recovered: boolean } {

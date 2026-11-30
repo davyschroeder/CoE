@@ -49,4 +49,25 @@ describe('save system', () => {
     expect(m.orders).toBeTruthy();
     expect(() => migrate({ ...s, version: 999 })).toThrow(/newer/);
   });
+
+  it('still saves when storage is nearly full (drops its own backup copy), and reports a real failure', () => {
+    const s = makeGame();
+    const one = serialize(s, makeMeta(s, 'auto', true)).length;
+    // Room for roughly two saves: the first save fits with its temporary copy, the second needs the fallback.
+    class TightStore extends MemStore {
+      constructor(private limit: number) { super(); }
+      setItem(k: string, v: string): void {
+        const used = [...this.m.entries()].filter(([key]) => key !== k).reduce((n, [, val]) => n + val.length, 0);
+        if (used + v.length > this.limit) throw new Error('QuotaExceededError');
+        super.setItem(k, v);
+      }
+    }
+    const st = new TightStore(one * 2 + 50);
+    saveGame(s, 'auto', true, st);
+    s.gold += 7;
+    saveGame(s, 'auto', true, st);
+    expect(loadGame('auto', st).state.gold).toBe(s.gold);
+    const full = new TightStore(10);
+    expect(() => saveGame(s, 'auto', true, full)).toThrow();
+  });
 });

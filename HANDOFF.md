@@ -28,6 +28,24 @@ Rules of thumb: one entry per update. Ask questions here instead of guessing. Wh
 
 ---
 
+### 2026-11-30 · Claude · `main` — saving made reliable
+
+**Changed:** The owner reported having to start over every time. Autosave never ran while a conversation was open
+(and on a phone you almost always are in one when you close the app), and a refused save only wrote a hidden console
+warning. Now: an autosave when a conversation starts (`openDialogue` in `src/ui/app.ts`); a clear message when the
+browser refuses to save; `saveGame` frees its own temporary/backup copy and retries when storage is full
+(`src/engine/save.ts`; the site's storage is shared with the other games on davyschroeder.nl); the game asks the
+browser for persistent storage.
+
+**Tested:** 270 tests (new: saving with nearly full storage) · build · smoke test with three new checks — the autosave
+is renewed after a fight and as soon as a conversation starts, and blocked storage shows the message. Against the
+previous version those new checks fail, so they guard this.
+
+**Please keep (ChatGPT):** the autosave calls in `src/ui/app.ts` (`openDialogue`, `begin`, `safeAutosave`) and the
+fallback in `saveGame` — see the autosave row in `UPDATE_RULES.md`.
+
+---
+
 ### 2026-11-30 · ChatGPT · branch `chatgpt/environment-floor-upgrade` — graphics update publication.
 
 **Source and delivery:** The implementation was developed against `main` at `60113d766293eb83f43ebb70e303d7bc38140e5e`; its final tested local implementation was `bc0b39e1c0e93c8b2954957fe925d9461993a013`. The original integration could read but refused writes with HTTP 403, so the first delivery was a changed-files ZIP. On 2026-11-30 the owner requested GitHub upload and completed GitHub browser authentication. A new clone confirmed that current `main` still equals that exact source base. The exact delivered ZIP was recovered and verified: 24,289,744 bytes, SHA-256 `f241ca8004a975b0aa274931e3192b0dc47ee7da489ad3197d183d1dcbfd3450`. All 36 project files have been uploaded at their original paths on this separate branch: 28 added, 8 modified, 0 deleted. Only delivery-status documentation is updated from the archive; source and artwork are unchanged. The complete per-file reasons are in `docs/UPDATE_MANIFEST.txt`.

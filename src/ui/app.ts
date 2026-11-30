@@ -96,6 +96,8 @@ export class App {
     if (fresh) { state.flags[`entered_${state.location.mapId}`] = true; }
     this.explore = new ExploreScreen(this);
     this.setScreen(this.explore);
+    // Ask the browser to keep this site's storage (it may otherwise clear saves when space runs low).
+    try { void (navigator as any).storage?.persist?.()?.catch?.(() => {}); } catch { /* not supported */ }
     if (fresh) {
       // A new adventure has a save from the first moment, so Continue works even if the tab is closed early.
       this.autosave('new adventure');
@@ -115,10 +117,19 @@ export class App {
     }
   }
 
+  private saveWarned = false;
+
   autosave(reason: string, quiet = false): void {
     if (!this.state) return;
     try { saveGame(this.state, 'auto', true); if (!quiet) addLog(this.state, 'system', `Autosaved (${reason}).`); }
-    catch (e) { console.warn('Autosave failed', e); }
+    catch (e) {
+      console.warn('Autosave failed', e);
+      // Never fail silently: without saves the player would have to start over next time.
+      if (!this.saveWarned) {
+        this.saveWarned = true;
+        toast('Your progress could not be saved: this browser refused to store it (storage full, blocked or private mode). Use Menu → Save Game → Export to keep a copy.', 'bad', 12000);
+      }
+    }
   }
 
   // ─────────────────────────── Signal routing
@@ -170,6 +181,8 @@ export class App {
   openDialogue(treeId: string): void {
     const tree = DIALOGUE_BY_ID[treeId];
     if (!tree || !this.state) { console.warn('Missing dialogue', treeId); toast(`(Missing dialogue: ${treeId})`, 'bad'); return; }
+    // Save the moment before a conversation: closing the app mid-conversation then loses only that conversation.
+    this.autosave('', true);
     this.busy = true;
     openDialogue(this, tree, (signals) => {
       this.busy = false;
