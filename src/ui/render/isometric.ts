@@ -1,17 +1,25 @@
 import type { Character } from '../../engine/types';
 import type { Tileset } from '../../data/maps/types';
-import { MATERIALS, materialAtlasStatus, drawMaterialPlane } from './materials';
-import type { MiniaturePose } from './miniatureAnimation';
+import { MATERIALS, materialAtlasStatus, drawMaterialPlane, drawMaterialTile } from './materials';
+import type { MiniatureAction, MiniaturePose } from './miniatureAnimation';
+import { drawDirectionalMiniature } from './directionalMiniatures';
+import { resolveMiniatureAppearance } from './miniatureAppearance';
+import { drawTerrainDetail, terrainDetailKey, terrainFamily, type TerrainNeighbors } from './terrainDetail';
+import { drawEnvironmentProp } from './environment';
+export { drawIsoEnvironment, drawIsoAtmosphere, type IsoEnvironmentTile } from './environment';
 
 /** A 2:1 diamond camera. Integer world coordinates identify tile centres. */
 export interface IsoView { tileWidth: number; originX: number; originY: number; }
 export interface IsoPoint { x: number; y: number; }
-export interface IsoDrawOptions { dim?: boolean; grid?: boolean; fade?: number; }
+export interface IsoDrawOptions { dim?: boolean; grid?: boolean; fade?: number; motion?: boolean; neighbors?: TerrainNeighbors; }
 export interface IsoBuilding { x: number; y: number; w: number; h: number; id?: string; doors?: { x: number; y: number }[]; }
 export interface IsoTokenOptions {
   character?: Character; npcId?: string; role?: string; enemy?: boolean; selected?: boolean;
   dim?: boolean; time?: number; facing?: number; sprite?: CanvasImageSource; down?: boolean; ring?: string;
   pose?: MiniaturePose;
+  motion?: boolean;
+  gait?: { distance: number; moving: boolean };
+  action?: { kind: MiniatureAction; progress: number };
 }
 
 export function createIsoView(width: number, height: number, camX: number, camY: number, tileWidth: number, offsetY = 0): IsoView {
@@ -152,25 +160,27 @@ function paintedProp(ctx: CanvasRenderingContext2D, ch: string, variant: number,
   ctx.restore(); return true;
 }
 
-function drawGroundArt(ctx: CanvasRenderingContext2D, ch: string, variant: number, set: Tileset): void {
+function drawGroundArt(ctx: CanvasRenderingContext2D, ch: string, variant: number, set: Tileset, worldX: number, worldY: number): void {
   const p = PALETTE[set];
   const water = ch === '~' || ch === 'w';
-  const grass = ch === ',' || ch === 'T' || ch === 't' || (set === 'forest' && ch === '.');
-  const plank = ch === '_' || (set === 'interior' && ch === '.');
+  const family = terrainFamily(ch, set);
+  const grass = family === 'grass';
+  const plank = family === 'planks';
   const road = ch === '=' || ch === 'l' || ch === 'L';
   const dirt = ch === ':';
   const floor = water ? (ch === '~' ? '#24485c' : '#3e6871') : ch === 'v' ? '#101923' : ch === 'a' ? '#40542e' : grass ? p.grass : dirt ? '#6b5948' : plank ? '#72553e' : road ? p.road : ch === 'r' ? '#6b333a' : p.ground;
   diamond(ctx, 0, 0, 1.018); ctx.fillStyle = floor; ctx.fill();
   ctx.save(); diamond(ctx, 0, 0, 1.015); ctx.clip();
   const defaultMaterial: Record<Tileset, number> = { town: MATERIALS.cobblestone, forest: MATERIALS.forestFloor, interior: MATERIALS.woodPlanks, cathedral: MATERIALS.cathedralStone, undercroft: MATERIALS.cryptStone, vault: MATERIALS.vaultSlate, ruins: MATERIALS.ruinsStone, dome: MATERIALS.arcanePlumStone };
-  const texture = water ? MATERIALS.water : ch === 'r' ? MATERIALS.redCarpet : grass ? (set === 'forest' ? MATERIALS.forestFloor : MATERIALS.grass) : dirt ? MATERIALS.earth : plank ? MATERIALS.woodPlanks : road ? MATERIALS.cobblestone : ch === 'a' ? MATERIALS.grass : defaultMaterial[set];
-  ctx.save(); ctx.globalAlpha *= .83;
-  const textured = ch !== 'v' && materialPlane(ctx, texture, [-.508, 0], [0, -.254], [0, .254]);
+  const texture = water || ch === 'a' ? MATERIALS.water : ch === 'r' ? MATERIALS.redCarpet : grass ? (set === 'forest' ? MATERIALS.forestFloor : MATERIALS.grass) : dirt ? MATERIALS.earth : plank ? MATERIALS.woodPlanks : road ? MATERIALS.cobblestone : defaultMaterial[set];
+  ctx.save(); ctx.globalAlpha *= .96;
+  const span = water || dirt || grass && set !== 'forest' ? 4 : 2;
+  const textured = ch !== 'v' && drawMaterialTile(ctx, texture, worldX, worldY, span);
   ctx.restore();
-  // A soft light fall-off ties repeated ground textures into the painted scenery.
-  const g = ctx.createLinearGradient(-.5, -.25, .5, .25);
-  g.addColorStop(0, 'rgba(248,227,172,.075)'); g.addColorStop(.48, 'rgba(180,180,160,.015)'); g.addColorStop(1, 'rgba(11,22,29,.13)');
-  ctx.fillStyle = g; ctx.fillRect(-.55, -.3, 1.1, .6);
+  // Lighting belongs to the world, not to each diamond: repeated gradients made
+  // continuous roads look like a checkerboard. Surface weathering is added below.
+  ctx.fillStyle = ch === 'a' ? 'rgba(115,139,39,.64)' : water ? (ch === 'w' ? 'rgba(109,159,132,.19)' : 'rgba(10,45,66,.16)') : 'rgba(241,216,163,.035)';
+  ctx.fillRect(-.55, -.3, 1.1, .6);
   ctx.save(); if (textured) ctx.globalAlpha *= .27;
   for (let i = 0; i < 44; i++) {
     const u = hash(variant, i, 12) - .5, v = hash(i, variant, 43) - .5, [x, y] = uv(u, v);
@@ -178,7 +188,7 @@ function drawGroundArt(ctx: CanvasRenderingContext2D, ch: string, variant: numbe
     ellipse(ctx, x, y, r, r * .4, i % 3 === 0 ? 'rgba(230,219,175,.08)' : 'rgba(8,18,23,.09)');
   }
   if (grass) {
-    for (let i = 0; i < 21; i++) {
+    for (let i = 0; i < (textured ? 7 : 21); i++) {
       const u = hash(i, variant, 34) - .5, v = hash(variant, i, 98) - .5, [x, y] = uv(u, v);
       line(ctx, [[x - .015, y], [x - .019, y - .025], [x, y], [x + .01, y - .038]], i % 3 ? p.grassLight : '#88975e', .005);
       if (i % 8 === 0) { ellipse(ctx, x, y - .035, .008, .004, set === 'forest' ? '#abc29c' : '#dfb897'); }
@@ -188,7 +198,7 @@ function drawGroundArt(ctx: CanvasRenderingContext2D, ch: string, variant: numbe
       const [x, y] = uv(hash(i, variant, 6) - .5, hash(i, variant, 7) - .5);
       ellipse(ctx, x, y, .07, .023, 'rgba(100,121,64,.13)');
     }
-  } else if (plank) {
+  } else if (plank && !textured) {
     for (let i = -3; i <= 3; i++) {
       const v = i / 6;
       line(ctx, [uv(-.5, v), uv(.5, v)], '#342f2b', .014);
@@ -200,7 +210,7 @@ function drawGroundArt(ctx: CanvasRenderingContext2D, ch: string, variant: numbe
         line(ctx, [[x - .06, y - .025], [x + .05, y + .025]], 'rgba(199,152,89,.15)', .005);
       }
     }
-  } else if (road || (!water && !dirt && ch !== 'v' && ch !== 'a')) {
+  } else if (!textured && (road || (!water && !dirt && ch !== 'v' && ch !== 'a'))) {
     const n = road ? 4 : 2;
     for (let j = 0; j < n; j++) for (let i = -1; i < n + 1; i++) {
       const ox = -.5 + i / n + (j % 2) * .5 / n, oy = -.5 + j / n;
@@ -235,15 +245,17 @@ function drawGroundArt(ctx: CanvasRenderingContext2D, ch: string, variant: numbe
 }
 
 export function drawIsoGround(ctx: CanvasRenderingContext2D, ch: string, x: number, y: number, view: IsoView, set: Tileset, time: number, opts: IsoDrawOptions = {}): void {
+  if (opts.motion === false) time = 0;
   const point = isoPoint(x, y, view), w = view.tileWidth;
-  const variant = Math.floor(hash(x, y) * 16);
-  const key = `${syncMaterialCaches()}:${set}:${ch}:${variant}`;
+  const variant = Math.floor(hash(((x % 8) + 8) % 8, ((y % 8) + 8) % 8) * 16);
+  const key = `${syncMaterialCaches()}:${terrainDetailKey(ch, x, y, set, opts.neighbors)}`;
   let im = groundCache.get(key);
   if (!im) {
     im = canvas(132, 70); const c = im.getContext('2d')!;
-    c.translate(66, 35); c.scale(128, 128); drawGroundArt(c, ch, variant, set);
+    c.translate(66, 35); c.scale(128, 128); drawGroundArt(c, ch, variant, set, x, y);
+    drawTerrainDetail(c, ch, x, y, set, opts.neighbors);
     groundCache.set(key, im);
-    if (groundCache.size > 512) groundCache.delete(groundCache.keys().next().value!);
+    if (groundCache.size > 1024) groundCache.delete(groundCache.keys().next().value!);
   }
   ctx.save();
   if (opts.dim) ctx.globalAlpha = .34;
@@ -494,12 +506,14 @@ function propArt(ctx: CanvasRenderingContext2D, ch: string, variant: number, set
 }
 
 export function drawIsoProp(ctx: CanvasRenderingContext2D, ch: string, x: number, y: number, view: IsoView, set: Tileset, time: number, opts: IsoDrawOptions = {}): void {
+  if (opts.motion === false) time = 0;
   if (!HAS_ISO_PROP.has(ch)) return;
   const p = isoPoint(x, y, view), w = view.tileWidth;
   const variant = Math.floor(hash(x, y) * 8), key = `${syncMaterialCaches()}:${set}:${ch}:${variant}`;
   ctx.save();
   ctx.globalAlpha *= (opts.dim ? .34 : 1) * (opts.fade ?? 1);
-  const painted = paintedProp(ctx, ch, variant, set, p.x, p.y, w);
+  const painted = drawEnvironmentProp(ctx, ch, p.x, p.y, w, set, variant)
+    || paintedProp(ctx, ch, variant, set, p.x, p.y, w);
   if (!painted) {
     let im = propCache.get(key);
     if (!im) { im = canvas(256, 320); const c = im.getContext('2d')!; c.translate(128, 260); c.scale(128, 128); propArt(c, ch, variant, set); propCache.set(key, im); if (propCache.size > 192) propCache.delete(propCache.keys().next().value!); }
@@ -713,148 +727,51 @@ export function miniatureIndex(c?: Character, role = '', npcId = '', glyph = '')
   return null;
 }
 
-function bellwardenArt(ctx: CanvasRenderingContext2D, phase: number): void {
-  ellipse(ctx, 0, .025, .38, .135, 'rgba(2,10,17,.57)');
-  lightGlow(ctx, 0, -.4, .72, 'rgba(150,122,210,.1)');
-  const metal = ctx.createLinearGradient(-.34, -.2, .34, 0);
-  metal.addColorStop(0, '#50443a'); metal.addColorStop(.2, '#a58c5b'); metal.addColorStop(.38, '#d8b97a'); metal.addColorStop(.59, '#957d53'); metal.addColorStop(1, '#4d5148');
-  ctx.beginPath(); ctx.moveTo(-.14, -.45); ctx.bezierCurveTo(-.24, -.4, -.16, -.12, -.35, -.02);ctx.quadraticCurveTo(-.38, .08, 0, .12);ctx.quadraticCurveTo(.4, .07, .35, -.02);ctx.bezierCurveTo(.17, -.12, .24, -.4, .14, -.45);ctx.closePath();ctx.fillStyle=metal;ctx.fill();ctx.lineWidth=.014;ctx.strokeStyle='#3a403d';ctx.stroke();
-  ellipse(ctx, 0, -.005, .34, .105, 'rgba(76,61,42,.17)', '#e0bb78');
-  line(ctx, [[-.18, -.38], [-.12, -.36], [.12, -.36], [.19, -.38]], '#b9a16a', .02);
-  line(ctx, [[-.07, -.35], [-.02, -.23], [-.06, -.12], [.01, .055]], '#4b4849', .013);
-  line(ctx, [[-.065, -.35], [-.015, -.23], [-.055, -.12], [.015, .055]], '#a39ad1', .004);
-  for (let i=0;i<10;i++) {const x=-.25+i*.055;line(ctx,[[x,-.05],[x,-.09-(i%2)*.025]],'#796d4d',.011);}
-  poly(ctx,[[-.18,-.47],[-.16,-.69],[-.09,-.75],[.11,-.74],[.19,-.57],[.14,-.42]],'#485057','#8b8880',.014);
-  poly(ctx,[[-.15,-.7],[-.26,-.51],[-.37,-.34],[-.3,-.3],[-.14,-.5]],'#576064','#2c3c43',.014);
-  poly(ctx,[[.17,-.65],[.26,-.51],[.31,-.32],[.25,-.3],[.17,-.49]],'#3c4a53','#2c3540',.014);
-  ellipse(ctx,-.32,-.32,.04,.05,'#aab0a2');ellipse(ctx,.28,-.31,.04,.05,'#9ca998');
-  poly(ctx,[[-.125,-.7],[-.12,-.88],[-.045,-.99],[.07,-.95],[.145,-.79],[.1,-.68]],'#363b4c','#8e91a1',.014);
-  ellipse(ctx,.015,-.805,.064,.08,'#171f30');
-  ellipse(ctx,-.012,-.82,.012,.006,'#cdbdf3');ellipse(ctx,.045,-.813,.012,.006,'#cdbdf3');
-  line(ctx,[[-.06,-.71],[.02,-.61],[.07,-.67]],'#9e977f',.015);
-  // A hanging bronze clapper swings slightly; the bell remains anchored to its tile.
-  line(ctx,[[0,.04],[Math.sin(phase)*.025,.13]],'#776142',.017);
-  ellipse(ctx,Math.sin(phase)*.025,.13,.032,.035,'#bda16b');
-  for (let i=0;i<6;i++) { const yy=-.32+i*.046;ellipse(ctx,.33+Math.sin(i)*.008,yy,.017,.022,'rgba(0,0,0,0)','#b7b5a1'); }
-}
-
-function crawlerArt(ctx: CanvasRenderingContext2D, phase: number): void {
-  // Segmented carapace and articulated limbs keep the actual many-legged monster readable.
-  ellipse(ctx, .04, .015, .36, .13, 'rgba(5,12,16,.55)');
-  for (const side of [-1, 1]) for (let i = 0; i < 5; i++) {
-    const y = -.13 - i * .055, tip = side * (.34 + Math.sin(i) * .045), bend = side * .26;
-    const sway = Math.sin(phase + i) * .008;
-    line(ctx, [[side * .12, y], [bend, y - .06], [tip, .015 + sway]], '#433d35', .034);
-    line(ctx, [[side * .12, y - .007], [bend, y - .067], [tip, .005 + sway]], '#a79a76', .013);
-    ellipse(ctx, bend, y - .06, .025, .021, '#c5b18a', '#655a42');
-  }
-  const shell = ctx.createLinearGradient(-.16, 0, .16, 0); shell.addColorStop(0, '#514d40'); shell.addColorStop(.35, '#b8aa81'); shell.addColorStop(1, '#625344');
-  for (let i = 5; i >= 0; i--) {
-    const y = -.12 - i * .055, rx = .155 - i * .012;
-    ctx.fillStyle = shell; ctx.beginPath();ctx.ellipse(0, y, rx, .085, 0, 0, TAU);ctx.fill();
-    line(ctx, [[-rx * .8, y + .025], [0, y + .063], [rx * .8, y + .025]], '#66533f', .012);
-  }
-  ellipse(ctx, 0, -.105, .105, .075, '#a5966f', '#554734');
-  for (const side of [-1, 1]) {
-    ellipse(ctx, side * .052, -.12, .018, .014, '#d98867');
-    line(ctx, [[side * .06, -.06], [side * .09, .015], [side * .035, -.005]], '#e0cf9a', .023);
-    line(ctx, [[side * .04, -.17], [side * .07, -.24], [side * .12, -.26]], '#bcb58d', .012);
-  }
-}
-
-function civilianArt(ctx: CanvasRenderingContext2D, id: string, color: string, phase: number): void {
-  const child = /pell|mira|lira|child|girl|boy/.test(id), witch = /wenna|witch|greenmother|druid/.test(id), scholar = /corvin|scholar|priest|maren/.test(id);
-  const smith = /garrick|smith|miller|abel/.test(id), female = /maren|wenna|mayor|edda|ysolde|mira|lira|greenmother/.test(id);
-  ctx.scale(child ? .74 : 1, child ? .74 : 1);
-  const bob = Math.sin(phase) * .008;
-  ctx.translate(0, bob);
-  ellipse(ctx, 0, .015, .21, .07, 'rgba(4,9,13,.5)');
-  line(ctx, [[-.08, -.28], [-.105, -.02]], '#373d3e', .072); line(ctx, [[.075, -.28], [.11, -.02]], '#444740', .072);
-  ellipse(ctx, -.105, -.005, .064, .028, '#282f30'); ellipse(ctx, .12, -.005, .066, .028, '#252c2d');
-  const robe = witch ? '#435f4b' : scholar ? '#788b8a' : female ? '#6c5058' : smith ? '#846247' : color;
-  poly(ctx, [[-.135, -.55], [.12, -.54], [.18, -.14], [-.18, -.14]], robe, '#29363b', .015);
-  poly(ctx, [[-.09, -.53], [-.2, -.31], [-.17, -.2], [-.1, -.37]], robe, '#303b3a', .012);
-  poly(ctx, [[.1, -.54], [.21, -.31], [.18, -.2], [.1, -.38]], robe, '#303b3a', .012);
-  ellipse(ctx, -.17, -.22, .033, .04, '#c4a17a'); ellipse(ctx, .18, -.22, .033, .04, '#c9a781');
-  line(ctx, [[-.135, -.32], [.14, -.32]], '#b3a17a', .026);
-  if (smith) poly(ctx, [[-.09, -.49], [.1, -.49], [.13, -.15], [-.13, -.15]], '#514638', '#a1845b', .012);
-  if (female) poly(ctx, [[-.1, -.35], [.12, -.35], [.22, -.07], [-.2, -.07]], robe, '#484743', .014);
-  ellipse(ctx, 0, -.605, .098, .114, '#d1ad82', '#715f4b');
-  poly(ctx, [[-.105, -.61], [-.1, -.71], [-.045, -.757], [.057, -.739], [.105, -.65], [.07, -.66], [.04, -.704], [-.025, -.67]], witch ? '#c0b5a0' : scholar ? '#a7a599' : '#665341');
-  if (female) { line(ctx, [[-.09, -.67], [-.12, -.55], [-.09, -.49]], '#796044', .04); line(ctx, [[.085, -.67], [.12, -.54]], '#796044', .035); }
-  ellipse(ctx, -.035, -.61, .009, .008, '#293c3c'); ellipse(ctx, .035, -.61, .009, .008, '#293c3c');
-  if (scholar) { ellipse(ctx, -.034, -.611, .025, .022, 'rgba(205,220,206,.16)', '#a79365'); ellipse(ctx, .034, -.611, .025, .022, 'rgba(205,220,206,.16)', '#a79365'); }
-  if (witch) {
-    ellipse(ctx, -.015, -.72, .18, .043, '#43534b', '#89916c'); poly(ctx, [[-.11, -.73], [-.04, -.98], [.045, -.91], [.1, -.72]], '#4f6250', '#34443d', .012);
-    line(ctx, [[.26, .015], [.29, -.81]], '#a99a6e', .026); ellipse(ctx, .29, -.83, .04, .045, '#acbc8c');
-  } else if (scholar) {
-    poly(ctx, [[.1, -.37], [.27, -.31], [.24, -.15], [.08, -.21]], '#b9a57a', '#574d3e', .012);
-    line(ctx, [[.15, -.34], [.13, -.2]], '#806c4e', .008);
-  } else if (/mira/.test(id)) {
-    line(ctx, [[.17, -.23], [.26, -.38]], '#c1a16c', .012); ellipse(ctx, .29, -.35, .07, .085, '#e5ba73', '#8e774c');
-  } else if (/lio|bard|minstrel/.test(id)) {
-    ellipse(ctx, .15, -.3, .1, .14, '#ae854a', '#6b5039'); line(ctx, [[.17, -.39], [.28, -.61]], '#a18b5c', .045);
-  } else if (/tobin|innkeeper/.test(id)) {
-    poly(ctx, [[-.09, -.47], [.12, -.47], [.16, -.16], [-.1, -.16]], '#b9b192', '#777461', .01);
-    ellipse(ctx, .21, -.23, .045, .06, '#9b8057', '#463c31');
-  }
-}
-
-/** Character art is anchored by the base at (px, py); letters are never painted. */
+/** Full-body cutouts are anchored by their feet; no circular token bases are drawn. */
 export function drawIsoToken(ctx: CanvasRenderingContext2D, px: number, py: number, width: number, color: string, glyph: string, opts: IsoTokenOptions = {}): void {
-  const c = opts.character, time = opts.time ?? 0;
-  const down = opts.down ?? !!(c && c.hp <= 0), faint = opts.dim || down;
-  const pose = opts.pose, idleTime = pose === undefined && !down ? time : 0;
-  ctx.save();
-  if (faint) ctx.globalAlpha *= down ? .43 : .57;
-  const ring = opts.ring ?? (opts.enemy ? '#de7f77' : opts.selected ? '#ffe2a1' : '#8cd3bc');
-  ctx.translate(px, py);
-  const pulse = .5 + Math.sin(idleTime / 750) * .15;
-  if (opts.selected) lightGlow(ctx, 0, -width * .05, width * .55, `rgba(221,191,111,${pulse * .15})`);
-  ctx.beginPath(); ctx.ellipse(0, width * .025, width * .39, width * .17, 0, 0, TAU); ctx.fillStyle = 'rgba(2,9,16,.47)'; ctx.fill();
-  ctx.strokeStyle = ring; ctx.lineWidth = opts.selected ? 2.5 : 1.5; ctx.stroke();
-  // Pose the miniature about its feet; its tile ring and contact shadow stay anchored.
+  const c = opts.character, down = opts.down ?? !!(c && c.hp <= 0);
+  const appearance = resolveMiniatureAppearance(c, opts.role, opts.npcId, glyph);
+  const pose = opts.pose;
+  ctx.save(); ctx.translate(px, py);
+  if (opts.dim || down) ctx.globalAlpha *= down ? .43 : .57;
+  // Two soft contact patches belong to the feet, without a solid oval or outline.
+  for (const side of [-1, 1]) {
+    ctx.save(); ctx.translate(side * width * .075, width * .015); ctx.scale(1, .34);
+    const radius = width * .14, shadow = ctx.createRadialGradient(0, 0, 0, 0, 0, radius);
+    shadow.addColorStop(0, 'rgba(3,12,17,.18)'); shadow.addColorStop(1, 'rgba(3,12,17,0)');
+    ctx.fillStyle = shadow; ctx.fillRect(-radius, -radius, radius * 2, radius * 2); ctx.restore();
+  }
+  if (opts.selected) {
+    const x = width * .32, y = width * .135, tailX = width * .09, tailY = width * .038;
+    ctx.strokeStyle = opts.ring ?? (opts.enemy ? '#e9a094' : '#f5d68f');
+    ctx.lineWidth = Math.max(1.2, width * .022); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    for (const [cx, cy, ax, ay, bx, by] of [
+      [0, -y, -tailX, -y + tailY, tailX, -y + tailY],
+      [x, 0, x - tailX, -tailY, x - tailX, tailY],
+      [0, y, -tailX, y - tailY, tailX, y - tailY],
+      [-x, 0, -x + tailX, -tailY, -x + tailX, tailY],
+    ]) {
+      ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(cx, cy); ctx.lineTo(bx, by); ctx.stroke();
+    }
+  }
   ctx.save();
   if (pose) {
     ctx.globalAlpha *= Math.max(0, Math.min(1, pose.alpha ?? 1));
     ctx.translate((pose.offsetX ?? 0) * width, ((pose.offsetY ?? 0) - (pose.lift ?? 0)) * width);
-    ctx.rotate(pose.rotation ?? 0);
-    ctx.scale(pose.scaleX ?? 1, pose.scaleY ?? 1);
+    ctx.rotate(pose.rotation ?? 0); ctx.scale(pose.scaleX ?? 1, pose.scaleY ?? 1);
     if (pose.glow && pose.glow.strength > 0) {
-      ctx.save(); ctx.globalAlpha *= Math.min(1, pose.glow.strength) * .34;
-      lightGlow(ctx, 0, -width * .34, width * .63, pose.glow.color);
-      ctx.strokeStyle = pose.glow.color; ctx.lineWidth = Math.max(1, width * .018);
-      ctx.beginPath(); ctx.ellipse(0, -width * .13, width * (.24 + pose.glow.strength * .08), width * .11, 0, 0, TAU); ctx.stroke();
+      ctx.save(); ctx.globalAlpha *= Math.min(1, pose.glow.strength) * .32;
+      lightGlow(ctx, 0, -width * appearance.height * .47, width * .55, pose.glow.color);
       ctx.restore();
     }
   }
-  const civilian = civilianIndex(c, opts.role, opts.npcId);
-  const civilianAtlas = civilian !== null ? getArtAtlas('civilians') : null;
-  const atlas = getArtAtlas('miniatures'), idx = miniatureIndex(c, opts.role, opts.npcId, glyph);
-  const bob = down || pose !== undefined ? 0 : Math.sin(time / 700 + hash(c?.name.length ?? 0, idx ?? 0) * TAU) * width * .005;
   if (opts.sprite) {
-    ctx.drawImage(opts.sprite, -width * .47, -width * .84 + bob, width * .94, width * .88);
-  } else if (civilianAtlas && civilian !== null) {
-    const f = atlasFrame(civilianAtlas, civilian);
-    const scale = [8, 9, 10, 11].includes(civilian) ? .57 : [12, 14, 15].includes(civilian) ? .68 : .81;
-    const dh = width * scale, dw = dh * f.w / f.h;
-    const echo = /ysolde_echo|maddie|a1w_lenn$/.test(opts.npcId ?? '');
-    if (echo) { ctx.globalAlpha *= .65; lightGlow(ctx, 0, -width * .3, width * .52, 'rgba(141,183,207,.15)'); }
-    ctx.drawImage(civilianAtlas, f.x, f.y, f.w, f.h, -dw / 2, -dh + width * .065 + bob, dw, dh);
-  } else if (atlas && idx !== null) {
-    const sw = atlas.naturalWidth / 4, sh = atlas.naturalHeight / 4;
-    const dw = width * 1.08, dh = dw * sh / sw;
-    ctx.drawImage(atlas, (idx % 4) * sw, Math.floor(idx / 4) * sh, sw, sh, -dw / 2, -dh + width * .115 + bob, dw, dh);
+    ctx.drawImage(opts.sprite, -width * .47, -width * .84, width * .94, width * .88);
   } else {
-    ctx.scale(width, width);
-    if (/crawler/.test(c?.templateId ?? opts.npcId ?? '')) crawlerArt(ctx, idleTime / 700);
-    else if (/bellwarden|halric/.test(c?.templateId ?? opts.npcId ?? '')) bellwardenArt(ctx, idleTime / 900);
-    else civilianArt(ctx, opts.npcId ?? c?.name.toLowerCase() ?? '', color, idleTime / 700);
-    ctx.scale(1 / width, 1 / width);
+    drawDirectionalMiniature(ctx, width, appearance, {
+      facing: opts.facing, gait: opts.gait, action: opts.action, motion: opts.motion !== false && !down,
+      color, effectColor: pose?.glow?.color,
+    });
   }
-  ctx.restore();
-  // A subtle front edge keeps team allegiance legible even under large silhouettes.
-  ctx.beginPath(); ctx.ellipse(0, width * .025, width * .39, width * .17, 0, .08, Math.PI - .08);
-  ctx.strokeStyle = ring; ctx.lineWidth = opts.selected ? 2 : 1; ctx.stroke();
-  ctx.restore();
+  ctx.restore(); ctx.restore();
 }

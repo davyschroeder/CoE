@@ -15,6 +15,9 @@ let atlas: HTMLImageElement | null = null;
 let ready = false;
 let settled = false;
 let version = 0;
+let floorAtlas: HTMLImageElement | null = null;
+let floorReady = false;
+let floorSettled = false;
 
 function settle(image: HTMLImageElement, loaded: boolean): void {
   if (settled || image !== atlas) return;
@@ -59,6 +62,26 @@ function materialFrame(index: number): MaterialFrame | null {
   };
 }
 
+function floorFrame(index: number): MaterialFrame | null {
+  if (!Number.isInteger(index) || index < 0 || index >= COLUMNS * ROWS) return null;
+  if (typeof Image !== 'undefined' && !floorAtlas) {
+    const image = new Image(); floorAtlas = image; image.decoding = 'async';
+    const finish = (loaded: boolean): void => {
+      if (floorSettled || image !== floorAtlas) return;
+      floorSettled = true;
+      floorReady = loaded && image.naturalWidth / COLUMNS > INSET * 2 && image.naturalHeight / ROWS > INSET * 2;
+      version++;
+    };
+    image.onload = () => finish(true); image.onerror = () => finish(false);
+    image.src = `${import.meta.env.BASE_URL}art/terrain-materials.png`;
+    if (image.complete && image.naturalWidth > 0) finish(true);
+  }
+  if (!floorReady || !floorAtlas) return materialFrame(index);
+  const w = floorAtlas.naturalWidth / COLUMNS, h = floorAtlas.naturalHeight / ROWS;
+  return { image: floorAtlas, x: index % COLUMNS * w + INSET, y: Math.floor(index / COLUMNS) * h + INSET,
+    w: w - INSET * 2, h: h - INSET * 2 };
+}
+
 /** Paint one atlas cell into a rectangle in the caller's current coordinate space. */
 export function drawMaterialPatch(
   ctx: CanvasRenderingContext2D, index: number,
@@ -91,6 +114,35 @@ export function drawMaterialPlane(
   try {
     ctx.transform(ax, ay, bx, by, origin.x, origin.y);
     ctx.drawImage(frame.image, frame.x, frame.y, frame.w, frame.h, 0, 0, 1, 1);
+  } finally {
+    ctx.restore();
+  }
+  return true;
+}
+
+/**
+ * A floor samples a continuous part of a larger material patch. Adjacent world
+ * tiles share source edges instead of each repeating the entire photograph.
+ * Coordinates are presentation inputs; the atlas and game state stay unchanged.
+ */
+export function drawMaterialTile(
+  ctx: CanvasRenderingContext2D, index: number, worldX: number, worldY: number, span = 2,
+): boolean {
+  if (![worldX, worldY, span].every(Number.isInteger) || span < 1 || span > 8) return false;
+  const frame = floorFrame(index);
+  if (!frame) return false;
+  const u = ((worldX % span) + span) % span, v = ((worldY % span) + span) % span;
+  const sw = frame.w / span, sh = frame.h / span;
+  ctx.save();
+  try {
+    ctx.transform(.5, .25, -.5, .25, 0, -.25);
+    // A tiny source overlap covers subpixel raster seams without a visible border.
+    const bleed = .35, sx = frame.x + u * sw, sy = frame.y + v * sh;
+    const left = Math.min(bleed, sx - frame.x), top = Math.min(bleed, sy - frame.y);
+    const right = Math.min(bleed, frame.x + frame.w - sx - sw);
+    const bottom = Math.min(bleed, frame.y + frame.h - sy - sh);
+    ctx.drawImage(frame.image, sx - left, sy - top, sw + left + right, sh + top + bottom,
+      -left / sw, -top / sh, 1 + (left + right) / sw, 1 + (top + bottom) / sh);
   } finally {
     ctx.restore();
   }

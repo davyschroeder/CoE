@@ -9,6 +9,11 @@ export interface CombatClip {
   direction: MiniatureDirection;
   color?: string;
 }
+export interface ActiveCombatClip {
+  readonly kind: MiniatureAction;
+  readonly progress: number;
+  readonly direction: Readonly<MiniatureDirection>;
+}
 export interface CombatAnimationStep {
   duration: number;
   clips?: CombatClip[];
@@ -63,6 +68,19 @@ export class CombatAnimationQueue {
   poseFor(id: string, reducedMotion = false): MiniaturePose {
     return combinePoses(...(this.active?.clips ?? []).filter(c => c.id === id && this.elapsed >= (c.delay ?? 0)).map(c =>
       actionPose(c.kind, c.duration > 0 ? (this.elapsed - (c.delay ?? 0)) / c.duration : 1, c.direction, { reducedMotion, color: c.color })));
+  }
+
+  /** Sample the existing clock for local sprite articulation without advancing it. */
+  activeClipFor(id: string): ActiveCombatClip | undefined {
+    const priority: Record<MiniatureAction, number> = { attack: 0, cast: 1, dodge: 2, hit: 3, fall: 4 };
+    let current: CombatClip | undefined;
+    for (const clip of this.active?.clips ?? []) {
+      const elapsed = this.elapsed - (clip.delay ?? 0);
+      if (clip.id !== id || clip.duration <= 0 || elapsed < 0 || elapsed >= clip.duration) continue;
+      if (!current || priority[clip.kind] >= priority[current.kind]) current = clip;
+    }
+    return current ? { kind: current.kind, progress: (this.elapsed - (current.delay ?? 0)) / current.duration,
+      direction: { ...current.direction } } : undefined;
   }
 
   clear(): void { this.steps = []; this.active = null; this.elapsed = 0; this.fired.clear(); }
