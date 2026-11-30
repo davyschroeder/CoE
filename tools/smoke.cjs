@@ -258,6 +258,7 @@ async function finishMotionProbe(page, name) {
   return summary;
 }
 
+let walkedPixels = 0;
 async function walkingSmoke(page, label, reduced) {
   await page.emulateMedia({ reducedMotion: reduced ? 'reduce' : 'no-preference' });
   await installMotionProbe(page, 'walk');
@@ -269,8 +270,11 @@ async function walkingSmoke(page, label, reduced) {
   const r = await finishMotionProbe(page, `${label}-motion-walk-${reduced ? 'reduced' : 'normal'}`);
   const moved = before.mapId === after.mapId && before.x === after.x && after.y - before.y === (reduced ? 3 : -3);
   check(moved && !!r.best, `${label}: ${reduced ? 'reduced-motion' : 'normal'} walking traverses three tiles and samples one fixed-facing gait`);
-  check(!!r.best && (reduced ? r.best.changed <= 16 && r.best.ratio <= .005 : r.best.changed >= 64 && r.best.ratio >= .03),
-    `${label}: ${reduced ? 'reduced motion suppresses walking deformation' : 'walking visibly changes the body at a fixed foot origin'} (${r.best?.changed ?? 0} changed pixels)`);
+  // Reduced motion (as many phones request, e.g. in battery saver) keeps a calmer step: never a frozen figure.
+  check(!!r.best && (reduced ? r.best.changed >= 32 && r.best.ratio >= .01 : r.best.changed >= 64 && r.best.ratio >= .03),
+    `${label}: ${reduced ? 'reduced motion still shows a calm walking step' : 'walking visibly changes the body at a fixed foot origin'} (${r.best?.changed ?? 0} changed pixels)`);
+  if (!reduced) walkedPixels = r.best?.changed ?? 0;
+  else check(!!r.best && r.best.changed < walkedPixels, `${label}: the reduced-motion step is calmer than the full one (${r.best?.changed ?? 0} < ${walkedPixels})`);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
 }
 

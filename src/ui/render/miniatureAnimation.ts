@@ -21,6 +21,9 @@ export interface MiniatureMotionOptions {
 }
 export type MiniatureAction = 'attack' | 'cast' | 'dodge' | 'hit' | 'fall';
 
+/** Gait size under reduced motion (keep in step with SUBTLE_MOTION_SCALE in motionPreference.ts). */
+const SUBTLE_GAIT = 0.5;
+
 const ACTION_MS: Record<MiniatureAction, number> = {
   attack: 440, cast: 620, dodge: 300, hit: 260, fall: 460,
 };
@@ -44,10 +47,12 @@ export function actionDuration(kind: MiniatureAction, cpuSpeed: string, reducedM
 
 /** One gentle footfall per travelled tile; standing still never advances the gait. */
 export function walkPose(distanceInTiles: number, direction: MiniatureDirection, options: MiniatureMotionOptions = {}): MiniaturePose {
-  if (options.moving === false || options.instant || options.reducedMotion || !Number.isFinite(distanceInTiles)) return {};
+  if (options.moving === false || options.instant || !Number.isFinite(distanceInTiles)) return {};
   const d = directionUnit(direction);
   if (!d.x && !d.y) return {};
-  const stride = Math.sin(Math.PI * (Math.max(0, distanceInTiles) % 2));
+  // Reduced motion keeps a calm, smaller step instead of freezing the figure (see motionPreference.ts).
+  const scale = options.reducedMotion ? SUBTLE_GAIT : 1;
+  const stride = Math.sin(Math.PI * (Math.max(0, distanceInTiles) % 2)) * scale;
   const rise = Math.abs(stride);
   return {
     offsetX: -d.y * stride * .012,

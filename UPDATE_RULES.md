@@ -28,6 +28,7 @@ When GitHub access is not available: a ZIP with only the files you added or chan
 | Every companion has a face of their own (`COMPANION_ART` in `src/ui/portraits.ts`). Never give a companion a portrait that an NPC or a player choice also uses, and never pick art by matching names or initials. | `src/ui/portraits.ts` | Seris once had Captain Dray's face; a player with initials "KV" would get Kael's. |
 | The game is **English only**. No other UI languages. | `src/i18n/` | The owner's choice. |
 | Walking pace: `WALK_MS_PER_TILE` and `walkToward()` in `src/ui/render/motion.ts`. Keep using them; change the number only if asked. | exploration, combat | The owner asked for this pace. |
+| Character animation: `src/ui/render/motionPreference.ts` decides how much figures move (setting Follow device / Full / Subtle). Reduced motion makes movement **calmer, never frozen**. | renderer, explore, combat | On Davy's phone (reduced motion on) the figures did not move at all. |
 | Autosave: after character creation, when a conversation starts and after it, when the page is hidden or closed, and every minute (`src/ui/app.ts`); a refused save shows a message, and `saveGame` frees its own backup copy when storage is full (`src/engine/save.ts`). | `src/ui/app.ts`, `src/engine/save.ts` | Without it, Continue on the main menu was never available, and players had to start over after closing the app mid-conversation. |
 | Tooltips react to a real mouse only (`installTooltips` in `src/ui/dom.ts`). Nothing may depend on hover alone: the game is also played on phones. | `src/ui/dom.ts` | A tap left an empty tooltip box stuck over the dialogue text. |
 | Never use the browser's `confirm()`, `alert()` or `prompt()`: embedded views (the online version, app web views) block them and answer "no" silently. Ask in the game with `ask()` from `src/ui/dom.ts`. | all UI | Moving past enemies, fleeing and overwriting, loading or deleting saves silently failed online. |
@@ -50,7 +51,7 @@ Run all of these and report the results honestly:
 ```bash
 npm ci
 npx tsc --noEmit        # must be clean
-npm test                # every test must pass (at the time of writing: 270 tests in 32 files)
+npm test                # every test must pass (at the time of writing: 291 tests in 35 files)
 npm run build           # must succeed
 ```
 

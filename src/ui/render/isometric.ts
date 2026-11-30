@@ -17,7 +17,8 @@ export interface IsoTokenOptions {
   character?: Character; npcId?: string; role?: string; enemy?: boolean; selected?: boolean;
   dim?: boolean; time?: number; facing?: number; sprite?: CanvasImageSource; down?: boolean; ring?: string;
   pose?: MiniaturePose;
-  motion?: boolean;
+  /** false/0: still; true/1: full articulation; between: calmer (reduced motion). */
+  motion?: boolean | number;
   gait?: { distance: number; moving: boolean };
   action?: { kind: MiniatureAction; progress: number };
 }
@@ -769,7 +770,7 @@ export function drawIsoToken(ctx: CanvasRenderingContext2D, px: number, py: numb
     ctx.drawImage(opts.sprite, -width * .47, -width * .84, width * .94, width * .88);
   } else {
     drawDirectionalMiniature(ctx, width, appearance, {
-      facing: opts.facing, gait: opts.gait, action: opts.action, motion: opts.motion !== false && !down,
+      facing: opts.facing, gait: opts.gait, action: opts.action, motion: down ? false : (opts.motion ?? true),
       color, effectColor: pose?.glow?.color,
     });
   }

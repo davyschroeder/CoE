@@ -2,6 +2,7 @@ import type { App } from '../app';
 import { h, modal, clear, put } from '../dom';
 import { settings, updateSettings, type Settings } from '../../core/settings';
 import { applyVolumes } from '../../audio/audio';
+import { deviceReducesMotion } from '../render/motionPreference';
 import { applyNarrationVolume } from '../../audio/narration';
 
 export function openSettings(app: App): void {
@@ -20,8 +21,9 @@ export function openSettings(app: App): void {
       h('h4', null, 'Gameplay'),
       sel('CPU turn speed', 'cpuSpeed', [['slow', 'Slow'], ['normal', 'Normal'], ['fast', 'Fast'], ['instant', 'Instant']]),
       h('p', { class: 'muted small' }, 'Slow, Normal and Fast show combat animations. Instant skips them.'),
-      typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-        ? h('p', { class: 'muted small' }, 'Your device requests reduced motion, so movement effects are kept subtle.') : null,
+      sel('Character animation', 'animation', [['device', 'Follow device'], ['full', 'Full'], ['subtle', 'Subtle']], 'How much the figures move when they walk, attack and cast. Follow device uses Subtle when your device asks for reduced motion.'),
+      deviceReducesMotion()
+        ? h('p', { class: 'muted small' }, 'Your device asks for reduced motion (on many phones battery saver does this), so Follow device keeps movement subtle. Choose Full for full movement.') : null,
       chk('Manual dice rolling (click to roll)', 'manualDice', 'You trigger skill-check rolls yourself. The result is still random.'),
       chk('Show detailed dice calculations', 'showDiceDetails'),
       chk('Hide exact enemy health', 'hideEnemyHp'),

@@ -17,6 +17,7 @@ import {
   drawIsoHighlight, drawIsoToken, drawIsoBuilding, drawIsoEnvironment, drawIsoAtmosphere, hasIsoProp, type IsoView, type IsoEnvironmentTile,
 } from '../render/isometric';
 import { mapArchitecture } from '../render/mapArchitecture';
+import { reducedMotion as prefersCalmMotion, motionScale } from '../render/motionPreference';
 import { walkToward, WALK_MS_PER_TILE, COMBAT_WALK_MS } from '../render/motion';
 import { actionDuration, combinePoses, fallenPose, walkPose, type MiniatureAction } from '../render/miniatureAnimation';
 import { CombatAnimationQueue, orderPresentationEvents, type CombatAnimationStep, type CombatClip, type CombatWalkHooks } from '../render/combatAnimation';
@@ -290,7 +291,7 @@ export class CombatScreen implements Screen {
   }
 
   private reducedMotion(): boolean {
-    return typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    return prefersCalmMotion();
   }
 
   private tickPresentation(time: number): void {
@@ -1154,7 +1155,7 @@ export class CombatScreen implements Screen {
       drawIsoToken(ctx, p.x, p.y, ts, color, glyph, {
         character: ch, role: ch.classId, enemy: c.side === 'enemy', dim: down, down, pose,
         selected: c.id === this.cur.id && !this.cb.over, time, facing: d.facing ?? Math.PI / 2,
-        motion: !reducedMotion && !instant, gait: { distance: d.distance ?? 0, moving: !!d.moving && !down },
+        motion: instant ? false : motionScale(), gait: { distance: d.distance ?? 0, moving: !!d.moving && !down },
         action: this.animations.activeClipFor(c.id),
       });
       if (ch.conditions.some((k) => ['stunned', 'incapacitated', 'prone', 'restrained', 'frightened', 'poisoned'].includes(k.id))) {

@@ -6,6 +6,7 @@ import { ExploreScreen } from '../src/ui/screens/explore';
 import { CombatAnimationQueue } from '../src/ui/render/combatAnimation';
 import { actionDuration } from '../src/ui/render/miniatureAnimation';
 import { COMBAT_WALK_MS, WALK_MS_PER_TILE } from '../src/ui/render/motion';
+import { SUBTLE_MOTION_SCALE } from '../src/ui/render/motionPreference';
 import { createIsoView, drawIsoProp, drawIsoToken } from '../src/ui/render/isometric';
 
 // Exercise the real screen draw path up to its renderer boundary. The renderer's
@@ -93,7 +94,7 @@ describe('live board animation signals', () => {
     s.queueEvents([{ type: 'move', id: 'hero', path: [{ x: 1, y: 0 }, { x: 2, y: 0 }] }], { actorId: 'hero' });
     advance(s, COMBAT_WALK_MS[speed] / 4);
     const first = rendered(s, 'hero')!;
-    expect(first.motion).toBe(true); expect(first.gait?.moving).toBe(true);
+    expect(first.motion).toBe(1); expect(first.gait?.moving).toBe(true);
     expect(first.gait?.distance).toBeCloseTo(.25); expect(first.pose?.lift).toBeGreaterThan(0);
     advance(s, COMBAT_WALK_MS[speed] / 4);
     const second = rendered(s, 'hero')!;
@@ -140,7 +141,7 @@ describe('live board animation signals', () => {
     const reduced = screen(); reduced.queueEvents([attack()], { actorId: 'hero' });
     advance(reduced, 32);
     const subtle = rendered(reduced, 'hero')!;
-    expect(subtle.motion).toBe(false); expect(subtle.action?.kind).toBe('attack');
+    expect(subtle.motion).toBe(SUBTLE_MOTION_SCALE); expect(subtle.action?.kind).toBe('attack');
     expect(Math.abs(subtle.pose?.offsetX ?? 0)).toBeGreaterThan(0);
     advance(reduced, 240);
     expect(reduced.animations.busy).toBe(false);

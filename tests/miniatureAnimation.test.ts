@@ -27,7 +27,10 @@ describe('miniature presentation poses', () => {
     expect(walkPose(0.5, { x: 1, y: 0 })).toEqual(first);
     expect(normalized(walkPose(0.5, direction, { moving: false }))).toEqual(neutral);
     expect(normalized(walkPose(0.5, direction, { instant: true }))).toEqual(neutral);
-    expect(normalized(walkPose(0.5, direction, { reducedMotion: true }))).toEqual(neutral);
+    // Reduced motion keeps a calm, smaller step: the figure never freezes (phones often request reduced motion).
+    const calm = normalized(walkPose(0.5, direction, { reducedMotion: true })), full = normalized(walkPose(0.5, direction));
+    expect(calm.lift).toBeGreaterThan(0);
+    expect(calm.lift).toBeLessThan(full.lift);
   });
 
   it.each(actions)('%s respects every CPU speed and reduced-motion duration', kind => {
@@ -65,7 +68,7 @@ describe('miniature presentation poses', () => {
     }
   });
 
-  it('reduced motion suppresses gait and makes transient action displacement smaller', () => {
+  it('reduced motion makes transient action displacement smaller', () => {
     for (const kind of transientActions) for (const progress of [0.2, 0.4, 0.6, 0.8]) {
       const normal = normalized(actionPose(kind, progress, direction));
       const reduced = normalized(actionPose(kind, progress, direction, { reducedMotion: true }));

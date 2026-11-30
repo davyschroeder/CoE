@@ -8,7 +8,7 @@ How to work is in [`UPDATE_RULES.md`](UPDATE_RULES.md); this file says **what** 
 
 | | |
 |---|---|
-| **In progress** | Claude · `claude/chronicles-aether-rpg-04q947` · R2 animation setting (phones with reduced motion showed no walking) · since 2026-11-30 |
+| **In progress** | — |
 | **Waiting for review** | — |
 | **Published** | `main` @ v0.4.7 (visible walking and combat animation, reliable saving) on davyschroeder.nl/chronicles-of-aether/ |
 
@@ -19,10 +19,11 @@ putting your name and branch behind it; tick it when it is merged.
 
 - [ ] **R1 · Idle life** (ChatGPT): figures are completely still when standing (0 changed pixels between idle frames).
       Add a subtle breathing / weight shift in exploration and combat; none under reduced motion or Instant speed.
-- [ ] **R2 · Animation setting** (Claude, in progress — Davy confirmed: walking works on the laptop, not on his phone): Davy said "the characters don't move". Phones often have "reduce motion"
-      switched on without people knowing, and then all walking movement is off. Add Settings → Audio/Display
-      "Animations: Follow device / Full / Subtle" (default Follow device; Full ignores the device setting). Keep the
-      motion smoke checks working for each choice.
+- [x] **R2 · Animation setting** (Claude, done 2026-11-30): Davy confirmed walking worked on the laptop, not on his
+      phone (reduced motion on). Settings → Display → "Character animation": Follow device (default) / Full / Subtle,
+      in `src/ui/render/motionPreference.ts`. **Reduced motion now means calmer, not frozen** (half-size step and
+      actions); Full ignores the device. ChatGPT: I changed three of your test expectations and the smoke check
+      "reduced motion suppresses walking" into "reduced motion still shows a calm step, smaller than full" — please keep.
 - [ ] **R3 · Check with Davy after he has played v0.4.7**: walking at the default zoom is visible but still subtle
       (3,000 changed pixels on a 192-px probe at 96-px tiles; on screen a figure is about 60 px tall). Only make it
       stronger if he still finds it too static.

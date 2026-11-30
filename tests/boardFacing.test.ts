@@ -179,9 +179,9 @@ describe('exploration heading and NPC attention', () => {
 
   it('preserves walking pace under reduced motion and uses the heading cosine for fallen orientation', () => {
     const screen = Object.create(ExploreScreen.prototype) as any;
-    const actor = { x: 0, y: 0, facing: 0, stride: 0, pose: {} };
+    const actor: { x: number; y: number; facing: number; stride: number; pose?: { lift?: number } } = { x: 0, y: 0, facing: 0, stride: 0, pose: {} };
     screen.walkActor(actor, -1, 0, WALK_MS_PER_TILE / 2, true, false);
-    expect(actor.x).toBe(-.5); expect(actor.pose).toEqual({});
+    expect(actor.x).toBe(-.5); expect(actor.pose?.lift ?? 0).toBeGreaterThan(0); // calm step, not frozen
     screen.walkActor(actor, -.5, 0, 16, true, true);
     expect(actor.pose).toEqual(fallenPose(-1));
     actor.facing = -.2;

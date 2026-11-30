@@ -8,7 +8,8 @@ export interface DirectionalMiniatureOptions {
   facing?: number;
   color?: string;
   effectColor?: string;
-  motion?: boolean;
+  /** false or 0: no articulation; true or 1: full; between: calmer (reduced motion). */
+  motion?: boolean | number;
   gait?: { distance: number; moving: boolean };
   action?: { kind: MiniatureAction; progress: number };
 }
@@ -117,8 +118,9 @@ function sheetFor(name: MiniatureAppearance['sheet']): Sheet | null {
 
 function kinematics(options: DirectionalMiniatureOptions, index: DirectionIndex): Kinematics {
   const angle = Math.PI / 2 + index * Math.PI / 4;
-  const enabled = options.motion !== false;
-  const step = enabled && options.gait?.moving ? Math.sin(finite(options.gait.distance) * Math.PI) : 0;
+  const scale = options.motion === false ? 0 : typeof options.motion === 'number' ? clamp(finite(options.motion, 1), 0, 1) : 1;
+  const enabled = scale > 0;
+  const step = enabled && options.gait?.moving ? Math.sin(finite(options.gait.distance) * Math.PI) * scale : 0;
   const p = clamp(finite(options.action?.progress), 0, 1);
   const active = enabled && p > 0 && p < 1;
   let strike = 0, cast = 0;
@@ -127,7 +129,7 @@ function kinematics(options: DirectionalMiniatureOptions, index: DirectionIndex)
       : p < .44 ? -.35 + 1.35 * Math.sin((p - .20) / .24 * Math.PI / 2)
       : Math.cos((p - .44) / .56 * Math.PI / 2);
   } else if (active && options.action?.kind === 'cast') cast = Math.sin(p * Math.PI);
-  return { step, dx: Math.cos(angle), dy: Math.sin(angle), strike, cast };
+  return { step, dx: Math.cos(angle), dy: Math.sin(angle), strike: strike * scale, cast: cast * scale };
 }
 
 interface MeshPoint { x: number; y: number; }
@@ -268,7 +270,7 @@ function procedural(ctx: CanvasRenderingContext2D, height: number, appearance: M
 
 function actionAccent(ctx: CanvasRenderingContext2D, height: number, motion: Kinematics, options: DirectionalMiniatureOptions): void {
   const p = finite(options.action?.progress), color = options.effectColor ?? '#d9cbaa';
-  if (options.motion === false || p <= 0 || p >= 1) return;
+  if (options.motion === false || options.motion === 0 || p <= 0 || p >= 1) return;
   ctx.save();
   if (options.action?.kind === 'attack' && p > .22 && p < .73) {
     const power = Math.sin((p - .22) / .51 * Math.PI);

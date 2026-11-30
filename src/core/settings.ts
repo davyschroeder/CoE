@@ -10,6 +10,8 @@ export interface Settings {
   sfxVolume: number;
   /** Recorded narration volume; 0 turns narration off. */
   voiceVolume: number;
+  /** Character animation: follow the device's reduced-motion setting, or always full / always subtle. */
+  animation: 'device' | 'full' | 'subtle';
   companionChatter: 'low' | 'normal' | 'high';
   language: 'en';
 }
@@ -17,7 +19,7 @@ export interface Settings {
 const KEY = 'coe.settings';
 export const DEFAULT_SETTINGS: Settings = {
   cpuSpeed: 'normal', manualDice: false, showDiceDetails: true, hideEnemyHp: false, autoEndTurn: true,
-  textSpeed: 'fast', fontScale: 1, musicVolume: 0.35, sfxVolume: 0.6, voiceVolume: 0.9, companionChatter: 'normal', language: 'en',
+  textSpeed: 'fast', fontScale: 1, musicVolume: 0.35, sfxVolume: 0.6, voiceVolume: 0.9, animation: 'device', companionChatter: 'normal', language: 'en',
 };
 
 let current: Settings = { ...DEFAULT_SETTINGS };

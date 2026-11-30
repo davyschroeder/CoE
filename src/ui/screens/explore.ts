@@ -37,6 +37,7 @@ import { openCamp } from './camp';
 import { rollDie } from '../../core/dice';
 import { walkToward, WALK_MS_PER_TILE } from '../render/motion';
 import { walkPose, fallenPose, type MiniaturePose } from '../render/miniatureAnimation';
+import { reducedMotion as prefersCalmMotion, motionScale } from '../render/motionPreference';
 import { resolveMiniatureAppearance } from '../render/miniatureAppearance';
 
 interface Float { x: number; y: number; text: string; color: string; born: number; }
@@ -56,7 +57,6 @@ export class ExploreScreen implements Screen {
   private drag: { x: number; y: number; ox: number; oy: number } | null = null;
   private actors = new Map<string, ExplorationActor>();
   private npcFacing = new Map<string, number>();
-  private motionPreference = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
   private lastFrameTime = 0;
   private hitActors: { x: number; y: number; w: number; h: number; tileX: number; tileY: number }[] = [];
   private bindPointerEvents: (() => void) | null = null;
@@ -679,7 +679,7 @@ export class ExploreScreen implements Screen {
     }
     const dt = Math.min(60, this.lastFrameTime ? time - this.lastFrameTime : 16);
     this.lastFrameTime = time;
-    const reducedMotion = this.motionPreference?.matches ?? false;
+    const reducedMotion = prefersCalmMotion(), articulation = motionScale();
     const environmentMotion = !reducedMotion, environmentTime = environmentMotion ? time : 0;
     const environmentTiles: IsoEnvironmentTile[] = [];
     const resolvedGround = new Map<number, string>();
@@ -757,7 +757,7 @@ export class ExploreScreen implements Screen {
         const facing = this.npcFacingFor(m.id, o, leader || state.location, !!leader?.moving || selected);
         layers.push({ depth: o.x + o.y + .08, draw: () => {
           drawIsoToken(ctx, p.x, p.y - elev, tw, npcColor(o), '', { npcId: o.id, role: o.name, time: reducedMotion ? 0 : time, pose: reducedMotion ? {} : undefined, selected,
-            facing, motion: !reducedMotion, gait: { distance: 0, moving: false } });
+            facing, motion: articulation, gait: { distance: 0, moving: false } });
           this.hitActors.push({ x: p.x, y: p.y - elev, w: tw * .64, h: tw * (bodyHeight + .04), tileX: o.x, tileY: o.y });
         } });
       } else if (o.kind === 'container' && !rt.removed.includes(o.id) && tileAt(state, m, o.x, o.y) !== 'c') {
@@ -794,7 +794,7 @@ export class ExploreScreen implements Screen {
       const c = party[i], a = this.actors.get(c.id)!, p = partyPoints[i];
       const hue = c.companionId ? COMPANION_BY_ID[c.companionId].hue : c.portrait.hue;
       layers.push({ depth: a.x + a.y + .12, draw: () => drawIsoToken(ctx, p.x, p.y, tw, `hsl(${hue},45%,62%)`, '', { character: c, selected: i === 0, dim: c.hp <= 0, time: reducedMotion ? 0 : time, facing: a.facing, pose: a.pose,
-        motion: !reducedMotion, gait: { distance: a.stride, moving: !!a.moving && c.hp > 0 } }) });
+        motion: articulation, gait: { distance: a.stride, moving: !!a.moving && c.hp > 0 } }) });
       const b = c.companionId ? this.bubbles.get(c.companionId) : undefined;
       if (b && b.until > performance.now()) late.push(() => this.drawBubble(ctx, p.x, p.y - tw * (resolveMiniatureAppearance(c).height + .04), b.text));
     }
