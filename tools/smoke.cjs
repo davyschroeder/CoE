@@ -69,15 +69,17 @@ async function installMotionProbe(page, mode) {
     const size = 192, footX = 96, footY = 160, tileWidth = 96;
     const canvas = document.createElement('canvas'); canvas.width = canvas.height = size;
     const copy = canvas.getContext('2d', { willReadFrequently: true });
-    const originals = new Map(), groups = [];
+    const originals = new Map(), groups = [], ambiguousSamples = [];
     let depth = 0, activeDepth = -1, images = 0, candidate = null, inFrame = false;
     let frameTime = 0, lastSample = -Infinity, frameCount = 0, activeFrames = 0, movingFrames = 0;
-    let currentGroup = null, serial = 0, target = undefined;
+    let currentGroup = null, serial = 0, target = undefined, captureMeta = null;
+    let imageCandidates = 0, ambiguousFrames = 0;
     const metadata = () => {
       if (mode === 'walk') {
         const id = window.aether.state.party.find((c) => c.kind === 'player')?.id;
         const d = screen.actors?.get(id);
-        return d?.moving ? { id, kind: 'walk', x: d.x, y: d.y, facing: d.facing, distance: d.stride } : null;
+        return d?.moving ? { id, kind: 'walk', x: d.x, y: d.y, facing: d.facing, distance: d.stride,
+          mediaReducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches } : null;
       }
       for (const actor of screen.cb?.combatants ?? []) {
         const clip = screen.animations.activeClipFor(actor.id), d = screen.disp.get(actor.id);
@@ -92,12 +94,15 @@ async function installMotionProbe(page, mode) {
       canvas.width = size;
       copy.setTransform(tileWidth / tw, 0, 0, tileWidth / tw, footX, footY);
       copy.save(); images = 0; activeDepth = depth;
-      candidate = { meta, pixels: null };
+      captureMeta = meta;
     };
     const finishImage = () => {
       copy.restore();
-      if (images) candidate.pixels = copy.getImageData(0, 0, size, size);
-      else candidate = null;
+      if (images) {
+        imageCandidates++;
+        if (imageCandidates === 1) candidate = { meta: captureMeta, pixels: copy.getImageData(0, 0, size, size) };
+      }
+      // A later light/marker without image draws must not erase the chosen body.
       activeDepth = -1;
     };
     const mirror = new Set(['translate', 'rotate', 'scale', 'transform', 'setTransform', 'resetTransform',
@@ -144,14 +149,20 @@ async function installMotionProbe(page, mode) {
       const actors = screen.cb?.combatants ?? [];
       if (actors.some((c) => screen.animations.activeClipFor(c.id))) activeFrames++;
       if ([...(screen.disp?.values() ?? [])].some((d) => d.moving || d.queue?.length)) movingFrames++;
-      frameTime = time; candidate = null; depth = 0; target = undefined;
+      frameTime = time; candidate = null; depth = 0; target = undefined; imageCandidates = 0;
       // At most forty sampled frames/second and twelve action sequences per fight.
       inFrame = mode !== 'instant' && time - lastSample >= 25 && (mode === 'walk' || groups.length < 12);
       if (inFrame) lastSample = time;
       try { return originalDraw.call(this, time); }
       finally {
         inFrame = false; activeDepth = -1;
-        if (candidate?.pixels) {
+        // Followers can briefly share the leader's exact feet after a reversal.
+        // Reject ambiguous captures instead of comparing two different painted actors.
+        if (imageCandidates > 1) {
+          ambiguousFrames++;
+          if (ambiguousSamples.length < 8) ambiguousSamples.push({ ...target?.meta, time, imageCandidates });
+        }
+        if (imageCandidates === 1 && candidate?.pixels) {
           const m = candidate.meta, key = `${m.id}:${m.kind}:${Math.round((m.facing ?? 0) * 1000)}`;
           if (!currentGroup || currentGroup.key !== key ||
               (m.progress != null && m.progress < currentGroup.lastProgress - .01)) {
@@ -188,11 +199,12 @@ async function installMotionProbe(page, mode) {
         let best = null;
         const measured = groups.map((g) => {
           let delta = { changed: 0, opaque: 0, ratio: 0 };
+          let worstPair = null;
           for (let i = 0; i < g.samples.length; i++) for (let j = i + 1; j < g.samples.length; j++) {
             if (g.kind !== 'walk' && !(g.samples[i].progress >= .02 && g.samples[i].progress <= .28 &&
                 g.samples[j].progress >= .4 && g.samples[j].progress <= .65)) continue;
             const d = compare(g.samples[i].pixels.data, g.samples[j].pixels.data);
-            if (d.changed > delta.changed) delta = d;
+            if (!worstPair || d.changed > delta.changed) { delta = d; worstPair = [i, j]; }
           }
           const phases = g.samples.map((s) => s.progress ?? s.distance);
           const span = phases.length ? Math.max(...phases) - Math.min(...phases) : 0;
@@ -200,26 +212,34 @@ async function installMotionProbe(page, mode) {
           const impact = g.samples.some((s) => s.progress >= .4 && s.progress <= .65);
           const qualified = g.samples.length >= 3 && span >= (g.kind === 'walk' ? .5 : .3) &&
             (g.kind === 'walk' || (windup && impact));
-          const row = { kind: g.kind, sequence: g.sequence, qualified, span, windup, impact, ...delta,
+          const row = { kind: g.kind, sequence: g.sequence, qualified, span, windup, impact, ...delta, worstPair,
             samples: g.samples.map(({ pixels, ...s }) => s) };
           if (qualified && (!best || delta.changed > best.row.changed)) best = { row, group: g };
           return row;
         });
         const chosen = best?.group ?? groups[0];
         const frames = chosen?.samples ?? [];
-        const picks = frames.length <= 6 ? frames : Array.from({ length: 6 }, (_, i) => frames[Math.round(i * (frames.length - 1) / 5)]);
+        const compared = best?.row.worstPair ?? [];
+        const indices = new Set(compared);
+        for (const fraction of [0, 1, .2, .4, .6, .8]) {
+          if (indices.size < 6 && frames.length) indices.add(Math.round(fraction * (frames.length - 1)));
+        }
+        // Always show the worst-difference pair, even when it was one intermediate outlier.
+        const picks = [...indices].sort((a, b) => a - b).map((index) => ({ frame: frames[index], compared: compared.includes(index) }));
         let png = null;
         if (picks.length) {
           const strip = document.createElement('canvas'); strip.width = size * picks.length; strip.height = size + 26;
           const sc = strip.getContext('2d'); sc.fillStyle = '#18212c'; sc.fillRect(0, 0, strip.width, strip.height);
-          picks.forEach((s, i) => {
+          picks.forEach(({ frame: s, compared }, i) => {
             copy.putImageData(s.pixels, 0, 0); sc.drawImage(canvas, i * size, 0);
             sc.fillStyle = '#eeeeee'; sc.font = '12px sans-serif';
-            sc.fillText(`${s.kind} ${(s.progress ?? s.distance).toFixed(2)}`, i * size + 10, size + 17);
+            sc.fillText(`${s.kind} ${(s.progress ?? s.distance).toFixed(2)}${compared ? ' *' : ''}`, i * size + 10, size + 17);
           });
           png = strip.toDataURL('image/png').split(',')[1];
         }
-        return { mode, frameCount, activeFrames, movingFrames, queueBusy: !!screen.animations?.busy,
+        return { mode, frameCount, activeFrames, movingFrames, ambiguousFrames, ambiguousSamples,
+          mediaReducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
+          queueBusy: !!screen.animations?.busy,
           walkQueuePending: [...(screen.disp?.values() ?? [])].some((d) => d.queue?.length),
           best: best?.row ?? null, groups: measured, png };
       },
@@ -329,11 +349,20 @@ async function desktop(browser, width, height) {
     if (st.mine) await page.keyboard.press('Space');
   }
   check(!!ended, `${label}: a fight runs to its end without hanging (${ended ?? 'timed out after 120 s'}, ${Math.round((Date.now() - t0) / 1000)} s)`);
+  // Rules resolve HP/over before their queued movement, attacks and deaths finish.
+  // Observe the real result handoff instead of assuming an arbitrary 1.5 seconds is enough.
+  const handedOff = !!ended && await page.waitForFunction(() => {
+    const sc = window.aether.screen;
+    if (!sc?.cb) return true;
+    const title = document.querySelector('#modal-layer .modal-head')?.textContent ?? '';
+    return !!sc.cb.over && !sc.running && !sc.animations.busy &&
+      [...sc.disp.values()].every((d) => !d.queue.length) && /Victory|Beaten/.test(title);
+  }, null, { timeout: 15000 }).then(() => true).catch(() => false);
   await page.waitForTimeout(1500);
   const motion = await finishMotionProbe(page, `${label}-motion-combat-normal`);
   check(!!motion.best && motion.best.changed >= 64 && motion.best.ratio >= .03,
     `${label}: an actual attack or cast visibly changes from windup to impact (${motion.best?.changed ?? 0} changed body pixels)`);
-  check(!motion.queueBusy && !motion.walkQueuePending, `${label}: the final action and fall finish before combat handoff`);
+  check(handedOff && !motion.queueBusy && !motion.walkQueuePending, `${label}: the final action and fall finish before combat handoff`);
   const afterFight = await savedAt();
   check(afterFight > beforeFight, `${label}: the autosave keeps up — renewed after the fight (${beforeFight ? new Date(beforeFight).toISOString().slice(11, 19) : 'none'} → ${afterFight ? new Date(afterFight).toISOString().slice(11, 19) : 'none'})`);
   // Starting a conversation saves first, so closing the app mid-conversation loses little.
