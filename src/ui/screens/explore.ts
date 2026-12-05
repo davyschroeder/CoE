@@ -680,7 +680,9 @@ export class ExploreScreen implements Screen {
     const dt = Math.min(60, this.lastFrameTime ? time - this.lastFrameTime : 16);
     this.lastFrameTime = time;
     const reducedMotion = prefersCalmMotion(), articulation = motionScale();
-    const environmentMotion = !reducedMotion, environmentTime = environmentMotion ? time : 0;
+    const instant = settings().cpuSpeed === 'instant';
+    const environmentMotion = !reducedMotion && !instant, environmentTime = environmentMotion ? time : 0;
+    const sceneLighting = lighting(state, m), idle = !instant;
     const environmentTiles: IsoEnvironmentTile[] = [];
     const resolvedGround = new Map<number, string>();
     const knownGround = (x: number, y: number): string | undefined => {
@@ -731,9 +733,9 @@ export class ExploreScreen implements Screen {
       if (!seen) continue;
       const left = isoPoint(b.x, b.y + b.h, view), right = isoPoint(b.x + b.w, b.y, view), front = isoPoint(b.x + b.w - .5, b.y + b.h - .5, view), back = isoPoint(b.x, b.y, view);
       const fade = partyPoints.some(p => p.x > left.x - tw / 2 && p.x < right.x + tw / 2 && p.y <= front.y && p.y >= back.y - tw * 2) ? .30 : 1;
-      layers.push({ depth: b.x + b.w - 1 + b.y + b.h - 1, draw: () => drawIsoBuilding(ctx, b, view, environmentTime, m.tileset, fade) });
+      layers.push({ depth: b.x + b.w - 1 + b.y + b.h - 1, draw: () => drawIsoBuilding(ctx, b, view, environmentTime, m.tileset, fade, sceneLighting) });
     }
-    drawIsoEnvironment(ctx, environmentTiles, view, m.tileset, environmentTime, { motion: environmentMotion });
+    drawIsoEnvironment(ctx, environmentTiles, view, m.tileset, environmentTime, { motion: environmentMotion, lighting: sceneLighting, buildings: architecture.buildings });
     if (this.path.length) {
       for (const p of this.path) drawIsoHighlight(ctx, p.x, p.y, view, 'rgba(239,197,119,.13)', 'rgba(243,206,142,.40)');
       ctx.beginPath();
@@ -757,7 +759,7 @@ export class ExploreScreen implements Screen {
         const facing = this.npcFacingFor(m.id, o, leader || state.location, !!leader?.moving || selected);
         layers.push({ depth: o.x + o.y + .08, draw: () => {
           drawIsoToken(ctx, p.x, p.y - elev, tw, npcColor(o), '', { npcId: o.id, role: o.name, time: reducedMotion ? 0 : time, pose: reducedMotion ? {} : undefined, selected,
-            facing, motion: articulation, gait: { distance: 0, moving: false } });
+            facing, idle, motion: articulation, gait: { distance: 0, moving: false } });
           this.hitActors.push({ x: p.x, y: p.y - elev, w: tw * .64, h: tw * (bodyHeight + .04), tileX: o.x, tileY: o.y });
         } });
       } else if (o.kind === 'container' && !rt.removed.includes(o.id) && tileAt(state, m, o.x, o.y) !== 'c') {
@@ -794,19 +796,19 @@ export class ExploreScreen implements Screen {
       const c = party[i], a = this.actors.get(c.id)!, p = partyPoints[i];
       const hue = c.companionId ? COMPANION_BY_ID[c.companionId].hue : c.portrait.hue;
       layers.push({ depth: a.x + a.y + .12, draw: () => drawIsoToken(ctx, p.x, p.y, tw, `hsl(${hue},45%,62%)`, '', { character: c, selected: i === 0, dim: c.hp <= 0, time: reducedMotion ? 0 : time, facing: a.facing, pose: a.pose,
-        motion: articulation, gait: { distance: a.stride, moving: !!a.moving && c.hp > 0 } }) });
+        idle, motion: articulation, gait: { distance: a.stride, moving: !!a.moving && c.hp > 0 } }) });
       const b = c.companionId ? this.bubbles.get(c.companionId) : undefined;
       if (b && b.until > performance.now()) late.push(() => this.drawBubble(ctx, p.x, p.y - tw * (resolveMiniatureAppearance(c).height + .04), b.text));
     }
     layers.sort((a, b) => a.depth - b.depth).forEach(l => l.draw());
-    const tint = lightingTint(lighting(state, m));
+    const tint = lightingTint(sceneLighting);
     if (tint.alpha) {
       const p = isoPoint(state.location.x, state.location.y, view);
       const light = ctx.createRadialGradient(p.x, p.y, tw * .5, p.x, p.y, tw * 8);
       light.addColorStop(0, `rgba(${tint.color},${tint.alpha * .05})`); light.addColorStop(1, `rgba(${tint.color},${Math.min(.53, tint.alpha * .95)})`);
       ctx.fillStyle = light; ctx.fillRect(0, 0, width, height);
     }
-    drawIsoAtmosphere(ctx, environmentTiles, view, m.tileset, environmentTime, { motion: environmentMotion });
+    drawIsoAtmosphere(ctx, environmentTiles, view, m.tileset, environmentTime, { motion: environmentMotion, lighting: sceneLighting });
     late.forEach(draw => draw());
     const now = performance.now();
     this.floats = this.floats.filter(f => now - f.born < 1800);
