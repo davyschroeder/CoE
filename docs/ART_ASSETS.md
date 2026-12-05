@@ -12,6 +12,10 @@ The atlas indices and their named assignments live in `src/ui/portraits.ts`, `sr
 
 All art was made with ChatGPT / OpenAI image generation for the project owner.
 
+## Current production formats, December 2026.
+
+The production atlases now use local lossless WebP. The R4 conversion preserved all original artwork; its original comparison is documented in `ART_OPTIMIZATION.md`. The R7 visual update replaces only the floor source with `public/art/terrain-materials-v2.webp`: newly painted meadow, leaf litter, weathered paving, timber, crypt stone, slate and water. It retains the sixteen-cell `MATERIALS` ordering and 1254 × 1254 dimensions. The old floor atlas is removed from the shipped build; `materials.webp` continues to provide wall/roof art and the loading fallback. This new artwork is deliberately different from the earlier floor pixels. See `LANDSCAPE_UPDATE.md` and `LANDSCAPE_ART_PROMPT.txt` for provenance, verification and payload. The historical entries below name the original PNG sources.
+
 ## Environment and floor upgrade, November 2026.
 
 Two additional 1254 × 1254 PNG atlases were generated for this update. Both use a 4 × 4 layout and remain local assets:

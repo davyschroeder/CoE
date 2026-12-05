@@ -1,5 +1,9 @@
 # Lossless artwork packaging.
 
+## Historical verification after the R7 art update.
+
+R7 replaces the floor painting with `terrain-materials-v2.webp`; it is not pixel-identical to the former floor. This report remains the verified record of R4 at `5d8875e`. To reproduce the complete twenty-sheet R4 conversion after R7, use the existing `encode --output-root ../r4-art-staging --report ../r4-art-staging/report.json` command, which also verifies every decoded pixel, or `verify --output-root` pointing to an R4 checkout/staging directory. Bare `verify` against an R7 checkout cannot pass because the original floor is intentionally absent. The tool does not skip it or weaken the comparison. The new generated PNG-to-WebP equality and current payload are documented separately in [LANDSCAPE_UPDATE.md](LANDSCAPE_UPDATE.md).
+
 ## Source and outcome.
 
 This R4 maintenance change starts from `038c650a37289a3947d12957ee59c42ff95b72e1` on `chatgpt/atmosphere-and-idle`. It replaces all 20 public PNG atlases with same-stem lossless WebP files. The artwork, dimensions, sheet layout, alpha, portraits, identity mappings and crop coordinates are preserved exactly. No new artwork was generated for this conversion.
