@@ -3,7 +3,7 @@ import type { Lighting, Tileset } from '../../data/maps/types';
 import { MATERIALS, materialAtlasStatus, drawMaterialPlane, drawMaterialTile } from './materials';
 import { combinePoses, type MiniatureAction, type MiniaturePose } from './miniatureAnimation';
 import { idlePose } from './miniatureIdle';
-import { drawFacadeDetail, drawFacadeWindow, drawRoofJoinery } from './architectureDetail';
+import { drawFacadeDetail, drawFacadeWindow, drawFacadeFrame, drawFacadeDressing, drawBuildingRoof, selectBuildingStyle } from './architectureDetail';
 import { drawDirectionalMiniature } from './directionalMiniatures';
 import { resolveMiniatureAppearance } from './miniatureAppearance';
 import { drawTerrainDetail, terrainDetailKey, terrainFamily, type TerrainNeighbors } from './terrainDetail';
@@ -593,79 +593,33 @@ export function drawIsoBuilding(ctx: CanvasRenderingContext2D, rect: IsoBuilding
   const rw = rect.w, rh = rect.h, x = -.5, y = -.5;
   const tall = rect.id?.includes('mill') ? 1.75 : Math.min(1.35, .85 + Math.min(rw, rh) * .075);
   const roofH = .65 + Math.min(rw, rh) * .09;
-  const variant = Math.floor(hash(rect.x, rect.y) * 7);
-  const isStone = style === 'ruins' || style === 'cathedral' || rect.id?.includes('hall');
-  const roofColors = ['#53696a', '#625a64', '#696b59', '#6b5b53', '#545f70', '#756752', '#5a6b62'];
-  const roof = roofColors[variant];
-  const a = uv(x, y, tall), b = uv(x + rw, y, tall), c = uv(x + rw, y + rh, tall), d = uv(x, y + rh, tall);
+  const details = selectBuildingStyle(rect, style), variant = details.variant % 7, isStone = details.stone;
+  const b = uv(x + rw, y, tall), c = uv(x + rw, y + rh, tall);
   // Long structure shadow and dressed-stone footing.
   poly(ctx, [uv(x, y), uv(x + rw + .5, y + .5), uv(x + rw + .5, y + rh + .5), uv(x + .2, y + rh + .35)], 'rgba(5,13,18,.24)');
   slab(ctx, x - .045, y - .045, rw + .09, rh + .09, .13, '#969682', '#687265', '#434f47');
-  slab(ctx, x, y, rw, rh, tall, '#a89778', isStone ? '#8c907f' : '#b4a384', isStone ? '#626f65' : '#7d7766');
-  ctx.save(); ctx.globalAlpha *= isStone ? .72 : .32;
+  slab(ctx, x, y, rw, rh, tall, details.plaster, details.plaster, details.sidePlaster);
+  ctx.save(); ctx.globalAlpha *= isStone ? .62 : .12;
   for (let i = 0; i < rw; i++) materialPlane(ctx, isStone ? MATERIALS.stoneMasonry : MATERIALS.woodGrain, uv(x + i, y + rh, tall), uv(x + i + 1, y + rh, tall), uv(x + i, y + rh, .13));
   for (let i = 0; i < rh; i++) materialPlane(ctx, isStone ? MATERIALS.stoneMasonry : MATERIALS.woodGrain, uv(x + rw, y + i, tall), uv(x + rw, y + i + 1, tall), uv(x + rw, y + i, .13));
   ctx.restore();
   poly(ctx, [b, c, uv(x + rw, y + rh, .13), uv(x + rw, y, .13)], 'rgba(17,32,31,.18)');
   drawFacadeDetail(ctx, rw, rh, tall, !!isStone);
-  // Timber framing on both visible elevations, in projected world coordinates.
-  for (let i = 0; i <= rw; i++) line(ctx, [uv(x + i, y + rh, .12), uv(x + i, y + rh, tall)], '#4b493c', .052);
-  for (let i = 0; i <= rh; i++) line(ctx, [uv(x + rw, y + i, .12), uv(x + rw, y + i, tall)], '#3a433e', .048);
-  for (const z of [.18, tall * .47, tall - .06]) {
-    line(ctx, [uv(x, y + rh, z), uv(x + rw, y + rh, z)], '#514d3d', .054);
-    line(ctx, [uv(x + rw, y, z), uv(x + rw, y + rh, z)], '#42493e', .048);
-  }
+  drawFacadeFrame(ctx, rect, tall, details);
   for (let i = 0; i < rw; i++) {
-    line(ctx, [uv(x + i + .08, y + rh, .2), uv(x + i + .92, y + rh, tall * .46)], '#706346', .025);
     if (i % 2 === 0 && !rect.doors?.some(door => door.y === rect.y + rh - 1 && door.x === rect.x + i)) {
-      drawFacadeWindow(ctx, x + i + .5, y + rh, 'south', tall * .73, lighting, variant + i);
+      drawFacadeWindow(ctx, x + i + .5, y + rh, 'south', tall * .73, lighting, variant + i, details);
     }
   }
   for (let i = 0; i < rh; i++) if (i % 2 === 0 && !rect.doors?.some(door => door.x === rect.x + rw - 1 && door.y === rect.y + i)) {
-    drawFacadeWindow(ctx, x + rw, y + i + .5, 'east', tall * .72, lighting, variant + i + 1);
+    drawFacadeWindow(ctx, x + rw, y + i + .5, 'east', tall * .72, lighting, variant + i + 1, details);
   }
+  drawFacadeDressing(ctx, rect, tall, details);
   for (const door of rect.doors ?? []) {
     if (door.y === rect.y + rh - 1) buildingDoor(ctx, door.x - rect.x, y + rh, 'south', tall, time);
     else if (door.x === rect.x + rw - 1) buildingDoor(ctx, x + rw, door.y - rect.y, 'east', tall, time);
   }
-  // Roof ridge follows the long axis, giving every house one readable mass.
-  const ridge0 = uv(x, y + rh / 2, tall + roofH), ridge1 = uv(x + rw, y + rh / 2, tall + roofH);
-  poly(ctx, [a, d, ridge0], '#74674e', '#433f38', .02);
-  poly(ctx, [b, c, ridge1], '#615e4e', '#35413b', .02);
-  poly(ctx, [a, b, ridge1, ridge0], roof, '#374443', .025);
-  poly(ctx, [ridge0, ridge1, c, d], roof, '#263c3d', .025);
-  const roofSections = Math.ceil(rw / 1.5);
-  ctx.save(); ctx.globalAlpha *= .85;
-  for (let i = 0; i < roofSections; i++) {
-    const u0 = x + rw * i / roofSections, u1 = x + rw * (i + 1) / roofSections;
-    materialPlane(ctx, MATERIALS.roofShingles, uv(u0, y + rh / 2, tall + roofH), uv(u1, y + rh / 2, tall + roofH), uv(u0, y, tall));
-    materialPlane(ctx, MATERIALS.roofShingles, uv(u0, y + rh / 2, tall + roofH), uv(u1, y + rh / 2, tall + roofH), uv(u0, y + rh, tall));
-  }
-  ctx.restore();
-  poly(ctx, [a, b, ridge1, ridge0], 'rgba(12,27,32,.25)');
-  // Shingle courses follow the sloping geometry, with alternating tile breaks.
-  const rows = Math.ceil((roofH + rh / 3) * 5);
-  ctx.save(); if (materialAtlasStatus().ready) ctx.globalAlpha *= .30;
-  for (let i = 1; i < rows; i++) {
-    const t = i / rows;
-    const q0: [number, number] = [ridge0[0] + (d[0] - ridge0[0]) * t, ridge0[1] + (d[1] - ridge0[1]) * t];
-    const q1: [number, number] = [ridge1[0] + (c[0] - ridge1[0]) * t, ridge1[1] + (c[1] - ridge1[1]) * t];
-    line(ctx, [q0, q1], i % 2 ? 'rgba(187,188,163,.25)' : 'rgba(15,30,36,.4)', .025);
-    for (let j = 0; j < rw * 3; j++) {
-      const s = (j + (i % 2) * .5) / (rw * 3); if (s >= 1) continue;
-      const px = q0[0] + (q1[0] - q0[0]) * s, py = q0[1] + (q1[1] - q0[1]) * s;
-      line(ctx, [[px, py], [px - (d[0] - ridge0[0]) / rows, py - (d[1] - ridge0[1]) / rows]], 'rgba(20,33,37,.34)', .012);
-    }
-  }
-  ctx.restore();
-  drawRoofJoinery(ctx, rw, rh, tall, roofH);
-  line(ctx, [ridge0, ridge1], '#3d4940', .08);
-  line(ctx, [[ridge0[0], ridge0[1] - .025], [ridge1[0], ridge1[1] - .025]], '#c3b58a', .034);
-  // Chimney uses its own projection so it stands above the roof instead of becoming a decal.
-  const chimneyX = x + rw * .7, chimneyY = y + rh * .43;
-  slab(ctx, chimneyX - .15, chimneyY - .17, .33, .34, tall + roofH + .3, '#b9ac88', '#807d6a', '#555f56', tall + roofH * .6);
-  const flue = uv(chimneyX, chimneyY, tall + roofH + .31);
-  ellipse(ctx, flue[0], flue[1], .095, .04, '#313e3b');
+  const flue = drawBuildingRoof(ctx, rw, rh, tall, roofH, details);
   for (let i = 0; i < 3; i++) {
     const t = ((time / 5000 + i / 3) % 1), drift = t * .45;
     ellipse(ctx, flue[0] + drift, flue[1] - t * .8, .11 + t * .18, .08 + t * .14, `rgba(191,193,176,${(1 - t) * .11})`);

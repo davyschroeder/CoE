@@ -1,4 +1,6 @@
 import type { Tileset } from '../../data/maps/types';
+import { drawMaterialTile, MATERIALS } from './materials';
+import { terrainEdgeProfile, type TerrainEdgeSample } from './terrainFringe';
 
 /** Adjacent world-grid cells. Omit unrevealed cells: no edge is inferred for them. */
 export interface TerrainNeighbors { north?: string; east?: string; south?: string; west?: string; }
@@ -72,9 +74,15 @@ export function terrainDetailKey(ch: string, x: number, y: number, set: Tileset,
   const adjacent = EDGES.map(e => neighbors[e.name]);
   const nearTree = (family === 'grass' || family === 'earth' && set === 'forest')
     && (/[TtL]/.test(ch) || adjacent.some(symbol => /[TtL]/.test(symbol ?? '')));
-  const edges = adjacent.map(symbol => symbol === undefined ? '?'
-    : family === 'water' && ch === 'w' && symbol === '~' ? 'water.deep'
-    : terrainFamily(symbol, set));
+  const edges = adjacent.map(symbol => {
+    if (symbol === undefined) return '?';
+    if (family === 'water' && ch === 'w' && symbol === '~') return 'water.deep';
+    const other = terrainFamily(symbol, set);
+    // In a ruin/cathedral, an explicit road still uses cobblestone while a plain
+    // floor uses that location's stone. Only fringes that sample it need this bit.
+    const samplesPaving = other === 'paving' && (family === 'grass' || family === 'earth' || family === 'water');
+    return samplesPaving && fringeMaterialIndex(other, set, symbol) !== PAVING[set] ? 'paving.road' : other;
+  });
   return `${base}:${edges.join('|')}:${nearTree ? 'tree' : 'clear'}`;
 }
 
@@ -166,23 +174,117 @@ function ribbon(ctx: CanvasRenderingContext2D, edge: Edge, x: number, y: number,
   polygon(ctx, points, color);
 }
 
-function shore(ctx: CanvasRenderingContext2D, edge: Edge, x: number, y: number, family: TerrainFamily): void {
-  if (family === 'water') {
-    ribbon(ctx, edge, x, y, .17, 'rgba(73,80,48,.26)', 130);
-    ribbon(ctx, edge, x, y, .075, 'rgba(13,29,29,.45)', 131);
-    const glints: Point[] = [];
-    for (let i = 0; i <= 10; i++) glints.push(edgePoint(edge, -.5 + i / 10, .085 + edgeSeed(x, y, edge, i, 132) * .028));
-    stroke(ctx, glints, 'rgba(194,215,183,.23)', .005);
-  } else if (family !== 'void' && family !== 'wall') {
-    ribbon(ctx, edge, x, y, .15, family === 'grass' ? 'rgba(91,74,45,.40)' : 'rgba(40,47,37,.27)', 130);
-    ribbon(ctx, edge, x, y, .035, 'rgba(174,157,109,.35)', 131);
-    for (let i = 0; i < 5; i++) {
-      const along = -.42 + i * .20 + (edgeSeed(x, y, edge, i, 133) - .5) * .07;
-      const inward = .065 + edgeSeed(x, y, edge, i, 134) * .09;
-      const u = edge.dx * (.5 - inward) + edge.tx * along, v = edge.dy * (.5 - inward) + edge.ty * along;
-      if (i % 2 === 0 || family === 'paving') pebble(ctx, u, v, .022 + edgeSeed(x, y, edge, i, 135) * .02, i % 3 === 0);
-      else if (family === 'grass' || family === 'earth') tuft(ctx, u, v, edgeSeed(x, y, edge, i, 136), true);
+const PAVING: Readonly<Record<Tileset, number>> = {
+  town: MATERIALS.cobblestone, forest: MATERIALS.cobblestone, interior: MATERIALS.woodPlanks,
+  cathedral: MATERIALS.cathedralStone, undercroft: MATERIALS.cryptStone, vault: MATERIALS.vaultSlate,
+  ruins: MATERIALS.ruinsStone, dome: MATERIALS.arcanePlumStone,
+};
+
+function fringeMaterialIndex(family: TerrainFamily, set: Tileset, symbol?: string): number {
+  return family === 'grass' ? (set === 'forest' ? MATERIALS.forestFloor : MATERIALS.grass)
+    : family === 'earth' ? MATERIALS.earth
+    : family === 'paving' ? (symbol === '=' || symbol === 'l' || symbol === 'L' ? MATERIALS.cobblestone : PAVING[set])
+    : family === 'planks' ? MATERIALS.woodPlanks : family === 'carpet' ? MATERIALS.redCarpet : MATERIALS.water;
+}
+
+/** Use the same world phase/span as the base floor, so a fringe continues its
+ * neighbor's painted material instead of placing a flat green or brown sticker. */
+function fringeMaterial(ctx: CanvasRenderingContext2D, family: TerrainFamily, set: Tileset, x: number, y: number, symbol: string): void {
+  const index = fringeMaterialIndex(family, set, symbol);
+  const span = family === 'water' || family === 'earth' || family === 'grass' && set !== 'forest' ? 4 : 2;
+  ctx.fillStyle = family === 'grass' ? (set === 'forest' ? '#495238' : '#69744c')
+    : family === 'earth' ? '#81694d' : family === 'planks' ? '#73583f'
+    : family === 'water' ? '#3d6570' : family === 'carpet' ? '#673e3b' : '#868375';
+  ctx.fillRect(-.51, -.26, 1.02, .52);
+  ctx.globalAlpha *= .97;
+  drawMaterialTile(ctx, index, x, y, span);
+}
+
+function contour(edge: Edge, samples: readonly TerrainEdgeSample[], sign: number, scale: number, shift = 0): Point[] {
+  return samples.map(p => edgePoint(edge, p.along, p.offset * sign * scale + shift));
+}
+
+function materialFringe(
+  ctx: CanvasRenderingContext2D, edge: Edge, samples: readonly TerrainEdgeSample[], sign: number, scale: number,
+  other: TerrainFamily, set: Tileset, x: number, y: number, symbol: string,
+): void {
+  const boundary = contour(edge, samples, sign, scale);
+  const points = [edgePoint(edge, -.5, -.3), edgePoint(edge, .5, -.3), ...boundary.reverse()];
+  ctx.save();
+  ctx.beginPath(); ctx.moveTo(...points[0]); for (let i = 1; i < points.length; i++) ctx.lineTo(...points[i]); ctx.closePath(); ctx.clip();
+  fringeMaterial(ctx, other, set, x, y, symbol);
+  ctx.restore();
+}
+
+function contourBand(ctx: CanvasRenderingContext2D, edge: Edge, samples: readonly TerrainEdgeSample[], sign: number,
+  scale: number, from: number, to: number, color: string): void {
+  polygon(ctx, [...contour(edge, samples, sign, scale, from), ...contour(edge, samples, sign, scale, to).reverse()], color);
+}
+
+function fringeTuft(ctx: CanvasRenderingContext2D, u: number, v: number, seed: number, reeds = false): void {
+  const base = point(u, v), height = reeds ? .09 + seed * .04 : .043 + seed * .035;
+  stroke(ctx, [point(u - .045, v + .005, height * .48), base, point(u - .012, v, height), base,
+    point(u + .032, v - .01, height * .76)], reeds ? 'rgba(122,131,75,.80)' : 'rgba(92,112,54,.90)', reeds ? .006 : .0065);
+  stroke(ctx, [base, point(u + .004, v, height * .85)], 'rgba(180,176,112,.58)', .0035);
+}
+
+/** Signed contours let roots grow onto the path and wear cut back into the lawn.
+ * Both cached tiles paint the same physical edge; their own clip prevents any
+ * brush mark from spilling into fog or an unrelated neighboring square. */
+function organicEdge(ctx: CanvasRenderingContext2D, edge: Edge, x: number, y: number,
+  family: TerrainFamily, other: TerrainFamily, set: Tileset, symbol: string): void {
+  const organic = family === 'grass' || family === 'earth' && other !== 'grass';
+  const sign = organic ? -1 : 1;
+  const grass = family === 'grass' || other === 'grass';
+  const scale = family === 'planks' || other === 'planks' ? .64 : grass ? 1 : .72;
+  const samples = terrainEdgeProfile(x, y, edge.name);
+  materialFringe(ctx, edge, samples, sign, scale, other, set, x, y, symbol);
+  // Narrow dark soil lies below the stones/roots, not around every grid tile.
+  contourBand(ctx, edge, samples, sign, scale, -.016, .016, 'rgba(33,39,26,.36)');
+  if (family === 'paving' || other === 'paving') {
+    const inward = family === 'paving' ? 1 : -1;
+    stroke(ctx, contour(edge, samples, sign, scale, inward * .025), 'rgba(34,37,29,.33)', .026);
+    // Broken pale lips expose worn stone; gaps keep this from becoming a curb.
+    for (let i = 0; i < samples.length - 1; i += 3) {
+      if (edgeSeed(x, y, edge, i, 204) > .73) continue;
+      stroke(ctx, contour(edge, samples.slice(i, Math.min(i + 4, samples.length)), sign, scale, inward * .043),
+        'rgba(207,195,154,.46)', .010);
     }
+  }
+  if (grass) for (let i = 1; i < samples.length - 1; i += 3) {
+    if (edgeSeed(x, y, edge, i, 207) > .68) continue;
+    const p = samples[i], depth = p.offset * sign * scale + (family === 'grass' ? .035 : -.035);
+    fringeTuft(ctx, edge.dx * (.5 - depth) + edge.tx * p.along, edge.dy * (.5 - depth) + edge.ty * p.along,
+      edgeSeed(x, y, edge, i, 208));
+  }
+  if (family === 'earth' || other === 'earth') for (let i = 3; i < samples.length - 1; i += 6) {
+    if (edgeSeed(x, y, edge, i, 211) > .6) continue;
+    const p = samples[i], depth = p.offset * sign * scale + (family === 'earth' ? .045 : -.045);
+    pebble(ctx, edge.dx * (.5 - depth) + edge.tx * p.along, edge.dy * (.5 - depth) + edge.ty * p.along,
+      .024 + edgeSeed(x, y, edge, i, 212) * .021, i % 2 === 0);
+  }
+}
+
+function shore(ctx: CanvasRenderingContext2D, edge: Edge, x: number, y: number,
+  family: TerrainFamily, other: TerrainFamily, set: Tileset, symbol: string): void {
+  if (other === 'wall') {
+    ribbon(ctx, edge, x, y, .095, 'rgba(14,32,31,.46)', 130);
+    return;
+  }
+  const land = family !== 'water', landFamily = land ? family : other;
+  const sign = land ? -1 : 1, landward = land ? 1 : -1;
+  const scale = landFamily === 'paving' || landFamily === 'planks' ? .44 : .72;
+  const samples = terrainEdgeProfile(x, y, edge.name);
+  materialFringe(ctx, edge, samples, sign, scale, other, set, x, y, symbol);
+  contourBand(ctx, edge, samples, sign, scale, -.025 * landward, .105 * landward, 'rgba(67,58,35,.30)');
+  stroke(ctx, contour(edge, samples, sign, scale), 'rgba(13,31,30,.56)', .025);
+  stroke(ctx, contour(edge, samples, sign, scale, -.025 * landward), 'rgba(185,205,177,.29)', .009);
+  for (let i = 2; i < samples.length - 1; i += 5) {
+    const p = samples[i], depth = p.offset * sign * scale + landward * (.05 + edgeSeed(x, y, edge, i, 218) * .045);
+    const u = edge.dx * (.5 - depth) + edge.tx * p.along, v = edge.dy * (.5 - depth) + edge.ty * p.along;
+    if (landFamily !== 'planks') pebble(ctx, u, v, .028 + edgeSeed(x, y, edge, i, 219) * .025, i % 2 === 0);
+    if ((landFamily === 'grass' || landFamily === 'earth') && edgeSeed(x, y, edge, i, 220) > .56)
+      fringeTuft(ctx, u + .018, v - .008, edgeSeed(x, y, edge, i, 221), true);
   }
 }
 
@@ -195,31 +297,17 @@ function edges(ctx: CanvasRenderingContext2D, x: number, y: number, ch: string, 
       if (family === 'water' && ch === 'w' && symbol === '~') ribbon(ctx, edge, x, y, .18, 'rgba(17,52,65,.18)', 138);
       continue;
     }
-    if ((family === 'water' || other === 'water') && family !== 'void' && other !== 'void' && family !== 'acid' && other !== 'acid') { shore(ctx, edge, x, y, family); continue; }
+    if ((family === 'water' || other === 'water') && family !== 'void' && other !== 'void' && family !== 'acid' && other !== 'acid') { shore(ctx, edge, x, y, family, other, set, symbol); continue; }
     if (other === 'wall' && family !== 'void') {
       ribbon(ctx, edge, x, y, .14, 'rgba(11,22,24,.22)', 141);
       if (set !== 'interior' && set !== 'vault' && set !== 'dome') ribbon(ctx, edge, x, y, .055, 'rgba(83,101,54,.25)', 142);
     } else if (other === 'void' && family !== 'wall' && family !== 'water') {
       ribbon(ctx, edge, x, y, .075, 'rgba(13,20,24,.42)', 144);
       stroke(ctx, [edgePoint(edge, -.5, .075), edgePoint(edge, .5, .075)], 'rgba(174,172,142,.23)', .006);
-    } else if (family === 'grass' && (other === 'earth' || other === 'paving' || other === 'planks')) {
-      ribbon(ctx, edge, x, y, other === 'earth' ? .16 : .085, 'rgba(110,90,52,.27)', 150);
-      for (let i = 0; i < 5; i++) {
-        const t = -.43 + i * .22, depth = .06 + edgeSeed(x, y, edge, i, 151) * .055;
-        tuft(ctx, edge.dx * (.5 - depth) + edge.tx * t, edge.dy * (.5 - depth) + edge.ty * t, edgeSeed(x, y, edge, i, 152));
-      }
-    } else if ((family === 'earth' || family === 'paving' || family === 'planks') && other === 'grass') {
-      ribbon(ctx, edge, x, y, .14, 'rgba(37,49,28,.24)', 153);
-      ribbon(ctx, edge, x, y, .065, 'rgba(101,116,55,.34)', 154);
-      for (let i = 0; i < 6; i++) {
-        const t = -.44 + i * .18 + (edgeSeed(x, y, edge, i, 155) - .5) * .04;
-        const depth = .025 + edgeSeed(x, y, edge, i, 156) * .095;
-        const u = edge.dx * (.5 - depth) + edge.tx * t, v = edge.dy * (.5 - depth) + edge.ty * t;
-        leaf(ctx, u, v, .025 + edgeSeed(x, y, edge, i, 157) * .02, edgeSeed(x, y, edge, i, 158) * TAU, 'rgba(111,130,59,.50)');
-      }
-    } else if (family === 'paving' && other === 'earth') {
-      ribbon(ctx, edge, x, y, .11, 'rgba(122,98,58,.25)', 160);
-      for (let i = 0; i < 3; i++) { const t = -.37 + i * .36; pebble(ctx, edge.dx * .43 + edge.tx * t, edge.dy * .43 + edge.ty * t, .022, false); }
+    } else if (family === 'grass' && (other === 'earth' || other === 'paving' || other === 'planks')
+      || other === 'grass' && (family === 'earth' || family === 'paving' || family === 'planks')
+      || family === 'paving' && other === 'earth' || family === 'earth' && other === 'paving') {
+      organicEdge(ctx, edge, x, y, family, other, set, symbol);
     } else if (family === 'acid') {
       ribbon(ctx, edge, x, y, .09, 'rgba(30,49,24,.46)', 162);
       stroke(ctx, [edgePoint(edge, -.45, .09), edgePoint(edge, 0, .07), edgePoint(edge, .45, .10)], 'rgba(172,191,74,.37)', .008);
@@ -250,6 +338,7 @@ function contact(ctx: CanvasRenderingContext2D, ch: string, family: TerrainFamil
  * world/edge samples make borders independent of draw order and camera position.
  */
 export function drawTerrainDetail(ctx: CanvasRenderingContext2D, ch: string, x: number, y: number, set: Tileset, neighbors: TerrainNeighbors = {}): void {
+  if (!Number.isFinite(x) || !Number.isFinite(y)) return;
   const family = terrainFamily(ch, set);
   if (family === 'void' || family === 'wall') return;
   const px = wrap(x), py = wrap(y);

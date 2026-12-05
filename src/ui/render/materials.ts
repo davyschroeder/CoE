@@ -73,7 +73,7 @@ function floorFrame(index: number): MaterialFrame | null {
       version++;
     };
     image.onload = () => finish(true); image.onerror = () => finish(false);
-    image.src = `${import.meta.env.BASE_URL}art/terrain-materials.webp`;
+    image.src = `${import.meta.env.BASE_URL}art/terrain-materials-v2.webp`;
     if (image.complete && image.naturalWidth > 0) finish(true);
   }
   if (!floorReady || !floorAtlas) return materialFrame(index);
