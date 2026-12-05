@@ -9,7 +9,7 @@ const packaged = new Set(Object.keys(import.meta.glob('../public/art/**/*.{webp,
   .map(path => path.replace('../public/art/', '')));
 const atlases = [
   'civilians.webp', 'environment.webp', 'hero-portraits.webp', 'materials.webp', 'miniatures.webp',
-  'npc-portraits-a.webp', 'npc-portraits-b.webp', 'props.webp', 'story-portraits.webp', 'terrain-materials.webp',
+  'npc-portraits-a.webp', 'npc-portraits-b.webp', 'props.webp', 'story-portraits.webp', 'terrain-materials-v2.webp',
   ...DIRECTIONAL_SHEETS.map(name => `directional/${name}.webp`),
 ];
 const loaders = import.meta.glob('../src/ui/render/{materials,environment,isometric,directionalMiniatures}.ts',

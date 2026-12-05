@@ -53,7 +53,7 @@ async function renderer() {
   vi.stubGlobal('Image', class extends TestImage { constructor() { super(); images.push(this); } });
   const api = await import('../src/ui/render/materials');
   const legacy = () => images.find(image => image.src.endsWith('art/materials.webp'))!;
-  const floor = () => images.find(image => image.src.endsWith('art/terrain-materials.webp'))!;
+  const floor = () => images.find(image => image.src.endsWith('art/terrain-materials-v2.webp'))!;
   const load = (image: TestImage, width = 1254, height = 1254) => {
     image.complete = true; image.naturalWidth = width; image.naturalHeight = height; image.onload?.();
   };
