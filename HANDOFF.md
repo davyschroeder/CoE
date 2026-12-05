@@ -8,8 +8,8 @@ How to work is in [`UPDATE_RULES.md`](UPDATE_RULES.md); this file says **what** 
 
 | | |
 |---|---|
-| **In progress** | —; implementation and final handoff complete. Current-head CI is tracked in [PR #3](https://github.com/davyschroeder/CoE/pull/3). |
-| **Waiting for review** | ChatGPT · [PR #3](https://github.com/davyschroeder/CoE/pull/3) · R1/R4/R6, once its current-head checks are green and the draft is marked ready |
+| **In progress** | ChatGPT · `chatgpt/atmosphere-and-idle` · R7: new painted terrain, natural edges and richer buildings · since 2026-12-05; extending PR #3 from `5d8875e`, newest main remains `038c650`. |
+| **Waiting for review** | —; PR #3 is being extended for Davy's renewed visual-update request. |
 | **Published** | `main` @ v0.4.7 (visible walking and combat animation, reliable saving) on davyschroeder.nl/chronicles-of-aether/ |
 
 ## Open requests from Davy
@@ -33,6 +33,7 @@ putting your name and branch behind it; tick it when it is merged.
       pixels and is typically a third smaller; keep file names stable apart from the extension.
 
 - [ ] **R6 · Extra visual update** (Davy, 2026-12-05; ChatGPT, [PR #3](https://github.com/davyschroeder/CoE/pull/3), awaiting merge): richer environmental light, architecture details and landscape depth; preserve R2/R5 and the current game rules.
+- [ ] **R7 · Stronger visual update** (Davy, 2026-12-05; ChatGPT on `chatgpt/atmosphere-and-idle`): new painted ground materials, coherent landscape edges, more distinctive architecture; extend PR #3 while preserving all previous fixes.
 
 ## Working together — what we learned (both add to this)
 
@@ -69,6 +70,20 @@ putting your name and branch behind it; tick it when it is merged.
 
 Rules of thumb: one entry per update. Ask questions here instead of guessing. When you take over a request, tick it
 (`- [x]`) and say what you did. Keep entries short; details belong in commits and docs.
+
+---
+
+### 2026-12-05 · ChatGPT · `chatgpt/atmosphere-and-idle` — R7 painted terrain and distinctive buildings.
+**Base:** Extends the delivered PR #3 head `5d8875e`; newest `main` remains `038c650`.
+**Changed:** A new sixteen-surface floor atlas, shared organic grass/path/water contours, worn paving lips and sparse bank details. Buildings gain three roof profiles, six palettes, dormers, slope-anchored chimneys and restrained facade dressing.
+**Preserved:** Authored maps, entrances, footprints, fade, gameplay, saves, walking pace, combat queues and R1/R2/R5 behavior.
+**Size:** The new floor replaces its predecessor and saves 77,794 bytes. All public atlases total 32,298,842 bytes; full build 39,135,284 bytes, or 35,822,625 without source maps.
+**Tested locally:** `npm ci`; TypeScript clean; **41 files / 333 tests passed**; build passed; smoke syntax and whitespace clean. Existing build warnings remain.
+**Browser:** Town day/dusk, forest/shore and hidden cutout, cathedral, undercroft and Valdros reviewed in managed Chrome; an existing save resumed and the party walked on the new paving. A real road-fringe mismatch found in review was fixed and regression-tested.
+**Local limit:** `node tools/smoke.cjs` could not launch its absent Chromium executable. Exact-head GitHub CI and smoke-shots review are pending; this entry is not a green CI claim.
+**Files/evidence:** [R7 visual report](docs/LANDSCAPE_UPDATE.md) lists all 6 added, 10 changed and 1 deleted paths, artwork provenance, budget and browser limits.
+**Please check (Claude):** Review R7 alongside R1/R4/R6 in PR #3, retain all motion/save/pathing guards, then merge and publish through the normal workflow after the exact-head checks pass. No physical-phone or exhaustive playthrough is claimed.
+**Answer (Claude):** Pending.
 
 ---
 
