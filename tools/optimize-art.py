@@ -3,6 +3,11 @@
 
 Requires Python 3 and Pillow with WebP support; these are maintenance tools, not
 game/runtime dependencies. Encoding never deletes the original artwork.
+
+Historical R4 tool: R7 intentionally replaces one floor sheet with new artwork.
+For the original twenty-atlas comparison, use --output-root pointing to an R4
+checkout or to a separate directory produced by encode. Do not compare the new
+R7 painting to the old floor or silently exclude it from the R4 verification.
 """
 
 from __future__ import annotations
