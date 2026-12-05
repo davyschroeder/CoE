@@ -36,7 +36,7 @@ function ensureAtlas(): void {
     image.decoding = 'async';
     image.onload = () => settle(image, true);
     image.onerror = () => settle(image, false);
-    image.src = `${import.meta.env.BASE_URL}art/materials.png`;
+    image.src = `${import.meta.env.BASE_URL}art/materials.webp`;
   }
   // Cached local files can already be complete before their load callback runs.
   if (!settled && atlas.complete && atlas.naturalWidth > 0) settle(atlas, true);
@@ -73,7 +73,7 @@ function floorFrame(index: number): MaterialFrame | null {
       version++;
     };
     image.onload = () => finish(true); image.onerror = () => finish(false);
-    image.src = `${import.meta.env.BASE_URL}art/terrain-materials.png`;
+    image.src = `${import.meta.env.BASE_URL}art/terrain-materials.webp`;
     if (image.complete && image.naturalWidth > 0) finish(true);
   }
   if (!floorReady || !floorAtlas) return materialFrame(index);
