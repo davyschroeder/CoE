@@ -15,13 +15,13 @@
   small { display:block; color:#b2bcc9; margin-top:10px; }
 </style>
 <h1>Miniature animation review.</h1>
-<p>Development-only review of the actual painted renderer. The top row moves at board size; the middle row shows the same motion enlarged. The bottom row freezes eight phases of one heading. This is a renderer fixture, not a recorded encounter.</p>
+<p>Development-only review of the actual painted renderer. The top row moves at board size; the middle row shows the same motion enlarged. The bottom row freezes eight phases of one heading. Idle uses independent actor phases and stays quiet under Subtle/reduced motion or Instant; walking and actions still use calm movement. This is a renderer fixture, not a recorded encounter.</p>
 <div class="controls">
   <label>Body <select id="body"></select></label>
   <label>Action <select id="action"><option>walk</option><option>attack</option><option>cast</option><option>dodge</option><option>hit</option><option>fall</option><option>idle</option></select></label>
   <label>Speed <select id="speed"><option>normal</option><option>slow</option><option>fast</option><option>instant</option></select></label>
   <label>Phase heading <select id="heading"></select></label>
-  <label><input id="reduced" type="checkbox"> Reduced motion</label>
+  <label><input id="reduced" type="checkbox"> Subtle / reduced motion</label>
   <button id="pause">Pause</button>
 </div>
 <canvas id="review" width="1200" height="570" aria-label="Eight directions and eight animation phases"></canvas>
@@ -30,6 +30,8 @@
   import { MINIATURE_APPEARANCES } from '../src/ui/render/miniatureAppearance.ts';
   import { drawDirectionalMiniature } from '../src/ui/render/directionalMiniatures.ts';
   import { actionDuration, actionPose, walkPose } from '../src/ui/render/miniatureAnimation.ts';
+  import { idlePose } from '../src/ui/render/miniatureIdle.ts';
+  import { SUBTLE_MOTION_SCALE } from '../src/ui/render/motionPreference.ts';
   import { COMBAT_WALK_MS } from '../src/ui/render/motion.ts';
 
   const $ = id => document.getElementById(id);
@@ -42,13 +44,14 @@
   $('pause').onclick = () => { paused = !paused; $('pause').textContent = paused ? 'Play' : 'Pause'; };
   for (const control of document.querySelectorAll('select,input')) control.onchange = () => { elapsed = 0; };
 
-  function drawBody(x, y, width, appearance, heading, progress, action, instant, reduced) {
+  function drawBody(x, y, width, appearance, heading, progress, action, instant, reduced, sampleTime, actorId) {
     const facing = Math.PI / 2 + heading * Math.PI / 4;
     const direction = { x:Math.cos(facing), y:Math.sin(facing) };
     const distance = progress * 2;
-    const motion = !instant && !reduced;
+    const motion = instant ? false : reduced ? SUBTLE_MOTION_SCALE : 1;
     const pose = action === 'walk' ? walkPose(distance, direction, { moving:true, instant, reducedMotion:reduced })
-      : action === 'idle' ? {} : actionPose(action, progress, direction, { instant, reducedMotion:reduced });
+      : action === 'idle' ? idlePose(sampleTime, actorId, { instant, reducedMotion:reduced, motion })
+      : actionPose(action, progress, direction, { instant, reducedMotion:reduced });
     ctx.save(); ctx.translate(x,y);
     ctx.fillStyle='#111a24'; ctx.beginPath(); ctx.ellipse(0,3,width*.18,width*.045,0,0,Math.PI*2); ctx.fill();
     ctx.globalAlpha = pose.alpha ?? 1;
@@ -65,21 +68,22 @@
     lastTime=time;
     const appearance=MINIATURE_APPEARANCES[$('body').value], action=$('action').value, speed=$('speed').value;
     const instant=speed==='instant', reduced=$('reduced').checked;
-    const duration=action==='walk'?COMBAT_WALK_MS[speed]*2:action==='idle'?1000:actionDuration(action,speed,reduced);
-    const cycle=action==='walk'?duration:duration+320;
+    const duration=action==='walk'?COMBAT_WALK_MS[speed]*2:action==='idle'?8000:actionDuration(action,speed,reduced);
+    const cycle=action==='walk'||action==='idle'?duration:duration+320;
     const phase=instant?1:Math.min(1,(elapsed%Math.max(1,cycle))/Math.max(1,duration));
     ctx.clearRect(0,0,1200,570);
     ctx.font='14px system-ui'; ctx.textAlign='left'; ctx.fillStyle='#bac6d2';
     ctx.fillText('BOARD SIZE · 72px tile width',18,24);
     ctx.fillText('ENLARGED · same renderer and motion',18,196);
-    ctx.fillText('FROZEN PHASES · '+directions[Number($('heading').value)],18,395);
+    ctx.fillText((action==='idle'?'FROZEN IDLE SAMPLES · 0–8 seconds · ':'FROZEN PHASES · ')+directions[Number($('heading').value)],18,395);
     for(let i=0;i<8;i++) {
       const x=75+i*150;
-      drawBody(x,135,72,appearance,i,phase,action,instant,reduced);
-      drawBody(x,345,120,appearance,i,phase,action,instant,reduced);
-      drawBody(x,532,88,appearance,Number($('heading').value),i/7,action,instant,reduced);
+      const actorId=`review:${appearance.id}:${i}`;
+      drawBody(x,135,72,appearance,i,phase,action,instant,reduced,elapsed,actorId);
+      drawBody(x,345,120,appearance,i,phase,action,instant,reduced,elapsed,actorId);
+      drawBody(x,532,88,appearance,Number($('heading').value),i/7,action,instant,reduced,i/7*8000,`review:${appearance.id}:phases`);
       ctx.fillStyle='#bac6d2'; ctx.textAlign='center';
-      ctx.fillText(directions[i],x,160); ctx.fillText(Math.round(i/7*100)+'%',x,555);
+      ctx.fillText(directions[i],x,160); ctx.fillText(action==='idle'?(i/7*8).toFixed(1)+'s':Math.round(i/7*100)+'%',x,555);
     }
     $('status').textContent=`${appearance.id} · ${appearance.motion} · ${action} · ${speed} · ${Math.round(phase*100)}%${reduced?' · reduced motion':''}`;
     requestAnimationFrame(frame);
