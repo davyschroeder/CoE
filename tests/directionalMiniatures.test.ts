@@ -70,7 +70,7 @@ describe('eight-view miniature rendering', () => {
       recorded.verify();
     }
     expect(sources).toHaveLength(10); expect(new Set(sources).size).toBe(10);
-    for (const source of sources) expect(source).toMatch(/art\/directional\/[a-z]+-[abc]\.png$/);
+    for (const source of sources) expect(source).toMatch(/art\/directional\/[a-z]+-[abc]\.webp$/);
   });
 
   it('renders a facing-aware body while artwork is loading instead of an old based sprite', async () => {
@@ -84,7 +84,7 @@ describe('eight-view miniature rendering', () => {
       scenes.push(JSON.stringify(recorded.calls)); recorded.verify();
     }
     expect(new Set(scenes).size).toBe(4);
-    expect(sources).toHaveLength(1); expect(sources[0]).toContain('art/directional/heroes-a.png');
+    expect(sources).toHaveLength(1); expect(sources[0]).toContain('art/directional/heroes-a.webp');
   });
 
   it('suppresses local gait, strikes and spell effects completely when motion is disabled', async () => {
