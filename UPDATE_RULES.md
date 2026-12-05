@@ -51,7 +51,7 @@ Run all of these and report the results honestly:
 ```bash
 npm ci
 npx tsc --noEmit        # must be clean
-npm test                # every test must pass (at the time of writing: 293 tests in 36 files)
+npm test                # every test must pass (at the time of writing: 333 tests in 41 files)
 npm run build           # must succeed
 ```
 

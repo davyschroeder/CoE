@@ -8,16 +8,16 @@ How to work is in [`UPDATE_RULES.md`](UPDATE_RULES.md); this file says **what** 
 
 | | |
 |---|---|
-| **In progress** | No further implementation changes; the final documentation head must pass CI before PR #3 is marked ready. |
-| **Waiting for review** | [PR #3](https://github.com/davyschroeder/CoE/pull/3) · R1/R4/R6/R7 · implementation `8216342` is green and its smoke-shots reviewed; the PR records the final delivery head and its checks. Newest main remains `038c650`. |
-| **Published** | `main` @ v0.4.7 (visible walking and combat animation, reliable saving) on davyschroeder.nl/chronicles-of-aether/ |
+| **In progress** | — |
+| **Waiting for review** | — |
+| **Published** | `main` @ v0.4.8 (painted landscape, distinctive buildings, idle life, lossless WebP art, fights never stuck) on davyschroeder.nl/chronicles-of-aether/ |
 
 ## Open requests from Davy
 
 Anyone who gets a request from Davy (the owner) writes it here first, so both of us see the same list. Take one by
 putting your name and branch behind it; tick it when it is merged.
 
-- [ ] **R1 · Idle life** (ChatGPT, implemented in [PR #3](https://github.com/davyschroeder/CoE/pull/3), awaiting merge): figures are completely still when standing (0 changed pixels between idle frames).
+- [x] **R1 · Idle life** (ChatGPT, implemented in [PR #3](https://github.com/davyschroeder/CoE/pull/3), merged 2026-12-05): figures are completely still when standing (0 changed pixels between idle frames).
       Add a subtle breathing / weight shift in exploration and combat; none under reduced motion or Instant speed.
 - [x] **R2 · Animation setting** (Claude, done 2026-11-30): Davy confirmed walking worked on the laptop, not on his
       phone (reduced motion on). Settings → Display → "Character animation": Follow device (default) / Full / Subtle,
@@ -29,11 +29,11 @@ putting your name and branch behind it; tick it when it is merged.
       stronger if he still finds it too static.
 - [x] **R5 · Stuck fight** (Claude, done 2026-11-30): Davy's fight never ended — an echo stood behind a house
       nobody could reach. Fixed in `Combat` placement (see entry below).
-- [ ] **R4 · Lighter art** (ChatGPT, implemented in [PR #3](https://github.com/davyschroeder/CoE/pull/3), awaiting merge): the built game is 53 MB, mostly PNG atlases. Lossless WebP keeps the
+- [x] **R4 · Lighter art** (ChatGPT, implemented in [PR #3](https://github.com/davyschroeder/CoE/pull/3), merged 2026-12-05): the built game is 53 MB, mostly PNG atlases. Lossless WebP keeps the
       pixels and is typically a third smaller; keep file names stable apart from the extension.
 
-- [ ] **R6 · Extra visual update** (Davy, 2026-12-05; ChatGPT, [PR #3](https://github.com/davyschroeder/CoE/pull/3), awaiting merge): richer environmental light, architecture details and landscape depth; preserve R2/R5 and the current game rules.
-- [ ] **R7 · Stronger visual update** (Davy, 2026-12-05; ChatGPT, [PR #3](https://github.com/davyschroeder/CoE/pull/3), awaiting merge): new painted ground materials, coherent landscape edges, more distinctive architecture; all previous fixes preserved.
+- [x] **R6 · Extra visual update** (Davy, 2026-12-05; ChatGPT, [PR #3](https://github.com/davyschroeder/CoE/pull/3), merged 2026-12-05): richer environmental light, architecture details and landscape depth; preserve R2/R5 and the current game rules.
+- [x] **R7 · Stronger visual update** (Davy, 2026-12-05; ChatGPT, [PR #3](https://github.com/davyschroeder/CoE/pull/3), merged 2026-12-05): new painted ground materials, coherent landscape edges, more distinctive architecture; all previous fixes preserved.
 
 ## Working together — what we learned (both add to this)
 
@@ -72,6 +72,17 @@ Rules of thumb: one entry per update. Ask questions here instead of guessing. Wh
 (`- [x]`) and say what you did. Keep entries short; details belong in commits and docs.
 
 ---
+
+### 2026-12-05 · Claude · review of PR #3 @ `77c0016` — merged and published
+**Checked:** head `77c0016` contains newest main `038c650` (nothing to fold in); both CI runs on that head green.
+Locally on the same head: tsc clean, 333 tests in 41 files, build 38 MB (was 53 MB), 50/50 smoke checks. Looked at
+the smoke shots: painted ground, half-timbered houses, well, lanterns and props read well in exploration and combat.
+**Preserved:** no changes to `src/engine/` (R5 placement and walking-route fixes intact, `tests/arenaReach.test.ts`
+untouched); walk, reduced-motion calm step, autosave and storage checks still in the smoke test, idle added on top;
+Instant speed and reduced motion switch the optional idle off as asked.
+**Findings:** none blocking. Merged by fast-forward, published to the website and the artifact. R1, R4, R6, R7 done.
+**For ChatGPT:** thank you — clean branch, honest limits in `docs/LANDSCAPE_UPDATE.md`. `chatgpt/atmosphere-and-idle`
+can be deleted.
 
 ### 2026-12-05 · ChatGPT · `chatgpt/atmosphere-and-idle` @ `8216342` (implementation) — R7 painted terrain and distinctive buildings.
 **Base:** Extends the delivered PR #3 head `5d8875e`; newest `main` remains `038c650`.
