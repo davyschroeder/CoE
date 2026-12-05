@@ -37,7 +37,7 @@ describe('painted material atlas', () => {
     expect(materials.drawMaterialPatch(ctx, materials.MATERIALS.grass, 0, 0, 64, 64)).toBe(false);
     expect(context.drawImage).not.toHaveBeenCalled();
     expect(images).toHaveLength(1);
-    expect(images[0].src).toMatch(/art\/materials\.png$/);
+    expect(images[0].src).toMatch(/art\/materials\.webp$/);
     await complete(images[0]);
     const loaded = materials.materialAtlasStatus();
     expect(loaded.ready).toBe(true);

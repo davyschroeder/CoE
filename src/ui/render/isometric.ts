@@ -1,7 +1,9 @@
 import type { Character } from '../../engine/types';
-import type { Tileset } from '../../data/maps/types';
+import type { Lighting, Tileset } from '../../data/maps/types';
 import { MATERIALS, materialAtlasStatus, drawMaterialPlane, drawMaterialTile } from './materials';
-import type { MiniatureAction, MiniaturePose } from './miniatureAnimation';
+import { combinePoses, type MiniatureAction, type MiniaturePose } from './miniatureAnimation';
+import { idlePose } from './miniatureIdle';
+import { drawFacadeDetail, drawFacadeWindow, drawRoofJoinery } from './architectureDetail';
 import { drawDirectionalMiniature } from './directionalMiniatures';
 import { resolveMiniatureAppearance } from './miniatureAppearance';
 import { drawTerrainDetail, terrainDetailKey, terrainFamily, type TerrainNeighbors } from './terrainDetail';
@@ -19,6 +21,8 @@ export interface IsoTokenOptions {
   pose?: MiniaturePose;
   /** false/0: still; true/1: full articulation; between: calmer (reduced motion). */
   motion?: boolean | number;
+  /** Optional ambient breathing only; walking and actions keep their own controls. */
+  idle?: boolean;
   gait?: { distance: number; moving: boolean };
   action?: { kind: MiniatureAction; progress: number };
 }
@@ -110,7 +114,7 @@ const artFrames = new WeakMap<HTMLImageElement, AtlasFrame[]>();
 function getArtAtlas(name: AtlasName): HTMLImageElement | null {
   if (typeof Image === 'undefined') return null;
   let im = artAtlases.get(name);
-  if (!im) { im = new Image(); im.src = `${import.meta.env.BASE_URL}art/${name}.png`; artAtlases.set(name, im); }
+  if (!im) { im = new Image(); im.src = `${import.meta.env.BASE_URL}art/${name}.webp`; artAtlases.set(name, im); }
   return im.complete && im.naturalWidth ? im : null;
 }
 function atlasFrame(im: HTMLImageElement, index: number): AtlasFrame {
@@ -583,7 +587,7 @@ function buildingDoor(ctx: CanvasRenderingContext2D, u: number, v: number, side:
 }
 
 /** Render a coherent town structure over the exact occupied W footprint. */
-export function drawIsoBuilding(ctx: CanvasRenderingContext2D, rect: IsoBuilding, view: IsoView, time: number, style: Tileset = 'town', fade = 1): void {
+export function drawIsoBuilding(ctx: CanvasRenderingContext2D, rect: IsoBuilding, view: IsoView, time: number, style: Tileset = 'town', fade = 1, lighting: Lighting = 'day'): void {
   const w = view.tileWidth, pos = isoPoint(rect.x, rect.y, view);
   ctx.save(); ctx.translate(pos.x, pos.y); ctx.scale(w, w); ctx.globalAlpha *= fade;
   const rw = rect.w, rh = rect.h, x = -.5, y = -.5;
@@ -603,6 +607,7 @@ export function drawIsoBuilding(ctx: CanvasRenderingContext2D, rect: IsoBuilding
   for (let i = 0; i < rh; i++) materialPlane(ctx, isStone ? MATERIALS.stoneMasonry : MATERIALS.woodGrain, uv(x + rw, y + i, tall), uv(x + rw, y + i + 1, tall), uv(x + rw, y + i, .13));
   ctx.restore();
   poly(ctx, [b, c, uv(x + rw, y + rh, .13), uv(x + rw, y, .13)], 'rgba(17,32,31,.18)');
+  drawFacadeDetail(ctx, rw, rh, tall, !!isStone);
   // Timber framing on both visible elevations, in projected world coordinates.
   for (let i = 0; i <= rw; i++) line(ctx, [uv(x + i, y + rh, .12), uv(x + i, y + rh, tall)], '#4b493c', .052);
   for (let i = 0; i <= rh; i++) line(ctx, [uv(x + rw, y + i, .12), uv(x + rw, y + i, tall)], '#3a433e', .048);
@@ -613,17 +618,11 @@ export function drawIsoBuilding(ctx: CanvasRenderingContext2D, rect: IsoBuilding
   for (let i = 0; i < rw; i++) {
     line(ctx, [uv(x + i + .08, y + rh, .2), uv(x + i + .92, y + rh, tall * .46)], '#706346', .025);
     if (i % 2 === 0 && !rect.doors?.some(door => door.y === rect.y + rh - 1 && door.x === rect.x + i)) {
-      const pt = uv(x + i + .5, y + rh, tall * .75);
-      const glow = .7 + .15 * Math.sin(time / 2000 + i);
-      poly(ctx, [[pt[0] - .13, pt[1] - .17], [pt[0] + .13, pt[1] - .04], [pt[0] + .13, pt[1] + .18], [pt[0] - .13, pt[1] + .05]], `rgba(244,195,114,${glow})`, '#574d36', .024);
-      line(ctx, [[pt[0], pt[1] - .1], [pt[0], pt[1] + .11]], '#6d6144', .016);
-      line(ctx, [[pt[0] - .12, pt[1] - .025], [pt[0] + .12, pt[1] + .095]], '#6d6144', .014);
+      drawFacadeWindow(ctx, x + i + .5, y + rh, 'south', tall * .73, lighting, variant + i);
     }
   }
   for (let i = 0; i < rh; i++) if (i % 2 === 0 && !rect.doors?.some(door => door.x === rect.x + rw - 1 && door.y === rect.y + i)) {
-    const pt = uv(x + rw, y + i + .5, tall * .72);
-    poly(ctx, [[pt[0] - .12, pt[1] - .03], [pt[0] + .12, pt[1] - .15], [pt[0] + .12, pt[1] + .07], [pt[0] - .12, pt[1] + .19]], '#c6ae79', '#435048', .023);
-    line(ctx, [[pt[0], pt[1] - .08], [pt[0], pt[1] + .12]], '#57624f', .016);
+    drawFacadeWindow(ctx, x + rw, y + i + .5, 'east', tall * .72, lighting, variant + i + 1);
   }
   for (const door of rect.doors ?? []) {
     if (door.y === rect.y + rh - 1) buildingDoor(ctx, door.x - rect.x, y + rh, 'south', tall, time);
@@ -659,7 +658,9 @@ export function drawIsoBuilding(ctx: CanvasRenderingContext2D, rect: IsoBuilding
     }
   }
   ctx.restore();
-  line(ctx, [ridge0, ridge1], '#b0a17d', .055);
+  drawRoofJoinery(ctx, rw, rh, tall, roofH);
+  line(ctx, [ridge0, ridge1], '#3d4940', .08);
+  line(ctx, [[ridge0[0], ridge0[1] - .025], [ridge1[0], ridge1[1] - .025]], '#c3b58a', .034);
   // Chimney uses its own projection so it stands above the roof instead of becoming a decal.
   const chimneyX = x + rw * .7, chimneyY = y + rh * .43;
   slab(ctx, chimneyX - .15, chimneyY - .17, .33, .34, tall + roofH + .3, '#b9ac88', '#807d6a', '#555f56', tall + roofH * .6);
@@ -732,7 +733,10 @@ export function miniatureIndex(c?: Character, role = '', npcId = '', glyph = '')
 export function drawIsoToken(ctx: CanvasRenderingContext2D, px: number, py: number, width: number, color: string, glyph: string, opts: IsoTokenOptions = {}): void {
   const c = opts.character, down = opts.down ?? !!(c && c.hp <= 0);
   const appearance = resolveMiniatureAppearance(c, opts.role, opts.npcId, glyph);
-  const pose = opts.pose;
+  const pose = combinePoses(opts.pose, idlePose(opts.time, c?.id ?? opts.npcId ?? appearance.id, {
+    moving: opts.gait?.moving, acting: !!opts.action, down: down || !!(c && c.hp <= 0),
+    motion: opts.motion, enabled: opts.idle !== false,
+  }));
   ctx.save(); ctx.translate(px, py);
   if (opts.dim || down) ctx.globalAlpha *= down ? .43 : .57;
   // Two soft contact patches belong to the feet, without a solid oval or outline.

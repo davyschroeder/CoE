@@ -7,7 +7,7 @@ import { CombatAnimationQueue } from '../src/ui/render/combatAnimation';
 import { actionDuration } from '../src/ui/render/miniatureAnimation';
 import { COMBAT_WALK_MS, WALK_MS_PER_TILE } from '../src/ui/render/motion';
 import { SUBTLE_MOTION_SCALE } from '../src/ui/render/motionPreference';
-import { createIsoView, drawIsoProp, drawIsoToken } from '../src/ui/render/isometric';
+import { createIsoView, drawIsoProp, drawIsoToken, drawIsoEnvironment, drawIsoAtmosphere } from '../src/ui/render/isometric';
 
 // Exercise the real screen draw path up to its renderer boundary. The renderer's
 // own tests check the image deformation; these ensure the screen supplies live
@@ -50,9 +50,9 @@ function screen(downed = false) {
   Object.assign(s, {
     canvas: { width: 640, height: 480, clientWidth: 640, clientHeight: 480 }, ctx,
     ts: 72, view: createIsoView(640, 480, 1.5, 1.5, 72), gridVisible: false, hover: null,
-    cb: { combatants: freeze([hero, enemy]), current: () => hero,
+    cb: { s: freeze({}), combatants: freeze([hero, enemy]), current: () => hero,
       get: (id: string) => id === 'hero' ? hero : id === 'enemy' ? enemy : undefined,
-      bounds, map: { tileset: 'ruins' }, fires: [], objects: [], over: null,
+      bounds, map: { tileset: 'ruins', lighting: [{ value: 'night' }] }, fires: [], objects: [], over: null,
       inBounds: (x: number, y: number) => x >= 0 && x <= 3 && y >= 0 && y <= 3, tileChar: () => '.' },
     layoutView: vi.fn(), boardFrame: () => ({ bounds, grid: ['....', '....', '....', '....'],
       architecture: { covered: new Set(), buildings: [] }, buildings: [] }),
@@ -88,6 +88,12 @@ const attack = () => ({ type: 'attack', attackerId: 'hero', targetId: 'enemy', r
   hit: true, crit: false, mode: 'normal', label: 'Attack' });
 
 describe('live board animation signals', () => {
+  it('uses the combat map lighting for both scenery layers without needing an application shell', () => {
+    const s = screen();
+    s.draw(s.presentationTime);
+    expect(vi.mocked(drawIsoEnvironment).mock.lastCall?.[5]).toMatchObject({ lighting: 'night', motion: true });
+    expect(vi.mocked(drawIsoAtmosphere).mock.lastCall?.[5]).toMatchObject({ lighting: 'night', motion: true });
+  });
   it.each(['slow', 'normal', 'fast'] as const)('draws changing gait and body poses at the existing %s walking pace', speed => {
     updateSettings({ cpuSpeed: speed });
     const s = screen();

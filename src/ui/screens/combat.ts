@@ -7,7 +7,7 @@ import { ITEM_BY_ID } from '../../data/items';
 import { COMPANION_BY_ID } from '../../data/companions';
 import { ENEMY_BY_ID } from '../../data/enemies';
 import { tile } from '../../data/maps/tiles';
-import { activeGrid } from '../../engine/exploration';
+import { activeGrid, lighting } from '../../engine/exploration';
 import { armorClass, spellSlotsMax, slotsAvailable, resourceLeft, speed } from '../../engine/character';
 import { awardXp, addLog, addItem } from '../../engine/state';
 import { bark } from '../../engine/companionMind';
@@ -1011,6 +1011,7 @@ export class CombatScreen implements Screen {
     const now = performance.now();
     const reducedMotion = this.reducedMotion(), instant = settings().cpuSpeed === 'instant';
     const environmentMotion = !reducedMotion && !instant, environmentTime = environmentMotion ? time : 0;
+    const sceneLighting = lighting(this.cb.s, this.cb.map);
     const environmentTiles: IsoEnvironmentTile[] = [];
     const fireTiles = new Set(this.cb.fires.map(f => f.y * gridWidth + f.x));
     const resolvedGround = new Map<number, string>();
@@ -1046,7 +1047,7 @@ export class CombatScreen implements Screen {
         { grid: playable && this.gridVisible, dim: !playable, motion: environmentMotion,
           neighbors: { north: boardGround(x, y - 1), east: boardGround(x + 1, y), south: boardGround(x, y + 1), west: boardGround(x - 1, y) } });
     }
-    drawIsoEnvironment(ctx, environmentTiles, view, this.cb.map.tileset, environmentTime, { motion: environmentMotion });
+    drawIsoEnvironment(ctx, environmentTiles, view, this.cb.map.tileset, environmentTime, { motion: environmentMotion, lighting: sceneLighting, buildings });
     ctx.strokeStyle = 'rgba(205,165,102,0.48)'; ctx.lineWidth = 1;
     ctx.beginPath(); corners.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.closePath(); ctx.stroke();
 
@@ -1122,7 +1123,7 @@ export class CombatScreen implements Screen {
       const left = Math.min(...pts.map(p => p.x)), right = Math.max(...pts.map(p => p.x)), top = Math.min(...pts.map(p => p.y)) - ts * 2, bottom = Math.max(...pts.map(p => p.y));
       const fade = actors.some(a => !this.fallen.has(a.c.id) && a.p.x > left && a.p.x < right && a.p.y > top && a.p.y < bottom) ? 0.3 : 1;
       layers.push({ depth: building.x + building.w - 1 + building.y + building.h - 1,
-        draw: () => drawIsoBuilding(ctx, building, view, environmentTime, this.cb.map.tileset, fade) });
+        draw: () => drawIsoBuilding(ctx, building, view, environmentTime, this.cb.map.tileset, fade, sceneLighting) });
     }
     for (const fire of this.cb.fires) layers.push({ depth: fire.x + fire.y + 0.25, draw: () => {
       drawIsoHighlight(ctx, fire.x, fire.y, view, `rgba(239,97,32,${0.2 + 0.08 * Math.sin(environmentTime / 170 + fire.x)})`);
@@ -1167,7 +1168,7 @@ export class CombatScreen implements Screen {
     } });
     layers.sort((a, b2) => a.depth - b2.depth);
     for (const layer of layers) layer.draw();
-    drawIsoAtmosphere(ctx, environmentTiles, view, this.cb.map.tileset, environmentTime, { motion: environmentMotion });
+    drawIsoAtmosphere(ctx, environmentTiles, view, this.cb.map.tileset, environmentTime, { motion: environmentMotion, lighting: sceneLighting });
 
     this.flashes = this.flashes.filter((f) => now - f.born < f.duration);
     for (const flash of this.flashes) {

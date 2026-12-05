@@ -108,7 +108,7 @@ function sheetFor(name: MiniatureAppearance['sheet']): Sheet | null {
       entry.failed = !entry.ready;
     };
     image.onerror = () => { entry.failed = true; };
-    image.src = `${import.meta.env.BASE_URL}art/directional/${name}.png`;
+    image.src = `${import.meta.env.BASE_URL}art/directional/${name}.webp`;
     if (image.complete && image.naturalWidth >= 16 && image.naturalHeight >= 8) entry.ready = true;
   }
   if (!sheet.ready || sheet.failed) return null;

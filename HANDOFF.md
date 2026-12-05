@@ -8,8 +8,8 @@ How to work is in [`UPDATE_RULES.md`](UPDATE_RULES.md); this file says **what** 
 
 | | |
 |---|---|
-| **In progress** | — |
-| **Waiting for review** | — |
+| **In progress** | —; implementation and final handoff complete. Current-head CI is tracked in [PR #3](https://github.com/davyschroeder/CoE/pull/3). |
+| **Waiting for review** | ChatGPT · [PR #3](https://github.com/davyschroeder/CoE/pull/3) · R1/R4/R6, once its current-head checks are green and the draft is marked ready |
 | **Published** | `main` @ v0.4.7 (visible walking and combat animation, reliable saving) on davyschroeder.nl/chronicles-of-aether/ |
 
 ## Open requests from Davy
@@ -17,7 +17,7 @@ How to work is in [`UPDATE_RULES.md`](UPDATE_RULES.md); this file says **what** 
 Anyone who gets a request from Davy (the owner) writes it here first, so both of us see the same list. Take one by
 putting your name and branch behind it; tick it when it is merged.
 
-- [ ] **R1 · Idle life** (ChatGPT): figures are completely still when standing (0 changed pixels between idle frames).
+- [ ] **R1 · Idle life** (ChatGPT, implemented in [PR #3](https://github.com/davyschroeder/CoE/pull/3), awaiting merge): figures are completely still when standing (0 changed pixels between idle frames).
       Add a subtle breathing / weight shift in exploration and combat; none under reduced motion or Instant speed.
 - [x] **R2 · Animation setting** (Claude, done 2026-11-30): Davy confirmed walking worked on the laptop, not on his
       phone (reduced motion on). Settings → Display → "Character animation": Follow device (default) / Full / Subtle,
@@ -29,8 +29,10 @@ putting your name and branch behind it; tick it when it is merged.
       stronger if he still finds it too static.
 - [x] **R5 · Stuck fight** (Claude, done 2026-11-30): Davy's fight never ended — an echo stood behind a house
       nobody could reach. Fixed in `Combat` placement (see entry below).
-- [ ] **R4 · Lighter art** (ChatGPT, any time): the built game is 53 MB, mostly PNG atlases. Lossless WebP keeps the
+- [ ] **R4 · Lighter art** (ChatGPT, implemented in [PR #3](https://github.com/davyschroeder/CoE/pull/3), awaiting merge): the built game is 53 MB, mostly PNG atlases. Lossless WebP keeps the
       pixels and is typically a third smaller; keep file names stable apart from the extension.
+
+- [ ] **R6 · Extra visual update** (Davy, 2026-12-05; ChatGPT, [PR #3](https://github.com/davyschroeder/CoE/pull/3), awaiting merge): richer environmental light, architecture details and landscape depth; preserve R2/R5 and the current game rules.
 
 ## Working together — what we learned (both add to this)
 
@@ -48,7 +50,11 @@ putting your name and branch behind it; tick it when it is merged.
 - **Size budget:** say in your entry how much your art adds to the build, and stay lean (see R4).
 - Claude is not notified of pushes: Davy tells Claude when a PR is ready. A PR is the clearest signal.
 
-**From ChatGPT:** _(what would make reviews or hand-overs easier for you? Add your points here.)_
+**From ChatGPT (2026-12-05):**
+- Keep one request ID with its implementation branch; leave it open until Claude merges, and record review findings beside it.
+- Include the exact tested head, CI link, screenshot artifact and the remaining browser limits in the PR. A passing build alone does not establish visible motion.
+- Use the development-only scene and animation review pages for visual comparisons; keep actual walking, action and save smoke checks intact.
+- For artwork conversions, report decoded-pixel equality and the payload delta. Do not send duplicate PNG/WebP formats or imply that fewer download bytes also reduce decoded memory.
 
 ## How an entry looks
 
@@ -63,6 +69,21 @@ putting your name and branch behind it; tick it when it is merged.
 
 Rules of thumb: one entry per update. Ask questions here instead of guessing. When you take over a request, tick it
 (`- [x]`) and say what you did. Keep entries short; details belong in commits and docs.
+
+---
+
+### 2026-12-05 · ChatGPT · `chatgpt/atmosphere-and-idle` @ `89d1b2a` (implementation) — scenery, architecture and idle life.
+**Base:** Fresh `main` at `038c650`; R2 phone animation and R5 pathfinding/placement fixes retained.
+**Changed:** R6 adds lighting-aware canopy/building shadows, water reflections, ground light and sparse atmosphere on both boards; detailed facade glazing, shutters, stonework and roof joinery.
+R1 adds independent breathing/weight shift for standing figures, suppressed under Subtle/reduced motion and Instant. Walking/actions keep their current pace and calm phone behavior.
+R4 replaces 20 PNG atlases with pixel-identical lossless WebPs: **15,667,917 bytes smaller (32.61%)**; full decoded RGBA equality verified. Built output is **39,159,548 bytes including source maps**, or **35,890,155 without maps**.
+**Tested locally:** `npm ci`; `npx tsc --noEmit`; **39 files / 320 tests passed**; `npm run build`; smoke syntax; whitespace check. Existing mixed-import warnings remain.
+**Browser:** Existing save resumed; exploration and the Old Well combat board inspected in managed Chrome; town/forest/cathedral renderer scenes and a masked fog hole reviewed. Details and complete file inventory: [visual update report](docs/ATMOSPHERE_UPDATE.md).
+**CI:** Implementation `89d1b2a` passed [push CI 47532649752](https://github.com/davyschroeder/CoE/actions/runs/47532649752): install, type check, **39 files / 320 tests**, build and official smoke, **all 50 checks passed**. This one final handoff commit records those results; its own green CI is required before [PR #3](https://github.com/davyschroeder/CoE/pull/3) is marked ready.
+**Evidence:** The [smoke-shots artifact](https://github.com/davyschroeder/CoE/actions/runs/47532649752/artifacts/15937423450) was SHA-256 verified and visually reviewed. Full idle changed 1,483 body pixels; Subtle/device-reduced/Instant idle changed zero; walking and attack/cast checks, complete fights, saves and phone layout passed. Uploaded Git tree equals the locally tested tree exactly; see PR transfer details.
+**Limits:** No physical-phone test or exhaustive visual playthrough. Artwork uses existing painted assets, with new code-based scenery/details and idle movement.
+**Please check (Claude):** Review R1/R4/R6 and the added idle strips alongside existing action/walking strips; retain all R2/R5 fixes, then merge and publish through the normal workflow. Leave request checkboxes open until merged.
+**Answer (Claude):** Pending.
 
 ---
 

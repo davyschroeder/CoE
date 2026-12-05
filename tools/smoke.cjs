@@ -75,9 +75,13 @@ async function installMotionProbe(page, mode) {
     let currentGroup = null, serial = 0, target = undefined, captureMeta = null;
     let imageCandidates = 0, ambiguousFrames = 0;
     const metadata = () => {
-      if (mode === 'walk') {
-        const id = window.aether.state.party.find((c) => c.kind === 'player')?.id;
+      if (mode === 'walk' || mode === 'idle') {
+        const player = window.aether.state.party.find((c) => c.kind === 'player'), id = player?.id;
         const d = screen.actors?.get(id);
+        if (mode === 'idle') return d && !d.moving && player.hp > 0 && !screen.path?.length ? {
+          id, kind: 'idle', x: d.x, y: d.y, facing: d.facing, idleTime: frameTime,
+          mediaReducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
+        } : null;
         return d?.moving ? { id, kind: 'walk', x: d.x, y: d.y, facing: d.facing, distance: d.stride,
           mediaReducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches } : null;
       }
@@ -150,8 +154,10 @@ async function installMotionProbe(page, mode) {
       if (actors.some((c) => screen.animations.activeClipFor(c.id))) activeFrames++;
       if ([...(screen.disp?.values() ?? [])].some((d) => d.moving || d.queue?.length)) movingFrames++;
       frameTime = time; candidate = null; depth = 0; target = undefined; imageCandidates = 0;
-      // At most forty sampled frames/second and twelve action sequences per fight.
-      inFrame = mode !== 'instant' && time - lastSample >= 25 && (mode === 'walk' || groups.length < 12);
+      // Idle needs a longer observation window, not a higher sampling rate.
+      // Walking/actions retain forty sampled frames/second and twelve sequences.
+      inFrame = mode !== 'instant' && time - lastSample >= (mode === 'idle' ? 100 : 25)
+        && (mode === 'walk' || mode === 'idle' || groups.length < 12);
       if (inFrame) lastSample = time;
       try { return originalDraw.call(this, time); }
       finally {
@@ -163,14 +169,16 @@ async function installMotionProbe(page, mode) {
           if (ambiguousSamples.length < 8) ambiguousSamples.push({ ...target?.meta, time, imageCandidates });
         }
         if (imageCandidates === 1 && candidate?.pixels) {
-          const m = candidate.meta, key = `${m.id}:${m.kind}:${Math.round((m.facing ?? 0) * 1000)}`;
+          const m = candidate.meta, key = `${m.id}:${m.kind}:${Math.round((m.facing ?? 0) * 1000)}`
+            + (m.kind === 'idle' ? `:${m.x.toFixed(3)}:${m.y.toFixed(3)}` : '');
           if (!currentGroup || currentGroup.key !== key ||
               (m.progress != null && m.progress < currentGroup.lastProgress - .01)) {
             currentGroup = { key, sequence: ++serial, kind: m.kind, samples: [], buckets: new Set(), lastProgress: -1 };
             groups.push(currentGroup);
           }
           currentGroup.lastProgress = m.progress ?? -1;
-          const bucket = m.kind === 'walk' ? Math.floor((m.distance % 2) * 8) : Math.floor(m.progress * 8);
+          const bucket = m.kind === 'idle' ? Math.floor(m.idleTime / 250)
+            : m.kind === 'walk' ? Math.floor((m.distance % 2) * 8) : Math.floor(m.progress * 8);
           if (!currentGroup.buckets.has(bucket)) {
             currentGroup.buckets.add(bucket);
             currentGroup.samples.push({ ...m, time: frameTime, pixels: candidate.pixels });
@@ -201,17 +209,18 @@ async function installMotionProbe(page, mode) {
           let delta = { changed: 0, opaque: 0, ratio: 0 };
           let worstPair = null;
           for (let i = 0; i < g.samples.length; i++) for (let j = i + 1; j < g.samples.length; j++) {
-            if (g.kind !== 'walk' && !(g.samples[i].progress >= .02 && g.samples[i].progress <= .28 &&
+            if (g.kind !== 'walk' && g.kind !== 'idle' && !(g.samples[i].progress >= .02 && g.samples[i].progress <= .28 &&
                 g.samples[j].progress >= .4 && g.samples[j].progress <= .65)) continue;
             const d = compare(g.samples[i].pixels.data, g.samples[j].pixels.data);
             if (!worstPair || d.changed > delta.changed) { delta = d; worstPair = [i, j]; }
           }
-          const phases = g.samples.map((s) => s.progress ?? s.distance);
+          const phases = g.samples.map((s) => g.kind === 'idle' ? s.idleTime : s.progress ?? s.distance);
           const span = phases.length ? Math.max(...phases) - Math.min(...phases) : 0;
           const windup = g.samples.some((s) => s.progress >= .02 && s.progress <= .28);
           const impact = g.samples.some((s) => s.progress >= .4 && s.progress <= .65);
-          const qualified = g.samples.length >= 3 && span >= (g.kind === 'walk' ? .5 : .3) &&
-            (g.kind === 'walk' || (windup && impact));
+          const qualified = g.kind === 'idle' ? g.samples.length >= 5 && span >= 1500
+            : g.samples.length >= 3 && span >= (g.kind === 'walk' ? .5 : .3) &&
+              (g.kind === 'walk' || (windup && impact));
           const row = { kind: g.kind, sequence: g.sequence, qualified, span, windup, impact, ...delta, worstPair,
             samples: g.samples.map(({ pixels, ...s }) => s) };
           if (qualified && (!best || delta.changed > best.row.changed)) best = { row, group: g };
@@ -233,7 +242,9 @@ async function installMotionProbe(page, mode) {
           picks.forEach(({ frame: s, compared }, i) => {
             copy.putImageData(s.pixels, 0, 0); sc.drawImage(canvas, i * size, 0);
             sc.fillStyle = '#eeeeee'; sc.font = '12px sans-serif';
-            sc.fillText(`${s.kind} ${(s.progress ?? s.distance).toFixed(2)}${compared ? ' *' : ''}`, i * size + 10, size + 17);
+            const phase = s.kind === 'idle' ? `${((s.idleTime - frames[0].idleTime) / 1000).toFixed(2)}s`
+              : (s.progress ?? s.distance).toFixed(2);
+            sc.fillText(`${s.kind} ${phase}${compared ? ' *' : ''}`, i * size + 10, size + 17);
           });
           png = strip.toDataURL('image/png').split(',')[1];
         }
@@ -276,6 +287,48 @@ async function walkingSmoke(page, label, reduced) {
   if (!reduced) walkedPixels = r.best?.changed ?? 0;
   else check(!!r.best && r.best.changed < walkedPixels, `${label}: the reduced-motion step is calmer than the full one (${r.best?.changed ?? 0} < ${walkedPixels})`);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
+}
+
+async function idleSmoke(page, label) {
+  const choose = async (animation, speed) => {
+    await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: 'Settings', exact: true }).click();
+    const character = page.getByRole('combobox', { name: 'Character animation', exact: true });
+    const cpu = page.getByRole('combobox', { name: 'CPU turn speed', exact: true });
+    await character.selectOption(animation);
+    await cpu.selectOption(speed);
+    const selected = { animation: await character.inputValue(), cpuSpeed: await cpu.inputValue() };
+    await page.keyboard.press('Escape');
+    return selected;
+  };
+  try {
+    for (const variant of [
+      { name: 'full', animation: 'full', speed: 'normal', reduced: false, wait: 4500 },
+      { name: 'subtle', animation: 'subtle', speed: 'normal', reduced: false, wait: 2300 },
+      { name: 'device-reduced', animation: 'device', speed: 'normal', reduced: true, wait: 2300 },
+      { name: 'instant', animation: 'full', speed: 'instant', reduced: false, wait: 2300 },
+    ]) {
+      await page.emulateMedia({ reducedMotion: variant.reduced ? 'reduce' : 'no-preference' });
+      const selected = await choose(variant.animation, variant.speed);
+      await page.waitForTimeout(180);
+      // No keys, movement commands, game writes, helper calls or clock changes:
+      // capture the standing player's actual RAF image draws over real elapsed time.
+      await installMotionProbe(page, 'idle');
+      await page.waitForTimeout(variant.wait);
+      const name = `${label}-motion-idle-${variant.name}`;
+      const r = await finishMotionProbe(page, name);
+      fs.writeFileSync(path.join(SHOTS, `${name}.json`), JSON.stringify({ ...r, requested: variant, selected }, null, 2));
+      const observed = selected.animation === variant.animation && selected.cpuSpeed === variant.speed
+        && r.mediaReducedMotion === variant.reduced && !!r.best
+        && r.best.span >= (variant.name === 'full' ? 4000 : 1500);
+      check(observed, `${label}: ${variant.name} idle samples one stationary, fixed-facing body over real time (${Math.round(r.best?.span ?? 0)} ms)`);
+      check(observed && (variant.name === 'full' ? r.best.changed >= 32 && r.best.ratio >= .01 : r.best.changed === 0),
+        `${label}: ${variant.name === 'full' ? 'standing characters visibly breathe' : `${variant.name} suppresses optional idle only`} (${r.best?.changed ?? 0} changed body pixels)`);
+    }
+  } finally {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await choose('device', 'normal');
+  }
 }
 
 async function instantCombatSmoke(page, label, state) {
@@ -336,7 +389,10 @@ async function desktop(browser, width, height) {
   check(!!(await page.$('.wmap')), `${label}: world map opens with M`);
   await page.screenshot({ path: path.join(SHOTS, `${label}-4-worldmap.png`) });
   await page.keyboard.press('Escape'); await page.waitForTimeout(300);
-  if (width === 1600) { await walkingSmoke(page, label, false); await walkingSmoke(page, label, true); }
+  if (width === 1600) {
+    await walkingSmoke(page, label, false); await walkingSmoke(page, label, true);
+    await idleSmoke(page, label);
+  }
   const beforeFightState = width === 1280 ? await page.evaluate(() => JSON.parse(JSON.stringify(window.aether.state))) : null;
   // A whole fight, ending the player's turns so companions and enemies act; it must reach the end.
   const savedAt = () => page.evaluate(() => { try { return JSON.parse(localStorage.getItem('coe.save.auto')).meta.savedAt; } catch { return 0; } });

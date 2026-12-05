@@ -16,28 +16,28 @@ export interface PortraitArt {
 }
 
 const hero = (id: string, name: string, col: number, row: number): PortraitArt => ({
-  id, name, file: 'hero-portraits.png',
+  id, name, file: 'hero-portraits.webp',
   crop: [col * 362 + 35, row * 543 + 44, 292, 292],
   full: [col * 362 + 30, row * 543 + 36, 300, 467],
 });
 const npcA = (id: string, name: string, col: number, row: number): PortraitArt => ({
-  id, name, file: 'npc-portraits-a.png',
+  id, name, file: 'npc-portraits-a.webp',
   crop: [col * 286 + 39, row ? 575 : 146, 244, 244],
   full: [col * 286 + 36, row ? 571 : 145, 247, row ? 415 : 374],
 });
 const npcB = (id: string, name: string, col: number, row: number): PortraitArt => ({
-  id, name, file: 'npc-portraits-b.png',
+  id, name, file: 'npc-portraits-b.webp',
   crop: [col * 286 + 27, row * 543 + 71, 247, 247],
   full: [col * 286 + 24, row * 543 + 47, 252, 459],
 });
 const story = (id: string, name: string, col: number, row: number): PortraitArt => ({
-  id, name, file: 'story-portraits.png',
+  id, name, file: 'story-portraits.webp',
   crop: [col * 443.5 + 32, row * 443.5 + 2, 380, 380],
   full: [col * 443.5 + 8, row * 443.5 + 1, 427, 441],
   width: 1774, height: 887,
 });
 const miniature = (id: string, name: string, col: number, row: number): PortraitArt => ({
-  id, name, file: 'miniatures.png',
+  id, name, file: 'miniatures.webp',
   crop: [col * 362 + 57, row * 271.5 + 5, 250, 250],
   full: [col * 362 + 25, row * 271.5 + 3, 313, 262],
 });
