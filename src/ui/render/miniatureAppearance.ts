@@ -4,6 +4,7 @@ import type { Character } from '../../engine/types';
 export const DIRECTIONAL_SHEETS = [
   'heroes-a', 'heroes-b', 'companions-a', 'companions-b', 'companions-c',
   'monsters-a', 'monsters-b', 'civilians-a', 'civilians-b', 'civilians-c',
+  'npcs-a', 'npcs-b', 'npcs-c',
 ] as const;
 export type MiniatureMotion = 'biped' | 'robe' | 'quadruped' | 'crawler' | 'hover';
 
@@ -19,6 +20,9 @@ const BODIES = [
   ['innkeeper', .86, 'biped'], ['smith', .94, 'biped'], ['witch', .89, 'robe'], ['mayor', .91, 'robe'],
   ['scholar', .93, 'robe'], ['guard', .98, 'biped'], ['merchant', .87, 'robe'], ['bard', .92, 'biped'],
   ['pell', .55, 'biped'], ['mira', .59, 'biped'], ['lira', .56, 'hover'], ['jory', .52, 'biped'],
+  ['npc-cole', .96, 'biped'], ['npc-greaves', .95, 'robe'], ['npc-brisk', .90, 'biped'], ['npc-harrow', .86, 'robe'],
+  ['npc-aunra', .99, 'robe'], ['npc-caddoc', 1.03, 'robe'], ['npc-dunla', .65, 'biped'], ['npc-agna', .87, 'biped'],
+  ['npc-severin', 1.00, 'robe'], ['npc-vex', 1.08, 'biped'], ['npc-annet', .86, 'robe'], ['npc-ressa', .98, 'biped'],
 ] as const satisfies readonly (readonly [string, number, MiniatureMotion])[];
 
 export type MiniatureArtId = (typeof BODIES)[number][0];
@@ -54,9 +58,9 @@ export const ENEMY_MINIATURES: IdentityMap = Object.freeze({
   ossuary_crawler: 'crawler', echo_sentinel: 'sentinel', bellwarden: 'bellwarden',
   conclave_warden: 'guard', seeker_ysolt: 'arcanist', thornwake_warden: 'warden',
   gloam_stalker: 'wolf', covenant_soldier: 'guard', conclave_arcanist: 'cultist',
-  echo_knight: 'knight', ossaryx: 'crystalwyrm', a1w_twilight_wolf: 'wolf', a1w_caddoc_foe: 'scholar',
+  echo_knight: 'knight', ossaryx: 'crystalwyrm', a1w_twilight_wolf: 'wolf', a1w_caddoc_foe: 'npc-caddoc',
   a1a_bailiff: 'guard', a1a_dawnblade: 'knight', a1a_sollace: 'lightbearer', a1a_rusk: 'guard',
-  a1a_oakes: 'brigand', a1a_bargehand: 'brigand', a1v_high_seeker: 'cultist',
+  a1a_oakes: 'brigand', a1a_bargehand: 'brigand', a1v_high_seeker: 'npc-vex',
 });
 
 /**
@@ -70,21 +74,21 @@ export const NPC_MINIATURES: IdentityMap = Object.freeze({
   lio: 'bard', hob: 'smith', mira: 'mira', abel: 'smith', lira: 'lira', halric: 'bellwarden',
   ysolt: 'arcanist', maelis: 'wraith', sentinel: 'sentinel', ysolde_echo: 'merchant',
 
-  a1w_aunra: 'witch', a1w_caddoc: 'scholar', a1w_sefa: 'wayfarer', a1w_dunla: 'merchant',
-  a1w_rue: 'wayfarer', a1w_agna: 'mayor', a1w_piet: 'smith', a1w_lenn: 'smith', a1w_maddie: 'merchant',
-  a1w_lenn_home: 'smith', a1w_tree: 'wolf', a1w_breaking: 'scholar', a1w_korr: 'korr', a1w_orren: 'orren',
+  a1w_aunra: 'npc-aunra', a1w_caddoc: 'npc-caddoc', a1w_sefa: 'wayfarer', a1w_dunla: 'npc-dunla',
+  a1w_rue: 'wayfarer', a1w_agna: 'npc-agna', a1w_piet: 'smith', a1w_lenn: 'smith', a1w_maddie: 'merchant',
+  a1w_lenn_home: 'smith', a1w_tree: 'wolf', a1w_breaking: 'npc-caddoc', a1w_korr: 'korr', a1w_orren: 'orren',
 
-  a1a_cole: 'guard', a1a_dray: 'guard', a1a_greaves: 'scholar', a1a_mott: 'guard',
-  a1a_harrow: 'merchant', a1a_sollace: 'lightbearer', a1a_jory: 'jory', a1a_bram: 'smith',
-  a1a_hooper: 'smith', a1a_wick: 'scholar', a1a_pike: 'scholar', a1a_brisk: 'merchant',
+  a1a_cole: 'npc-cole', a1a_dray: 'guard', a1a_greaves: 'npc-greaves', a1a_mott: 'guard',
+  a1a_harrow: 'npc-harrow', a1a_sollace: 'lightbearer', a1a_jory: 'jory', a1a_bram: 'smith',
+  a1a_hooper: 'smith', a1a_wick: 'scholar', a1a_pike: 'scholar', a1a_brisk: 'npc-brisk',
   a1a_tarrant: 'scholar', a1a_rusk: 'guard', a1a_calder: 'merchant', a1a_pip: 'bard',
   a1a_odile: 'witch', a1a_aldo: 'smith', a1a_oakes: 'brigand', a1a_iven: 'scholar', a1a_annick: 'merchant',
   a1a_ilyra: 'ilyra', a1a_nima: 'nima', a1a_tessa: 'tessa', a1a_kael: 'kael', a1a_brakka: 'brakka',
   a1a_ysolt: 'arcanist', a1a_varek_bound: 'varek', a1a_varek_well: 'varek',
 
-  a1v_severin: 'scholar', a1v_vex: 'cultist', a1v_ossaryx: 'crystalwyrm', a1v_scout: 'guard',
-  a1v_archivist: 'scholar', a1v_lamplighter: 'smith', a1v_refugee: 'merchant',
-  a1v_lanternbearer: 'merchant', a1v_rider: 'guard', a1v_mayor: 'mayor', a1v_hale: 'guard',
+  a1v_severin: 'npc-severin', a1v_vex: 'npc-vex', a1v_ossaryx: 'crystalwyrm', a1v_scout: 'guard',
+  a1v_archivist: 'scholar', a1v_lamplighter: 'smith', a1v_refugee: 'npc-annet',
+  a1v_lanternbearer: 'merchant', a1v_rider: 'npc-ressa', a1v_mayor: 'mayor', a1v_hale: 'guard',
   a1v_maren_hm: 'lightbearer', a1v_seris: 'seris', a1v_vaelis: 'vaelis',
   a1v_dome_maren: 'lightbearer', a1v_dome_wyrm: 'crystalwyrm', a1h_pell: 'pell', a1h_hawks: 'brigand',
 
@@ -113,6 +117,7 @@ const CREATURE_MINIATURES: IdentityMap = Object.freeze({
 const NPC_VARIANTS: Readonly<Record<string, MiniatureAppearance>> = Object.freeze(Object.fromEntries([
   ['ysolde_echo', 'merchant'], ['a1w_maddie', 'merchant'], ['a1w_lenn', 'smith'],
   ['cq_ilyra_coll', 'smith'], ['cq_korr_thal', 'korr'],
+  ['a1v_severin', 'npc-severin'],
 ].map(([id, body]) => [id, Object.freeze({ ...MINIATURE_APPEARANCES[body as MiniatureArtId], motion: 'hover' as const, alpha: .65 })])));
 
 // Cache the presentation-only height variants once; resolver calls allocate nothing.
