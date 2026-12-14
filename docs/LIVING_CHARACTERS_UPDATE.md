@@ -6,7 +6,7 @@ Deze update geeft de acht primaire spelerarchetypen en tien companions afzonderl
 
 Bronbasis: de actuele opgehaalde main-commit `b88c8be0b9790581c9f1d087c83e4e407132b204`. Werkbranch: `chatgpt/painted-motion-and-dialogues`. Het manifest hieronder vergelijkt de werkboom met die exacte `origin/main`, inclusief nieuwe bestanden en dit overzicht. De lokale branchnaam `main` wijst in deze checkout nog naar een oudere commit en is daarom geen juiste vergelijkingsbasis voor deze update.
 
-De implementatie en assets zijn aanwezig. De gerichte controles, volledige lokale TypeScript-/testsuite en productiebuild zijn geslaagd. De hoofdtaak vult de officiële CI-resultaten onderaan dit document in. Dit overzicht claimt geen merge, publicatie of geslaagde remote CI zonder die bijbehorende resultaten.
+De implementatie en assets zijn aanwezig. De volledige lokale TypeScript-/testsuite en productiebuild zijn geslaagd. Ook de push- en PR-CI op implementatiecommit `eb87e4cc6978bcbea17cc64a4ee0ef6e4e12fe1d` zijn groen: 373 tests en alle 67 browserchecks per run. De screenshots en werkelijke loop-/actiebeelden zijn beoordeeld; het bewijs staat onderaan. [PR #4](https://github.com/davyschroeder/CoE/pull/4) is de overdracht aan Claude. Merge en livepublicatie volgen pas na zijn review.
 
 ## R8. Afzonderlijk geschilderde animatiehoudingen.
 
@@ -113,7 +113,7 @@ De hoofdtaak heeft in de beheerde browser de volgende concrete controles uitgevo
 
 De telefooncontrole gebruikt een iframe met een onafhankelijke, exact gemeten CSS-viewport. Zij bewijst responsive opmaak en bereikbaarheid van de keuze in die viewport. Zij emuleert geen Pixel 7, touchinvoer, apparaat-DPR of besturingssysteemvoorkeur. De officiële browsersmoke moet de echte deviceconfiguratie aanvullend controleren.
 
-De bestaande preview toonde bovendien het probleem van dubbele silhouetten bij het mengen van volledige tekeningen. Dat is in de finale code vervangen door één scherpe pose per tekenmoment. De eerdere waarneming van echt lopen bevestigt de integratie, maar is geen afgeronde beoordeling van de uiteindelijke scherpe posewissel. De interactieve preview werd daarna extern overgenomen. De **finale scherpe loop-/actiepresentatie en een volledig echt gevecht moeten daarom nog door de officiële CI-smoke op de uiteindelijke commit worden bevestigd**.
+De bestaande preview toonde bovendien het probleem van dubbele silhouetten bij het mengen van volledige tekeningen. Dat is in de finale code vervangen door één scherpe pose per tekenmoment. De interactieve preview werd daarna extern overgenomen. De finale scherpe posewissel is vervolgens bevestigd met de werkelijk gerenderde frames uit de officiële CI-smoke: de ridder loopt met beide getekende rijen, Brakka doorloopt haar hameruithaal en Vaelis haar spreukhoudingen. Beide desktopgevechten eindigen en alle queues zijn leeg bij de overdracht. Deze CI-beelden zijn visueel bekeken; een volledig handmatig gespeeld gevecht in de finale interactieve preview wordt niet geclaimd.
 
 De ontwikkelfixtures zijn bereikbaar via:
 
@@ -224,7 +224,27 @@ De build gaf de bestaande meldingen over gemengde dynamische/statische imports v
 
 ## Finale CI- en browserresultaten.
 
-**FINAL_CI_RESULTS**
+Exact gecontroleerde implementatie: `eb87e4cc6978bcbea17cc64a4ee0ef6e4e12fe1d`. De remote bestandstree is byte voor byte gelijk aan de lokaal geteste implementatie. Nieuwste main is opnieuw opgehaald en bleef `b88c8be0b9790581c9f1d087c83e4e407132b204`.
 
-Nog door de hoofdtaak te vervangen door de werkelijke GitHub Actions-run-URL’s, geteste exacte head-SHA, jobs, smokeaantallen, artifactverwijzingen en de uitkomsten voor de finale scherpe animaties, echte combat en telefoon/devicecontrole. Totdat die gegevens zijn ingevuld, geldt hier geen claim van geslaagde remote CI, PR-merge of livepublicatie. De actuele overdracht en publicatiestatus horen in [HANDOFF.md](../HANDOFF.md).
+| Run | Resultaat |
+| --- | --- |
+| [Push-CI 49407533883](https://github.com/davyschroeder/CoE/actions/runs/49407533883) | Groen: installatie, TypeScript, 46 bestanden / 373 tests, build en 67/67 browserchecks. |
+| [PR-CI 49407725780](https://github.com/davyschroeder/CoE/actions/runs/49407725780) | Groen: dezelfde gates; 46 bestanden / 373 tests en 67/67 browserchecks. |
+
+Beide logs eindigen met `All smoke checks passed`. Het [smoke-shots-artifact van de push-run](https://github.com/davyschroeder/CoE/actions/runs/49407533883/artifacts/16816497514) bevat 39 bewijsbestanden. Het gedownloade ZIP is geverifieerd met SHA-256 `0ccac2f76968e6ce9f7b856c0a2959de4dd2fcc9ee632a0c9609641e63112b3b`. GitHub bewaart dit artifact volgens de bestaande CI-instelling veertien dagen.
+
+Visueel beoordeeld: desktopverkenning, gevechtsbord, Hollowmere-gesprek, telefoon-Ashenford met Cole en bereikbare laatste keuze, en drie strips van daadwerkelijk getekende lichaamsframes. De strips bevatten geen achtergrond, camera, licht of grondschaduw. Ze tonen een vaste voetoorsprong en dezelfde kijkrichting, waardoor alleen echt veranderde lichaamspixels het bewegingsbewijs vormen.
+
+| Bewijs uit push-CI | Waargenomen resultaat |
+| --- | --- |
+| `1600x900-motion-walk-normal` | 3.560 veranderde lichaamspixels; echte bron `knight.webp`, rijen 0 én 1. |
+| `1600x900-motion-combat-normal` | Vaelis cast, 3.934 veranderde lichaamspixels; rijen 4 → 5. |
+| `1280x720-motion-combat-normal` | Brakka attack, 4.442 veranderde lichaamspixels; rijen 2 → 3. |
+| Reduced en Subtle walking | Rustige maar zichtbare beweging: respectievelijk 2.549 en 2.470 veranderde pixels; geen onterecht geclaimde geschilderde actierijen. |
+| Combat en Instant | Twee normale gevechten eindigen in victory; laatste actie en val klaar vóór overdracht. Instant eindigt zonder lopende presentatie of wachtrijen. |
+| Echte telefoondialoog | Cole heeft `npc-cole`, geladen atlas en bestaand portret; correct Ashenford-decor. Scroll van 0 naar 23 px maakt de laatste keuze bereikbaar binnen het paneel. |
+
+De behouden checks bevestigen ook autosave, Continue na herladen, vier partyportretten, bereikbare knoppen, afwezigheid van console-/netwerkfouten en de melding bij geblokkeerde opslag. Geen bestaande check of grenswaarde is verwijderd of verlaagd.
+
+Praktische grenzen: geen fysieke telefoon, Safari of volledige handmatige Act I-playthrough getest. Zes geschilderde sleutelhoudingen per richting zijn geen volledige filmische spritecyclus. Andere bodies behouden hun bestaande rig. Ook deze uiteindelijke documentatie-/handoffcommit moet groen zijn voordat de PR klaar voor review wordt gemarkeerd; de actuele status staat in [PR #4](https://github.com/davyschroeder/CoE/pull/4) en [HANDOFF.md](../HANDOFF.md).
 
