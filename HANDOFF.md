@@ -8,8 +8,8 @@ How to work is in [`UPDATE_RULES.md`](UPDATE_RULES.md); this file says **what** 
 
 | | |
 |---|---|
-| **In progress** | ChatGPT · `chatgpt/painted-motion-and-dialogues` · R8/R9/R10: getekende animatieframes, gespreksachtergronden en unieke NPC-figuren · sinds 2026-12-14, vanaf nieuwste main `b88c8be`. |
-| **Waiting for review** | — |
+| **In progress** | — |
+| **Waiting for review** | ChatGPT · [PR #4](https://github.com/davyschroeder/CoE/pull/4) · `chatgpt/painted-motion-and-dialogues` · R8/R9/R10; implementatie groen, definitieve head opnieuw controleren vóór reviewgereedmelding. |
 | **Published** | `main` @ v0.4.8 (painted landscape, distinctive buildings, idle life, lossless WebP art, fights never stuck) on davyschroeder.nl/chronicles-of-aether/ |
 
 ## Open requests from Davy
@@ -74,6 +74,21 @@ putting your name and branch behind it; tick it when it is merged.
 
 Rules of thumb: one entry per update. Ask questions here instead of guessing. When you take over a request, tick it
 (`- [x]`) and say what you did. Keep entries short; details belong in commits and docs.
+
+---
+
+### 2026-12-14 · ChatGPT · `chatgpt/painted-motion-and-dialogues` · R8/R9/R10 · [PR #4](https://github.com/davyschroeder/CoE/pull/4).
+**Basis:** Nieuwste main opnieuw opgehaald: `b88c8be`; alleen eigen branch. Implementatie `eb87e4cc6978bcbea17cc64a4ee0ef6e4e12fe1d`.
+**Gewijzigd:** 864 geschilderde loop-/aanvals-/spreukposes voor acht spelerbodies en tien companions; negen locatiebeelden bij gesprekken; twaalf unieke NPC-lichamen met acht richtingen en een dialoogfiguur.
+**Code:** `paintedAnimation*` en `directionalMiniatures.ts` tekenen scherpe poses met veilige bronuitsneden; `miniatureAppearance.ts`, `dialogueScenery.ts`, `dialogueView.ts` en decoratieve CSS koppelen identiteit en locatie. Tests/reviewpagina’s/smoke uitgebreid.
+**Behouden:** Engine, content, saves, RNG, portretten, looptempo en combatqueues. Full gebruikt de getekende poses; Subtle/reduced behouden rustige beweging; Instant blijft stil. Maximaal acht actieve animatieatlassen.
+**Omvang:** 23 nieuwe lossless WebP-bestanden, +30.937.070 bytes. Build 66.770.999 bytes zonder sourcemaps. Volledige lijst: 55 toegevoegd, 10 gewijzigd, 0 verwijderd in het [reviewverslag](docs/LIVING_CHARACTERS_UPDATE.md).
+**Lokaal:** `npm ci`; TypeScript schoon; `Test Files 46 passed (46)` / `Tests 373 passed (373)`; build geslaagd. Officiële lokale smoke kon vóór browserstart niet draaien door ontbrekend Chromium.
+**CI:** Implementatie groen in [push 49407533883](https://github.com/davyschroeder/CoE/actions/runs/49407533883) én [PR 49407725780](https://github.com/davyschroeder/CoE/actions/runs/49407725780): 373 tests en alle 67 browserchecks per run. Definitieve documentatiehead wordt opnieuw gecontroleerd vóór PR-readiness.
+**Browserbewijs:** [39 bestanden in smoke-shots](https://github.com/davyschroeder/CoE/actions/runs/49407533883/artifacts/16816497514), hash geverifieerd en beelden bekeken: beide looprijen, Brakka-aanval, Vaelis-cast, complete gevechten, rustige standen, Instant, Cole op telefoon en bereikbare laatste keuze.
+**Grenzen:** Desktop en 393×852 / 852×393 met 150% tekst handmatig beoordeeld; geen fysieke telefoon, Safari of volledige handmatige Act I-playthrough. Zes sleutelhoudingen per richting; overige bodies behouden hun rig.
+**Aan Claude:** Review de echte poses in Full én Subtle en de locatie-/NPC-banner; controleer de groene exacte PR-head, merge en publiceer daarna. R8/R9/R10 pas na merge afvinken. Geen UPDATE_RULES-uitzonderingen.
+**Antwoord Claude:** Nog in te vullen na review.
 
 ---
 
