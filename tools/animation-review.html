@@ -15,7 +15,7 @@
   small { display:block; color:#b2bcc9; margin-top:10px; }
 </style>
 <h1>Miniature animation review.</h1>
-<p>Development-only review of the actual painted renderer. The top row moves at board size; the middle row shows the same motion enlarged. The bottom row freezes eight phases of one heading. Idle uses independent actor phases and stays quiet under Subtle/reduced motion or Instant; walking and actions still use calm movement. This is a renderer fixture, not a recorded encounter.</p>
+<p>Development-only review of the actual painted renderer. Full motion uses separate walking, attack and casting drawings for the eight player bodies and ten companions; the status below reports the sources that were actually drawn. The top row moves at board size; the middle row shows the same motion enlarged. The bottom row freezes eight phases of one heading. Subtle/reduced motion keeps the calm connected rig, and Instant stays still. This is a renderer fixture, not a recorded encounter.</p>
 <div class="controls">
   <label>Body <select id="body"></select></label>
   <label>Action <select id="action"><option>walk</option><option>attack</option><option>cast</option><option>dodge</option><option>hit</option><option>fall</option><option>idle</option></select></label>
@@ -29,6 +29,8 @@
 <script type="module">
   import { MINIATURE_APPEARANCES } from '../src/ui/render/miniatureAppearance.ts';
   import { drawDirectionalMiniature } from '../src/ui/render/directionalMiniatures.ts';
+  import { paintedAnimationStatus } from '../src/ui/render/paintedAnimationAtlas.ts';
+  import { PAINTED_ANIMATION_POSES } from '../src/ui/render/paintedAnimation.ts';
   import { actionDuration, actionPose, walkPose } from '../src/ui/render/miniatureAnimation.ts';
   import { idlePose } from '../src/ui/render/miniatureIdle.ts';
   import { SUBTLE_MOTION_SCALE } from '../src/ui/render/motionPreference.ts';
@@ -36,6 +38,16 @@
 
   const $ = id => document.getElementById(id);
   const canvas = $('review'), ctx = canvas.getContext('2d');
+  const drawImage = ctx.drawImage.bind(ctx);
+  let paintedDraws = [];
+  ctx.drawImage = function(source, ...args) {
+    if (source.dataset?.coaPaintedBody) paintedDraws.push({
+      body:source.dataset.coaPaintedBody, direction:Number(source.dataset.coaPaintedDirection),
+      rows:source.dataset.coaPaintedFrames.split(',').map(Number),
+      weights:source.dataset.coaPaintedWeights.split(',').map(Number), neutral:Number(source.dataset.coaPaintedNeutral),
+    });
+    return drawImage(source, ...args);
+  };
   const directions = ['S','SW','W','NW','N','NE','E','SE'];
   for (const key of Object.keys(MINIATURE_APPEARANCES)) $('body').add(new Option(key, key));
   for (let i=0;i<8;i++) $('heading').add(new Option(directions[i], String(i)));
@@ -64,6 +76,7 @@
     ctx.restore();
   }
   function frame(time) {
+    paintedDraws = [];
     if (!paused) elapsed += Math.min(60, Math.max(0,time-lastTime));
     lastTime=time;
     const appearance=MINIATURE_APPEARANCES[$('body').value], action=$('action').value, speed=$('speed').value;
@@ -85,7 +98,11 @@
       ctx.fillStyle='#bac6d2'; ctx.textAlign='center';
       ctx.fillText(directions[i],x,160); ctx.fillText(action==='idle'?(i/7*8).toFixed(1)+'s':Math.round(i/7*100)+'%',x,555);
     }
-    $('status').textContent=`${appearance.id} · ${appearance.motion} · ${action} · ${speed} · ${Math.round(phase*100)}%${reduced?' · reduced motion':''}`;
+    const atlasState=paintedAnimationStatus(appearance.id);
+    const rows=[...new Set(paintedDraws.flatMap(draw=>draw.rows))].map(row=>PAINTED_ANIMATION_POSES[row]);
+    $('status').textContent=`${appearance.id} · ${appearance.motion} · ${action} · ${speed} · ${Math.round(phase*100)}%${reduced?' · reduced motion':''} · atlas ${atlasState} · actual painted draws ${paintedDraws.length}${rows.length?' · '+rows.join(' / '):''}`;
+    // Review-page evidence only; the shipped game exposes no mutable renderer hook.
+    window.__paintedReview=Object.freeze({body:appearance.id,atlasState,draws:paintedDraws.map(draw=>Object.freeze(draw))});
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);

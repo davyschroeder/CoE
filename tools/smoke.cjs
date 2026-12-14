@@ -73,7 +73,7 @@ async function installMotionProbe(page, mode) {
     let depth = 0, activeDepth = -1, images = 0, candidate = null, inFrame = false;
     let frameTime = 0, lastSample = -Infinity, frameCount = 0, activeFrames = 0, movingFrames = 0;
     let currentGroup = null, serial = 0, target = undefined, captureMeta = null;
-    let imageCandidates = 0, ambiguousFrames = 0;
+    let imageCandidates = 0, ambiguousFrames = 0, paintedDraws = [];
     const metadata = () => {
       if (mode === 'walk' || mode === 'idle') {
         const player = window.aether.state.party.find((c) => c.kind === 'player'), id = player?.id;
@@ -89,6 +89,7 @@ async function installMotionProbe(page, mode) {
         const clip = screen.animations.activeClipFor(actor.id), d = screen.disp.get(actor.id);
         if (d && clip && ['attack', 'cast'].includes(clip.kind)) return {
           id: actor.id, kind: clip.kind, x: d.x, y: d.y, facing: d.facing, progress: clip.progress,
+          actorKind: actor.char.kind, companionId: actor.char.companionId ?? null,
         };
       }
       return null;
@@ -98,13 +99,13 @@ async function installMotionProbe(page, mode) {
       canvas.width = size;
       copy.setTransform(tileWidth / tw, 0, 0, tileWidth / tw, footX, footY);
       copy.save(); images = 0; activeDepth = depth;
-      captureMeta = meta;
+      captureMeta = meta; paintedDraws = [];
     };
     const finishImage = () => {
       copy.restore();
       if (images) {
         imageCandidates++;
-        if (imageCandidates === 1) candidate = { meta: captureMeta, pixels: copy.getImageData(0, 0, size, size) };
+        if (imageCandidates === 1) candidate = { meta: captureMeta, pixels: copy.getImageData(0, 0, size, size), painted: paintedDraws };
       }
       // A later light/marker without image draws must not erase the chosen body.
       activeDepth = -1;
@@ -137,6 +138,18 @@ async function installMotionProbe(page, mode) {
             }
           } else if (activeDepth >= 0) {
             if (method === 'drawImage') {
+              // Read only the source actually being sent to the on-screen board context. The
+              // blend canvas is reused, so snapshot primitives now rather than retaining it.
+              // Ordinary directional/rig images have no such metadata and claim no frames.
+              const source = args[0], data = source?.dataset;
+              if (data?.coaPaintedBody) paintedDraws.push({
+                coaPaintedBody: data.coaPaintedBody, coaPaintedLayout: data.coaPaintedLayout ?? '',
+                coaPaintedFrames: data.coaPaintedFrames ?? '', coaPaintedAction: data.coaPaintedAction ?? '',
+                coaPaintedWeights: data.coaPaintedWeights ?? '', coaPaintedNeutral: data.coaPaintedNeutral ?? '',
+                coaPaintedDirection: data.coaPaintedDirection ?? '',
+                sourceKind: source.tagName === 'CANVAS' ? 'canvas' : 'image',
+                sourceUrl: source.currentSrc || source.src || null,
+              });
               copy.globalAlpha = ctx.globalAlpha;
               copy.globalCompositeOperation = ctx.globalCompositeOperation;
               copy.imageSmoothingEnabled = ctx.imageSmoothingEnabled;
@@ -181,7 +194,7 @@ async function installMotionProbe(page, mode) {
             : m.kind === 'walk' ? Math.floor((m.distance % 2) * 8) : Math.floor(m.progress * 8);
           if (!currentGroup.buckets.has(bucket)) {
             currentGroup.buckets.add(bucket);
-            currentGroup.samples.push({ ...m, time: frameTime, pixels: candidate.pixels });
+            currentGroup.samples.push({ ...m, time: frameTime, pixels: candidate.pixels, painted: candidate.painted });
           }
         }
       }
@@ -269,6 +282,57 @@ async function finishMotionProbe(page, name) {
   return summary;
 }
 
+/** Validate evidence copied from a real board drawImage source, never from a pose-helper call. */
+function paintedDraw(draw, kind) {
+  const allowed = { walk: [0, 1], attack: [2, 3], cast: [4, 5] }[kind];
+  if (!allowed || draw.coaPaintedLayout !== '8x6' || draw.coaPaintedAction !== kind || !draw.coaPaintedBody || !draw.coaPaintedFrames) return null;
+  const rows = draw.coaPaintedFrames.split(',').map(Number), weights = draw.coaPaintedWeights.split(',').map(Number);
+  const neutral = Number(draw.coaPaintedNeutral), direction = Number(draw.coaPaintedDirection);
+  if (rows.length !== weights.length || !rows.length || rows.length > 2 || new Set(rows).size !== rows.length
+    || !rows.every(row => Number.isInteger(row) && allowed.includes(row))
+    || !weights.every(weight => Number.isFinite(weight) && weight >= 0 && weight <= 1)
+    || !Number.isFinite(neutral) || neutral < 0 || neutral > 1
+    || Math.abs(weights.reduce((sum, weight) => sum + weight, neutral) - 1) > .00005
+    || !Number.isInteger(direction) || direction < 0 || direction > 7
+    || !['image', 'canvas'].includes(draw.sourceKind)
+    || (draw.sourceKind === 'image' && !draw.sourceUrl?.endsWith(`/art/animation/${draw.coaPaintedBody}.webp`))) return null;
+  return { body: draw.coaPaintedBody, rows: rows.filter((row, i) => weights[i] >= .5) };
+}
+
+const allPaintedDraws = report => report.groups.flatMap(group => group.samples.flatMap(sample => sample.painted ?? []));
+
+function walkedBothPaintedRows(report) {
+  return report.groups.some(group => {
+    if (group.kind !== 'walk') return false;
+    const bodies = new Map();
+    for (const sample of group.samples) for (const raw of sample.painted ?? []) {
+      const draw = paintedDraw(raw, 'walk');
+      if (!draw) continue;
+      if (!bodies.has(draw.body)) bodies.set(draw.body, new Set());
+      draw.rows.forEach(row => bodies.get(draw.body).add(row));
+    }
+    return [...bodies.values()].some(rows => rows.has(0) && rows.has(1));
+  });
+}
+
+function namedPartyPaintedAction(report) {
+  return report.groups.some(group => {
+    if (!['attack', 'cast'].includes(group.kind)) return false;
+    const first = group.kind === 'attack' ? 2 : 4, second = first + 1;
+    let windupAt = null;
+    for (const sample of group.samples) {
+      if (sample.actorKind !== 'companion' || !['brakka', 'ilyra', 'vaelis'].includes(sample.companionId)) continue;
+      for (const raw of sample.painted ?? []) {
+        const draw = paintedDraw(raw, group.kind);
+        if (!draw || draw.body !== sample.companionId) continue;
+        if (windupAt !== null && sample.time > windupAt && draw.rows.includes(second)) return true;
+        if (draw.rows.includes(first)) windupAt ??= sample.time;
+      }
+    }
+    return false;
+  });
+}
+
 let walkedPixels = 0;
 async function walkingSmoke(page, label, reduced) {
   await page.emulateMedia({ reducedMotion: reduced ? 'reduce' : 'no-preference' });
@@ -286,7 +350,40 @@ async function walkingSmoke(page, label, reduced) {
     `${label}: ${reduced ? 'reduced motion still shows a calm walking step' : 'walking visibly changes the body at a fixed foot origin'} (${r.best?.changed ?? 0} changed pixels)`);
   if (!reduced) walkedPixels = r.best?.changed ?? 0;
   else check(!!r.best && r.best.changed < walkedPixels, `${label}: the reduced-motion step is calmer than the full one (${r.best?.changed ?? 0} < ${walkedPixels})`);
+  check(reduced ? allPaintedDraws(r).length === 0 : walkedBothPaintedRows(r),
+    `${label}: ${reduced ? 'device-reduced walking keeps the connected rig and claims no painted frames' : 'full-motion walking draws both separate painted rows 0 and 1 across real key presses'}`);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
+}
+
+/** An extra real walk checks the explicit Subtle setting; existing walk/idle cases stay unchanged. */
+async function subtleWalkingSmoke(page, label) {
+  const choose = async value => {
+    await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: 'Settings', exact: true }).click();
+    const select = page.getByRole('combobox', { name: 'Character animation', exact: true });
+    const previous = await select.inputValue();
+    await select.selectOption(value);
+    await page.keyboard.press('Escape');
+    return previous;
+  };
+  const previous = await choose('subtle');
+  try {
+    await page.waitForTimeout(180);
+    const before = await page.evaluate(() => ({ ...window.aether.state.location }));
+    await installMotionProbe(page, 'walk');
+    for (let i = 0; i < 3; i++) { await page.keyboard.press('e'); await page.waitForTimeout(400); }
+    await page.waitForTimeout(180);
+    const after = await page.evaluate(() => ({ ...window.aether.state.location }));
+    const r = await finishMotionProbe(page, `${label}-motion-walk-subtle`);
+    check(before.mapId === after.mapId && before.x === after.x && after.y - before.y === -3 && !!r.best,
+      `${label}: Subtle walking traverses three tiles through real key presses`);
+    check(!!r.best && r.best.changed >= 32 && r.best.ratio >= .01 && r.best.changed < walkedPixels,
+      `${label}: Subtle keeps a visible calmer walking step (${r.best?.changed ?? 0} < ${walkedPixels} changed body pixels)`);
+    check(allPaintedDraws(r).length === 0, `${label}: Subtle walking claims no separate painted animation frames`);
+    // Return by normal input so the existing idle/combat cases start at the same place as before.
+    for (let i = 0; i < 3; i++) { await page.keyboard.press('z'); await page.waitForTimeout(400); }
+    await page.waitForTimeout(180);
+  } finally { await choose(previous); }
 }
 
 async function idleSmoke(page, label) {
@@ -324,6 +421,9 @@ async function idleSmoke(page, label) {
       check(observed, `${label}: ${variant.name} idle samples one stationary, fixed-facing body over real time (${Math.round(r.best?.span ?? 0)} ms)`);
       check(observed && (variant.name === 'full' ? r.best.changed >= 32 && r.best.ratio >= .01 : r.best.changed === 0),
         `${label}: ${variant.name === 'full' ? 'standing characters visibly breathe' : `${variant.name} suppresses optional idle only`} (${r.best?.changed ?? 0} changed body pixels)`);
+      if (variant.name === 'subtle' || variant.name === 'device-reduced') {
+        check(allPaintedDraws(r).length === 0, `${label}: ${variant.name} idle claims no painted action frames`);
+      }
     }
   } finally {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -360,6 +460,93 @@ async function instantCombatSmoke(page, label, state) {
     `${label}: Instant renders no in-flight action or walk (${r.frameCount} actual frames)`);
 }
 
+/** Inspect the actual dialogue DOM, selected atlas rectangle and locally decoded image. */
+async function dialogueScenerySmoke(page, label, mapId) {
+  const expected = mapId === 'ashenford'
+    ? { name: 'Ashenford', viewBox: [771, 1024 * 2 / 3 + 3, 762, 1024 / 3 - 6] }
+    : { name: 'Hollowmere', viewBox: [3, 3, 762, 1024 / 3 - 6] };
+  const info = await page.evaluate(async () => {
+    const scene = document.querySelector('.dialogue .d-scenery'), panel = document.querySelector('.dialogue');
+    const svg = scene?.querySelector('.d-scenery-art'), image = svg?.querySelector('image');
+    if (!scene || !panel || !svg || !image) return null;
+    const href = image.getAttribute('href'), r = scene.getBoundingClientRect(), p = panel.getBoundingClientRect();
+    const css = getComputedStyle(scene), probe = new Image();
+    probe.src = new URL(href, location.href).href;
+    const decoded = await Promise.race([probe.decode().then(() => true).catch(() => false),
+      new Promise(resolve => setTimeout(() => resolve(false), 4000))]);
+    return {
+      mapId: window.aether.state.location.mapId, sceneMapId: scene.dataset.dialogueScenery,
+      name: scene.querySelector('.d-scenery-name')?.textContent,
+      href, viewBox: svg.getAttribute('viewBox').split(/\s+/).map(Number), decoded,
+      naturalWidth: probe.naturalWidth, naturalHeight: probe.naturalHeight,
+      visible: !scene.classList.contains('is-unavailable') && css.visibility !== 'hidden' && css.display !== 'none'
+        && Math.min(r.bottom, p.bottom, innerHeight) - Math.max(r.top, p.top, 0) >= Math.min(64, r.height)
+        && Math.min(r.right, p.right, innerWidth) - Math.max(r.left, p.left, 0) >= Math.min(200, r.width),
+    };
+  });
+  fs.writeFileSync(path.join(SHOTS, `${label}-dialogue-${mapId}.json`), JSON.stringify(info, null, 2));
+  check(!!info && info.visible && info.mapId === mapId && info.sceneMapId === mapId && info.name === expected.name
+    && info.href.endsWith('art/dialogue/locations-a.webp') && info.decoded && info.naturalWidth === 1536 && info.naturalHeight === 1024
+    && info.viewBox.length === 4 && info.viewBox.every((value, i) => Math.abs(value - expected.viewBox[i]) < .001),
+    `${label}: ${expected.name} dialogue shows the correct painted location, atlas cell and loaded local asset`);
+  return info;
+}
+
+/** Extra phone fixture enters a real authored conversation; production state/data are not changed. */
+async function phoneDialogueSmoke(page, label) {
+  await page.evaluate(() => {
+    const a = window.aether, saved = JSON.parse(JSON.stringify(a.state));
+    saved.location = { mapId: 'ashenford', x: 27, y: 4 };
+    saved.chapter = 'act1'; saved.flags.prologue_complete = true;
+    saved.flags.entered_ashenford = true; saved.flags.a1a_gate_seen = true;
+    a.begin(saved, false); a.openDialogue('a1a_gate');
+  });
+  await page.waitForTimeout(350);
+  check(await page.locator('.dialogue .d-scenery-actor').count() === 0,
+    `${label}: a narrated location does not borrow a generic NPC body`);
+  await page.locator('.d-options > .d-opt').first().tap();
+  await page.waitForTimeout(250);
+  await dialogueScenerySmoke(page, label, 'ashenford');
+  const speaker = await page.evaluate(async () => {
+    const scene = document.querySelector('.dialogue .d-scenery');
+    const figure = scene?.querySelector('[data-dialogue-speaker-body]'), image = figure?.querySelector('image');
+    if (!figure || !image) return null;
+    const r = figure.getBoundingClientRect(), p = scene.getBoundingClientRect(), href = image.getAttribute('href');
+    const probe = new Image(); probe.src = new URL(href, location.href).href;
+    const decoded = await probe.decode().then(() => true).catch(() => false);
+    return { speaker: scene.dataset.speaker, body: figure.dataset.dialogueSpeakerBody, href, decoded,
+      visible: scene.classList.contains('has-speaker') && r.width > 0 && r.height > 0
+        && r.top >= p.top && r.bottom <= p.bottom && r.left >= p.left && r.right <= p.right,
+      portraitStillPresent: !!document.querySelector('.dialogue .d-portrait svg image'),
+    };
+  });
+  check(!!speaker && speaker.speaker === 'a1a_cole' && speaker.body === 'npc-cole' && speaker.visible
+    && speaker.href.endsWith('art/directional/npcs-a.webp') && speaker.decoded && speaker.portraitStillPresent,
+    `${label}: the real Cole dialogue shows her named body as well as the existing portrait`);
+  // Finish the typewriter by its ordinary interaction, then scroll the real panel with input.
+  await page.locator('.d-text').tap({ position: { x: 12, y: 12 } });
+  await page.waitForTimeout(100);
+  check(await inView(page, '.dialogue'), `${label}: the illustrated dialogue panel remains entirely inside the phone viewport`);
+  await page.screenshot({ path: path.join(SHOTS, `${label}-dialogue-ashenford-top.png`) });
+  const before = await page.$eval('.dialogue', panel => ({ scrollTop: panel.scrollTop, clientHeight: panel.clientHeight, scrollHeight: panel.scrollHeight }));
+  const last = page.locator('.d-options > .d-opt').last();
+  const reachable = () => last.evaluate(button => {
+    const r = button.getBoundingClientRect(), p = button.closest('.dialogue').getBoundingClientRect();
+    const x = r.left + r.width / 2, y = r.top + r.height / 2, hit = document.elementFromPoint(x, y);
+    return !button.disabled && r.width > 0 && r.top >= Math.max(0, p.top) && r.bottom <= Math.min(innerHeight, p.bottom)
+      && r.left >= Math.max(0, p.left) && r.right <= Math.min(innerWidth, p.right) && (hit === button || button.contains(hit));
+  });
+  const bounds = await page.locator('.dialogue').boundingBox();
+  if (bounds) await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+  for (let i = 0; i < 5 && !await reachable(); i++) { await page.mouse.wheel(0, 420); await page.waitForTimeout(140); }
+  const after = await page.$eval('.dialogue', panel => ({ scrollTop: panel.scrollTop, clientHeight: panel.clientHeight, scrollHeight: panel.scrollHeight }));
+  const lastReachable = await reachable();
+  check(lastReachable && before.scrollHeight > before.clientHeight && after.scrollTop > before.scrollTop,
+    `${label}: the last choice in a long illustrated conversation is reachable through ordinary panel scrolling`);
+  fs.writeFileSync(path.join(SHOTS, `${label}-dialogue-scroll.json`), JSON.stringify({ speaker, before, after, lastReachable }, null, 2));
+  await page.screenshot({ path: path.join(SHOTS, `${label}-dialogue-ashenford-last-choice.png`) });
+}
+
 async function desktop(browser, width, height) {
   const label = `${width}x${height}`;
   const ctx = await browser.newContext({ viewport: { width, height } });
@@ -372,6 +559,7 @@ async function desktop(browser, width, height) {
   await createCharacter(page, label);
   await page.waitForTimeout(1500);
   check(!!(await page.$('.dialogue')), `${label}: the opening dialogue appears`);
+  await dialogueScenerySmoke(page, label, 'hollowmere');
   await page.screenshot({ path: path.join(SHOTS, `${label}-2-intro.png`) });
   for (let i = 0; i < 3; i++) { const o = await page.$('.d-opt'); if (o) { await o.click(); await page.waitForTimeout(250); } }
   await page.waitForTimeout(500);
@@ -391,6 +579,7 @@ async function desktop(browser, width, height) {
   await page.keyboard.press('Escape'); await page.waitForTimeout(300);
   if (width === 1600) {
     await walkingSmoke(page, label, false); await walkingSmoke(page, label, true);
+    await subtleWalkingSmoke(page, label);
     await idleSmoke(page, label);
   }
   const beforeFightState = width === 1280 ? await page.evaluate(() => JSON.parse(JSON.stringify(window.aether.state))) : null;
@@ -422,6 +611,8 @@ async function desktop(browser, width, height) {
   const motion = await finishMotionProbe(page, `${label}-motion-combat-normal`);
   check(!!motion.best && motion.best.changed >= 64 && motion.best.ratio >= .03,
     `${label}: an actual attack or cast visibly changes from windup to impact (${motion.best?.changed ?? 0} changed body pixels)`);
+  check(namedPartyPaintedAction(motion),
+    `${label}: a named companion actually draws painted attack rows 2→3 or cast rows 4→5 in sequence`);
   check(handedOff && !motion.queueBusy && !motion.walkQueuePending, `${label}: the final action and fall finish before combat handoff`);
   const afterFight = await savedAt();
   check(afterFight > beforeFight, `${label}: the autosave keeps up — renewed after the fight (${beforeFight ? new Date(beforeFight).toISOString().slice(11, 19) : 'none'} → ${afterFight ? new Date(afterFight).toISOString().slice(11, 19) : 'none'})`);
@@ -450,11 +641,13 @@ async function phone(browser) {
   await page.goto(BASE); await page.waitForTimeout(800);
   await createCharacter(page, label, true);
   await page.waitForTimeout(1200);
+  await dialogueScenerySmoke(page, label, 'hollowmere');
   const opt = await page.$('.d-opt');
   if (opt) { await opt.tap(); await page.waitForTimeout(300); }
   const tip = await page.$eval('#tooltip', (t) => getComputedStyle(t).display !== 'none').catch(() => false);
   check(!tip, `${label}: a tap leaves no tooltip on screen`);
   await page.screenshot({ path: path.join(SHOTS, `${label}-1-dialogue.png`) });
+  await phoneDialogueSmoke(page, label);
   check(errors.length === 0, `${label}: no errors in the console or network${errors.length ? '\n      ' + errors.slice(0, 8).join('\n      ') : ''}`);
   await ctx.close();
 }

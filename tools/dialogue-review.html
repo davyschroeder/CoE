@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dialogue location and NPC review.</title>
+<link rel="stylesheet" href="../src/app.css">
+<style>
+  html,body {height:auto;min-height:100%;overflow:auto;}
+  body {margin:0 auto;max-width:1280px;padding:18px 16px 30px;background:#0d141f;}
+  h1 {margin:0 0 6px;font-size:23px;} .review-note {color:#b4bdc8;margin:0 0 14px;font:14px/1.5 system-ui,sans-serif;}
+  .review-controls {display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:12px;}
+  .review-controls label {display:flex;align-items:center;gap:6px;margin:0;font:13px system-ui,sans-serif;}
+  .review-controls select {max-width:255px;font:13px system-ui,sans-serif;}
+  .review-stage {position:relative;min-height:540px;height:min(690px,76vh);overflow:hidden;border:1px solid #364153;background:radial-gradient(ellipse at 70% 20%,#2b3341,#101925 64%);}
+  body:not(.review-embedded) .review-stage .dialogue {width:min(1030px,96%);}
+  .review-frame-wrap {max-width:100%;overflow:auto;border:1px solid #364153;background:#070c13;}
+  .review-frame {display:block;border:0;max-width:none;margin:0 auto;background:#101925;}
+  .review-stage[hidden],.review-frame-wrap[hidden] {display:none;}
+  .review-gallery {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0;}
+  .review-gallery .d-scenery {height:155px;margin:0;}
+  .review-gallery .d-scenery-name {font-size:1rem;}
+  .review-status {display:block;margin:10px 0;color:#b9c9b9;font:13px/1.5 system-ui,sans-serif;}
+  @media(max-width:700px){.review-gallery{grid-template-columns:repeat(2,minmax(0,1fr));}}
+  @media(max-width:480px){body{padding:10px 8px;}.review-gallery{grid-template-columns:1fr;}.review-stage{min-height:590px;height:76vh;}.review-controls{gap:8px;}.review-controls select{max-width:220px;}}
+  html:has(body.review-embedded),body.review-embedded {width:100%;height:100%;min-height:0;max-width:none;margin:0;padding:0;overflow:hidden;}
+  body.review-embedded > :not(.review-stage):not(script) {display:none;}
+  body.review-embedded .review-stage {width:100%;height:100vh;height:100dvh;min-height:0;max-height:none;margin:0;border:0;overflow:hidden;}
+</style>
+<h1>Dialogue location and NPC review.</h1>
+<p class="review-note">Development-only presentation fixture using the actual dialogue scenery, named bodies, portraits and styles. No save is loaded and no dialogue, vote or skill check is resolved here. Gameplay and scrolling still require the real browser smoke test.</p>
+<div class="review-controls">
+  <label>Viewport <select id="viewport"><option value="desktop">Desktop / this window</option><option value="phone">Phone · 393 × 852</option><option value="landscape">Landscape · 852 × 393</option></select></label>
+  <label>Location <select id="map"></select></label>
+  <label>Speaker <select id="speaker"></select></label>
+  <label><input id="long" type="checkbox"> Long text and choices</label>
+  <label>Text size <select id="scale"><option value="1">Normal</option><option value="1.25">125%</option><option value="1.5">150%</option></select></label>
+</div>
+<div class="review-stage" id="stage" aria-label="Dialogue preview"></div>
+<div class="review-frame-wrap" id="frame-wrap" hidden><iframe class="review-frame" id="frame" title="Dialogue preview in a separate phone viewport"></iframe></div>
+<output class="review-status" id="status">Choose a location or named speaker, then inspect at desktop and phone viewport widths.</output>
+<h2>All nine painted locations.</h2>
+<div class="review-gallery" id="gallery"></div>
+<script type="module">
+  import { MAPS } from '../src/data/maps/prologue.ts';
+  import { NPCS } from '../src/data/npcs.ts';
+  import { ACT1 } from '../src/data/act1/index.ts';
+  import { createDialogueScenery, updateDialogueScenerySpeaker } from '../src/ui/dialogueScenery.ts';
+  import { npcPortrait } from '../src/ui/portraits.ts';
+  import { h } from '../src/ui/dom.ts';
+  const $ = id => document.getElementById(id);
+  const params=new URLSearchParams(location.search),embedded=params.has('embed')&&params.get('embed')!=='0';
+  const viewports={phone:[393,852],landscape:[852,393]};
+  if(embedded) document.body.classList.add('review-embedded');
+  const allNpcs=[...NPCS,...ACT1.npcs];
+  const speakers=['maren','a1a_cole','a1a_greaves','a1a_brisk','a1a_harrow','a1w_aunra',
+    'a1w_caddoc','a1w_dunla','a1w_agna','a1v_severin','a1v_vex','a1v_refugee','a1v_rider','narrator']
+    .map(id=>[id,allNpcs.find(n=>n.id===id)?.name??'Narrator']);
+  for(const map of MAPS) $('map').add(new Option(map.name,map.id));
+  $('map').add(new Option('Unknown / on the road (safe fallback)','world'));
+  for(const [id,name] of speakers) $('speaker').add(new Option(name,id));
+  if(!embedded) for(const map of MAPS) $('gallery').appendChild(createDialogueScenery(map.id));
+  for(const id of ['map','speaker','scale','viewport']) {
+    const value=params.get(id);
+    if(value!==null&&Array.from($(id).options).some(option=>option.value===value)) $(id).value=value;
+  }
+  $('long').checked=params.get('long')==='1';
+  function setStatus(message){
+    $('status').textContent=message;
+    if(embedded&&parent!==window) parent.postMessage({type:'dialogue-review-status',message},location.origin);
+  }
+  function previewUrl(inFrame){
+    const url=new URL(location.href);
+    for(const id of ['map','speaker','scale']) url.searchParams.set(id,$(id).value);
+    url.searchParams.set('long',$('long').checked?'1':'0');
+    if(inFrame){url.searchParams.set('embed','1');url.searchParams.delete('viewport');}
+    else {url.searchParams.delete('embed');url.searchParams.set('viewport',$('viewport').value);}
+    return url;
+  }
+  function reportFrameViewport(){
+    const expected=viewports[$('viewport').value],frame=$('frame');
+    if(!expected||!frame.contentWindow) return;
+    const actual=[frame.contentWindow.innerWidth,frame.contentWindow.innerHeight];
+    setStatus(`Iframe CSS viewport: ${actual[0]} × ${actual[1]} pixels. ${actual[0]===expected[0]&&actual[1]===expected[1]?'Exact requested size.':'Viewport size differs from the request.'} Scroll inside the dialogue to reach the last choice. This preview applies real viewport media queries; touch input and device emulation still require browser smoke testing.`);
+  }
+  $('frame').addEventListener('load',reportFrameViewport);
+  addEventListener('message',event=>{
+    if(!embedded&&event.origin===location.origin&&event.source===$('frame').contentWindow&&event.data?.type==='dialogue-review-status'&&typeof event.data.message==='string') setStatus(event.data.message);
+  });
+  const shortText='There is more to this place than its old stones. Listen carefully, and you may hear what others have forgotten.';
+  const longText=shortText+'\n\n'+[
+    'This paragraph exercises a long spoken passage. The landscape belongs to the current map, while the named figure follows the speaker. Dialogue choices stay below the text on their own dark, readable surface.',
+    'The preview also includes companion interjections, a sample skill-check card and several long choices. These are presentation samples only. They are here to make overflowing text and reachable controls easy to review on a narrow phone screen.',
+    'Scroll to the last option and select it. Its feedback will appear below the preview without changing any saved game. Repeat at a larger text size and at a short landscape viewport.',
+  ].join('\n\n');
+  function render(){
+    document.documentElement.style.setProperty('--font-scale',$('scale').value);
+    if(!embedded){
+      history.replaceState(null,'',previewUrl(false));
+      const size=viewports[$('viewport').value];
+      $('stage').hidden=!!size;$('frame-wrap').hidden=!size;
+      if(size){
+        const frame=$('frame');
+        frame.width=String(size[0]);frame.height=String(size[1]);
+        frame.style.width=`${size[0]}px`;frame.style.height=`${size[1]}px`;
+        frame.title=`Dialogue preview · ${size[0]} × ${size[1]} CSS pixels`;
+        const url=previewUrl(true).href;
+        if(frame.src!==url){setStatus(`Loading ${size[0]} × ${size[1]} viewport…`);frame.src=url;}
+        else requestAnimationFrame(reportFrameViewport);
+        return;
+      }
+      setStatus('Desktop preview uses this window. Choose Phone or Landscape for an exact, independent CSS viewport.');
+    }
+    const speaker=$('speaker').value,name=speakers.find(s=>s[0]===speaker)[1],long=$('long').checked;
+    const root=h('div',{class:'dialogue panel'}), scenery=createDialogueScenery($('map').value);
+    updateDialogueScenerySpeaker(scenery,speaker);
+    root.append(scenery,h('div',{class:'d-head'},
+      h('div',{class:'d-portrait',html:npcPortrait(speaker,72)}),
+      h('div',{class:'d-main'},h('div',{class:'d-speaker'},name,h('span',{class:'d-title'},' — Presentation preview')),
+        h('div',{class:'d-text'},long?longText:shortText))));
+    if(long) root.append(
+      h('div',{class:'d-inter'},h('div',{class:'ij'},h('span',{class:'ij-portrait',html:npcPortrait('comp:kael',32)}),h('div',null,h('b',null,'Kael: '),'A long conversation still needs room for the party.'))),
+      h('div',{class:'d-opinions'},h('b',null,'Investigation · 15 + 3 = 18'),h('div',{class:'muted small'},'Presentation sample — no dice or checks are executed.')));
+    const opts=h('div',{class:'d-options'});
+    const labels=long?[
+      'Ask what happened here, and whether anyone else heard the same strange sound.',
+      '[Investigation +3] Study the marks before offering an explanation.',
+      'Ask your companions to compare the story with what they remember from the road.',
+      'Wait quietly and allow the speaker to finish before making a decision.',
+      'Return to this conversation after investigating the surrounding streets.',
+      'End the conversation. This last choice must remain reachable by scrolling.',
+    ]:['Tell me what happened here.','What do you need from us?','We should continue our journey.'];
+    labels.forEach((text,index)=>opts.appendChild(h('button',{class:'d-opt',onclick:()=>{setStatus(`Preview choice ${index+1} selected. No game state was changed.`);}},h('span',{class:'num'},`${index+1}.`),text)));
+    root.append(opts,h('div',{class:'d-party'},h('button',{class:'btn small',onclick:()=>{setStatus('Presentation sample only. Party opinions and voting remain handled by the real dialogue screen.');}},'Ask the party')));
+    $('stage').replaceChildren(root);
+  }
+  for(const id of ['map','speaker','long','scale','viewport']) $(id).onchange=render;
+  render();
+</script>
+</html>
