@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { random, seeded, setRandomSource } from '../src/core/rng';
-import { MINIATURE_APPEARANCES, resolveMiniatureAppearance } from '../src/ui/render/miniatureAppearance';
+import { DIRECTIONAL_SHEETS, MINIATURE_APPEARANCES, resolveMiniatureAppearance } from '../src/ui/render/miniatureAppearance';
 import type { DirectionalMiniatureOptions } from '../src/ui/render/directionalMiniatures';
 
 function recordingContext() {
@@ -54,7 +54,8 @@ describe('eight-view miniature rendering', () => {
     for (const unknown of [undefined, NaN, Infinity, -Infinity]) expect(directionIndex(unknown)).toBe(0);
   });
 
-  it('samples every body from its own row and direction cell, with at most ten lazy images', async () => {
+  it('samples all fifty-two bodies from thirteen exact static sheets and bounds visible Full-motion preloads to eight more images', async () => {
+    vi.spyOn(performance, 'now').mockReturnValue(0);
     const sources = images(true);
     const { drawDirectionalMiniature } = await import('../src/ui/render/directionalMiniatures');
     for (const appearance of Object.values(MINIATURE_APPEARANCES)) for (let direction = 0; direction < 8; direction++) {
@@ -69,8 +70,14 @@ describe('eight-view miniature rendering', () => {
       expect(sy + sh).toBeLessThan((appearance.row + 1) * 887 / 4);
       recorded.verify();
     }
-    expect(sources).toHaveLength(10); expect(new Set(sources).size).toBe(10);
-    for (const source of sources) expect(source).toMatch(/art\/directional\/[a-z]+-[abc]\.webp$/);
+    expect(Object.keys(MINIATURE_APPEARANCES)).toHaveLength(52);
+    const staticSources = sources.filter(source => source.includes('art/directional/'));
+    const animationSources = sources.filter(source => source.includes('art/animation/'));
+    expect(staticSources).toHaveLength(13); expect(new Set(staticSources).size).toBe(13);
+    expect(staticSources.map(source => source.split('/').at(-1))).toEqual(DIRECTIONAL_SHEETS.map(name => `${name}.webp`));
+    for (const source of staticSources) expect(source).toMatch(/art\/directional\/[a-z]+-[abc]\.webp$/);
+    expect(animationSources).toHaveLength(8); expect(new Set(animationSources).size).toBe(8);
+    expect(sources).toHaveLength(21);
   });
 
   it('renders a facing-aware body while artwork is loading instead of an old based sprite', async () => {
@@ -84,7 +91,8 @@ describe('eight-view miniature rendering', () => {
       scenes.push(JSON.stringify(recorded.calls)); recorded.verify();
     }
     expect(new Set(scenes).size).toBe(4);
-    expect(sources).toHaveLength(1); expect(sources[0]).toContain('art/directional/heroes-a.webp');
+    expect(sources).toHaveLength(2); expect(sources[0]).toContain('art/directional/heroes-a.webp');
+    expect(sources[1]).toContain('art/animation/knight.webp');
   });
 
   it('suppresses local gait, strikes and spell effects completely when motion is disabled', async () => {
