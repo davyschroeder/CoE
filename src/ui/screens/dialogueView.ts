@@ -12,6 +12,7 @@ import { rollDie } from '../../core/dice';
 import { sfx } from '../../audio/audio';
 import { rollCard } from './rollCard';
 import { signed } from '../../core/util';
+import { createDialogueScenery, updateDialogueScenerySpeaker } from '../dialogueScenery';
 
 const FLOW = new Set(['combat', 'dialogue', 'goto', 'shop', 'epilogue', 'camp']);
 
@@ -31,6 +32,7 @@ export function openDialogue(app: App, tree: DialogueTree, onEnd: (signals: Sign
     if (now.length) app.handleSignals(now);
   };
   take(session.takeEnteredSignals());
+  const scenery = createDialogueScenery(s.location.mapId);
 
   const finish = () => {
     if (typing) clearInterval(typing);
@@ -63,6 +65,8 @@ export function openDialogue(app: App, tree: DialogueTree, onEnd: (signals: Sign
     clear(root);
     if (session.ended) { finish(); return; }
     const v = session.view();
+    updateDialogueScenerySpeaker(scenery, v.speaker);
+    root.appendChild(scenery);
     narrate(tree.id, v.nodeId);
     const textEl = h('div', { class: 'd-text' });
     const head = h('div', { class: 'd-head' },

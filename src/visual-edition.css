@@ -147,6 +147,33 @@ svg[data-coa-painted]{filter:drop-shadow(0 2px 4px rgba(0,0,0,.75));overflow:vis
 .d-speaker{font-size:1.28rem;color:#f0cd92;text-shadow:0 2px 7px #000;}
 .d-text{font-size:1.06rem;color:#f4e7d5;line-height:1.72;}
 .d-title{color:#bdb1a0;}
+/* A compact painted place above the conversation. Text/choices keep their opaque panel and
+ * existing scroll container. Only these new decorative children own positions here. */
+:where(.d-scenery){position:relative;isolation:isolate;overflow:hidden;height:clamp(108px,17vh,146px);margin:0 0 17px;border:1px solid #776248;border-color:var(--scenery-accent,#b78c5c);border-radius:2px;background:radial-gradient(ellipse at 70% 22%,#344147,#18232c 58%,#10141e);box-shadow:0 6px 18px #0007,inset 0 0 0 3px #111722;}
+:where(.d-scenery)::before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,#0710191a 20%,#07101912 42%,#080d17bf 100%),linear-gradient(90deg,#090e19a8,transparent 58%,#090e1933);box-shadow:inset 0 0 0 3px #0e111847,inset 0 0 24px #070d1855;}
+:where(.d-scenery)::after{content:'';position:absolute;inset:5px;z-index:2;pointer-events:none;border:1px solid #e8ce9a33;}
+:where(.d-scenery-art){position:absolute;inset:0;display:block;width:100%;height:100%;overflow:hidden;pointer-events:none;}
+:where(.d-scenery.is-unavailable .d-scenery-art){visibility:hidden;}
+:where(.d-scenery-caption){position:absolute;z-index:3;left:16px;right:16px;bottom:13px;display:flex;align-items:center;gap:10px;color:#fbebce;text-shadow:0 2px 6px #000,0 1px 14px #000;}
+:where(.d-scenery-mark){flex:none;color:var(--scenery-accent,#d8b27a);font:1.55rem/1 var(--display);}
+:where(.d-scenery-name){font:500 1.14rem/1.2 var(--display);letter-spacing:.045em;}
+:where(.d-scenery-actor){position:absolute;z-index:2;inset:0 6% 0 auto;width:174px;max-width:29%;pointer-events:none;filter:drop-shadow(0 3px 4px #000b);}
+:where(.d-scenery-figure){display:block;width:100%;height:100%;overflow:hidden;}
+:where(.d-scenery.has-speaker .d-scenery-caption){right:28%;}
+:where(.d-scenery-fallback:not(.has-speaker)){height:60px;}
+@media(max-width:600px){
+  :where(.d-scenery){height:92px;margin-bottom:12px;}
+  :where(.d-scenery-caption){left:12px;right:12px;bottom:11px;gap:7px;}
+  :where(.d-scenery-name){font-size:.96rem;line-height:1.18;letter-spacing:.025em;}
+  :where(.d-scenery-mark){font-size:1.3rem;}
+  :where(.d-scenery-actor){right:1%;width:100px;max-width:30%;}
+  :where(.d-scenery.has-speaker .d-scenery-caption){right:30%;}
+}
+@media(max-height:540px){
+  :where(.d-scenery){height:64px;margin-bottom:10px;}
+  :where(.d-scenery-caption){bottom:9px;}
+  :where(.d-scenery-name){font-size:.91rem;}
+}
 .d-options{gap:7px;margin-top:18px;}
 .d-opt{padding:11px 16px 11px 18px;background:linear-gradient(90deg,rgba(28,26,40,.96),rgba(12,15,24,.82));border:1px solid rgba(168,123,79,.51);border-radius:2px;color:#f0dfc6;font-size:1rem;}
 .d-opt:hover:not(:disabled){transform:translateX(3px);border-color:#edbc77;color:#fff1d5;background:linear-gradient(90deg,rgba(82,55,74,.8),rgba(28,24,40,.88));box-shadow:inset 3px 0 #ecc17a,0 0 18px rgba(165,119,222,.14);}

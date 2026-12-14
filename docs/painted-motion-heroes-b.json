@@ -1,0 +1,2562 @@
+{
+  "date": "2026-12-14",
+  "beschrijving": "Vier helden krijgen afzonderlijk getekende loop-, melee- en castframes, alleen cosmetische assets.",
+  "generator": "image_gen.imagegen",
+  "referentie": {
+    "file": "public/art/directional/heroes-b.webp",
+    "width": 1774,
+    "height": 887,
+    "sha256": "add28c7ee94a2b2d9d6b7c10d4447422c58655633c85d2ea203c45d03284e6d0",
+    "visueel_bekeken": true
+  },
+  "contract": {
+    "columns": 8,
+    "rows": 6,
+    "directions": [
+      "S",
+      "SW",
+      "W",
+      "NW",
+      "N",
+      "NE",
+      "E",
+      "SE"
+    ],
+    "poses": [
+      "walkLeft",
+      "walkRight",
+      "meleeWindup",
+      "meleeImpact",
+      "castGather",
+      "castRelease"
+    ]
+  },
+  "verwerking": "Uitsluitend lossless WebP-encoding (method=6, exact=true). Gedecodeerde RGBA-pixels en afmetingen zijn exact gelijk aan de geselecteerde gegenereerde PNG. Geen lokale crop, resize, alpha-extractie of overschildering.",
+  "visuele_controle": "Alle vier volledige vellen visueel bekeken: 48 figuren per vel, vaste identiteit en kleding uit de juiste referentierij, acht richtingen, twee verschillende loopstanden, twee wapenhoudingen en twee castgebaren. Geen sokkels/rondjes. De gevraagde 12% vrije marge wordt niet overal gehaald; echte minimale alpha>20-marges staan per bestand. Alle geselecteerde vellen houden zichtbare figuren binnen de cel met minimaal 5 pixels vrije rand. Voetankers verschillen per rij; runtime-ankering en browsercontrole blijven onderdeel van integratie.",
+  "afgekeurde_pogingen": "Warden-poging1 had volledig ondoorzichtige witte achtergrond en is uitsluitend met imagegen gecorrigeerd. Stoneguard-poging1 raakte bij twee loopcellen de onderrand en is met imagegen compacter opnieuw getekend. Deze afgekeurde WebP's worden niet meegeleverd.",
+  "bytes_totaal": 4899288,
+  "sets": [
+    {
+      "id": "stoneguard",
+      "file": "public/art/animation/stoneguard.webp",
+      "dimensions": [
+        1448,
+        1086
+      ],
+      "bytes": 981198,
+      "sha256": "6574840af3cca5d4f0424c64115ccff37cfc3c9c6b6ca582dbe2976d05bee54f",
+      "source_name": "exec-a3154e57-39f8-442d-a74b-c6d9bad711bc.png",
+      "source_sha256": "f3acb92ae30a4d8c962af4567f2442575519ec3e9b2e638a030f51fbc310c94b",
+      "decoded_rgba_identical": true,
+      "nonempty_cells_alpha20": 48,
+      "zero_alpha_fraction": 0.6413,
+      "fraction_above_alpha20": 0.2229,
+      "minimum_margins_alpha20": [
+        9,
+        11,
+        8,
+        8
+      ],
+      "row_feet_normalized": [
+        [
+          0.956,
+          0.945,
+          0.934,
+          0.945,
+          0.95,
+          0.945,
+          0.945,
+          0.934
+        ],
+        [
+          0.906,
+          0.906,
+          0.906,
+          0.884,
+          0.906,
+          0.901,
+          0.906,
+          0.912
+        ],
+        [
+          0.867,
+          0.867,
+          0.867,
+          0.856,
+          0.862,
+          0.862,
+          0.873,
+          0.873
+        ],
+        [
+          0.757,
+          0.779,
+          0.773,
+          0.768,
+          0.751,
+          0.768,
+          0.773,
+          0.773
+        ],
+        [
+          0.702,
+          0.713,
+          0.713,
+          0.696,
+          0.702,
+          0.702,
+          0.713,
+          0.718
+        ],
+        [
+          0.674,
+          0.674,
+          0.68,
+          0.674,
+          0.669,
+          0.669,
+          0.68,
+          0.685
+        ]
+      ],
+      "cell_checks": [
+        {
+          "row": 0,
+          "column": 0,
+          "visible_pixels": 8121,
+          "margins_above_alpha20": [
+            65,
+            51,
+            10,
+            8
+          ]
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "visible_pixels": 7596,
+          "margins_above_alpha20": [
+            62,
+            52,
+            15,
+            10
+          ]
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "visible_pixels": 7485,
+          "margins_above_alpha20": [
+            51,
+            52,
+            25,
+            12
+          ]
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "visible_pixels": 8013,
+          "margins_above_alpha20": [
+            37,
+            50,
+            33,
+            10
+          ]
+        },
+        {
+          "row": 0,
+          "column": 4,
+          "visible_pixels": 7550,
+          "margins_above_alpha20": [
+            42,
+            51,
+            44,
+            9
+          ]
+        },
+        {
+          "row": 0,
+          "column": 5,
+          "visible_pixels": 7984,
+          "margins_above_alpha20": [
+            24,
+            50,
+            45,
+            10
+          ]
+        },
+        {
+          "row": 0,
+          "column": 6,
+          "visible_pixels": 7567,
+          "margins_above_alpha20": [
+            20,
+            52,
+            61,
+            10
+          ]
+        },
+        {
+          "row": 0,
+          "column": 7,
+          "visible_pixels": 7942,
+          "margins_above_alpha20": [
+            13,
+            52,
+            73,
+            12
+          ]
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "visible_pixels": 7914,
+          "margins_above_alpha20": [
+            66,
+            45,
+            12,
+            17
+          ]
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "visible_pixels": 7392,
+          "margins_above_alpha20": [
+            58,
+            48,
+            14,
+            17
+          ]
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "visible_pixels": 7431,
+          "margins_above_alpha20": [
+            48,
+            48,
+            25,
+            17
+          ]
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "visible_pixels": 7393,
+          "margins_above_alpha20": [
+            43,
+            46,
+            35,
+            21
+          ]
+        },
+        {
+          "row": 1,
+          "column": 4,
+          "visible_pixels": 7280,
+          "margins_above_alpha20": [
+            42,
+            48,
+            41,
+            17
+          ]
+        },
+        {
+          "row": 1,
+          "column": 5,
+          "visible_pixels": 7523,
+          "margins_above_alpha20": [
+            26,
+            49,
+            48,
+            18
+          ]
+        },
+        {
+          "row": 1,
+          "column": 6,
+          "visible_pixels": 7299,
+          "margins_above_alpha20": [
+            20,
+            49,
+            59,
+            17
+          ]
+        },
+        {
+          "row": 1,
+          "column": 7,
+          "visible_pixels": 7370,
+          "margins_above_alpha20": [
+            13,
+            50,
+            73,
+            16
+          ]
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "visible_pixels": 7637,
+          "margins_above_alpha20": [
+            73,
+            43,
+            15,
+            24
+          ]
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "visible_pixels": 7398,
+          "margins_above_alpha20": [
+            72,
+            42,
+            15,
+            24
+          ]
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "visible_pixels": 6746,
+          "margins_above_alpha20": [
+            66,
+            40,
+            28,
+            24
+          ]
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "visible_pixels": 7774,
+          "margins_above_alpha20": [
+            42,
+            38,
+            43,
+            26
+          ]
+        },
+        {
+          "row": 2,
+          "column": 4,
+          "visible_pixels": 7710,
+          "margins_above_alpha20": [
+            41,
+            37,
+            47,
+            25
+          ]
+        },
+        {
+          "row": 2,
+          "column": 5,
+          "visible_pixels": 7624,
+          "margins_above_alpha20": [
+            28,
+            38,
+            57,
+            25
+          ]
+        },
+        {
+          "row": 2,
+          "column": 6,
+          "visible_pixels": 6588,
+          "margins_above_alpha20": [
+            24,
+            39,
+            72,
+            23
+          ]
+        },
+        {
+          "row": 2,
+          "column": 7,
+          "visible_pixels": 7441,
+          "margins_above_alpha20": [
+            17,
+            39,
+            75,
+            23
+          ]
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "visible_pixels": 7029,
+          "margins_above_alpha20": [
+            73,
+            32,
+            14,
+            44
+          ]
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "visible_pixels": 6953,
+          "margins_above_alpha20": [
+            61,
+            33,
+            13,
+            40
+          ]
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "visible_pixels": 6811,
+          "margins_above_alpha20": [
+            51,
+            36,
+            22,
+            41
+          ]
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "visible_pixels": 7606,
+          "margins_above_alpha20": [
+            37,
+            35,
+            33,
+            42
+          ]
+        },
+        {
+          "row": 3,
+          "column": 4,
+          "visible_pixels": 6820,
+          "margins_above_alpha20": [
+            45,
+            30,
+            51,
+            45
+          ]
+        },
+        {
+          "row": 3,
+          "column": 5,
+          "visible_pixels": 7341,
+          "margins_above_alpha20": [
+            21,
+            35,
+            50,
+            42
+          ]
+        },
+        {
+          "row": 3,
+          "column": 6,
+          "visible_pixels": 6931,
+          "margins_above_alpha20": [
+            13,
+            35,
+            59,
+            41
+          ]
+        },
+        {
+          "row": 3,
+          "column": 7,
+          "visible_pixels": 6927,
+          "margins_above_alpha20": [
+            9,
+            34,
+            75,
+            41
+          ]
+        },
+        {
+          "row": 4,
+          "column": 0,
+          "visible_pixels": 7325,
+          "margins_above_alpha20": [
+            70,
+            16,
+            15,
+            54
+          ]
+        },
+        {
+          "row": 4,
+          "column": 1,
+          "visible_pixels": 6815,
+          "margins_above_alpha20": [
+            64,
+            19,
+            17,
+            52
+          ]
+        },
+        {
+          "row": 4,
+          "column": 2,
+          "visible_pixels": 7031,
+          "margins_above_alpha20": [
+            56,
+            18,
+            28,
+            52
+          ]
+        },
+        {
+          "row": 4,
+          "column": 3,
+          "visible_pixels": 6875,
+          "margins_above_alpha20": [
+            48,
+            18,
+            42,
+            55
+          ]
+        },
+        {
+          "row": 4,
+          "column": 4,
+          "visible_pixels": 6919,
+          "margins_above_alpha20": [
+            44,
+            18,
+            50,
+            54
+          ]
+        },
+        {
+          "row": 4,
+          "column": 5,
+          "visible_pixels": 6835,
+          "margins_above_alpha20": [
+            28,
+            21,
+            57,
+            54
+          ]
+        },
+        {
+          "row": 4,
+          "column": 6,
+          "visible_pixels": 6496,
+          "margins_above_alpha20": [
+            23,
+            21,
+            70,
+            52
+          ]
+        },
+        {
+          "row": 4,
+          "column": 7,
+          "visible_pixels": 7110,
+          "margins_above_alpha20": [
+            15,
+            19,
+            81,
+            51
+          ]
+        },
+        {
+          "row": 5,
+          "column": 0,
+          "visible_pixels": 7852,
+          "margins_above_alpha20": [
+            63,
+            11,
+            8,
+            59
+          ]
+        },
+        {
+          "row": 5,
+          "column": 1,
+          "visible_pixels": 7291,
+          "margins_above_alpha20": [
+            58,
+            13,
+            15,
+            59
+          ]
+        },
+        {
+          "row": 5,
+          "column": 2,
+          "visible_pixels": 6784,
+          "margins_above_alpha20": [
+            49,
+            14,
+            26,
+            58
+          ]
+        },
+        {
+          "row": 5,
+          "column": 3,
+          "visible_pixels": 7319,
+          "margins_above_alpha20": [
+            38,
+            15,
+            32,
+            59
+          ]
+        },
+        {
+          "row": 5,
+          "column": 4,
+          "visible_pixels": 7339,
+          "margins_above_alpha20": [
+            43,
+            12,
+            40,
+            60
+          ]
+        },
+        {
+          "row": 5,
+          "column": 5,
+          "visible_pixels": 7066,
+          "margins_above_alpha20": [
+            25,
+            15,
+            47,
+            60
+          ]
+        },
+        {
+          "row": 5,
+          "column": 6,
+          "visible_pixels": 6786,
+          "margins_above_alpha20": [
+            21,
+            15,
+            55,
+            58
+          ]
+        },
+        {
+          "row": 5,
+          "column": 7,
+          "visible_pixels": 7412,
+          "margins_above_alpha20": [
+            12,
+            14,
+            62,
+            57
+          ]
+        }
+      ],
+      "rejected_first_attempt": {
+        "id": "stoneguard",
+        "file": "public/art/animation/stoneguard.webp",
+        "dimensions": [
+          1448,
+          1086
+        ],
+        "bytes": 1513834,
+        "sha256": "f7ecf8afe6df79540fcc183fc1c9b857d29feb9647049e68e638c2756f45fad6",
+        "source_name": "exec-95fb4432-fe8c-4264-9146-8c0fd1c1b38d.png",
+        "source_sha256": "5f9a2fb038d1f97a435c02be19eb3ce535874d0ba3a557e7b72b768f32e9d557",
+        "decoded_rgba_identical": true,
+        "nonempty_cells_alpha20": 48,
+        "zero_alpha_fraction": 0.4202,
+        "fraction_above_alpha20": 0.3712,
+        "minimum_margins_alpha20": [
+          14,
+          11,
+          16,
+          0
+        ],
+        "reason": "Twee loopcellen raken de onderrand bij alpha>20; daarom opnieuw compact laten tekenen."
+      },
+      "prompt": "Use case: identity-preserve. Draw a new production sprite atlas for the isometric browser fantasy RPG Chronicles of Aether. The attached image is ONLY a character-identity and painterly-style reference: choose ONLY the ONE character specified below, ignore the other three rows, and ignore noisy hidden RGB in transparent parts. Produce EXACTLY 48 complete separate full-body figures of that ONE same character, arranged in EXACTLY EIGHT EQUAL COLUMNS and SIX EQUAL ROWS. Canvas is landscape 4:3, preferably 1792 by 1344 with square224px cells. Output must have genuine TRANSPARENT ALPHA. No headers, captions, numbers, lines, margins between cells, text, watermarks or scene.\nGRID SAFETY IS CRITICAL: every figure is SMALL and COMPACT within its own cell. Body axis at x50%, top of head around y20%, soles on baseline y85%. Same lens, camera, scale and foot anchor in all48cells. Every hand, limb, weapon, hair and cape must stay wholly inside the central76% width and height: AT LEAST12% TRANSPARENT CLEARANCE from all four cell borders. Even attack weapons must not touch or cross any cell boundary. Angle long weapons diagonally inward alongside the torso, shorten gestures, and bend elbows. Never compensate with a wider silhouette. NO shadow, floor, circle, token base, podium or foot disc. Draw complete hands and feet.\nFixed slightly elevated isometric camera as in the reference. The eight columns from left to right must always be these eight actual body directions: column1SOUTH/front; column2SOUTHWEST/front-left three-quarter; column3WEST/left profile; column4NORTHWEST/back-left three-quarter; column5NORTH/back; column6NORTHEAST/back-right three-quarter; column7EAST/right profile; column8SOUTHEAST/front-right three-quarter. Back views show the back of the head, not a face. Weapons remain in the same anatomical hand. These eight directions repeat in every one of the six rows.\nSix distinct animation rows:\nROW1 WALK LEFT: left foot advanced, right foot trailing, counter-swing in arms, natural weight transfer, cloth shifts with the step.\nROW2 WALK RIGHT: the opposite gait, right foot advanced and left trailing, arms and cloth visibly respond oppositely. Must be a genuinely different painted pose, not a copied/translated sticker.\nROW3 MELEE WINDUP: compact anticipation, weapon drawn back close to shoulder, elbows bent, weight on back leg.\nROW4 MELEE IMPACT: a distinctly different active strike/follow-through close in front of torso, bent front knee, weight forward, arms and cloak follow; no opponent or projectile.\nROW5 CAST GATHER: hands/focus close to chest, elbows bent, shoulders drawn back, gathering posture, existing gear safely braced near body.\nROW6 CAST RELEASE: one free palm extended compactly forward, fingers opening, shoulders and clothing clearly follow, focus braced. Different silhouette from gather. No giant glow, magic circles, beams or particles.\nKeep identity, face, skin, hair, gender, gear, fabrics, anatomy, palette and painterly detailing faithfully consistent with the named reference character in all48views. Real separate limb, cloth and weapon poses; no detached body parts. Rich hand-painted fantasy miniature materials, crisp transparent silhouette readable at60px figure height. Equal grid spacing and compact contained figures are mandatory.\n\nCHARACTER IDENTITY:\nDraw ONLY the FIRST/TOP reference row: the STONEGUARD, a male dwarf warrior with a stern broad face, copper-auburn hair swept back, enormous long copper braided beard with gold rings, stocky powerful dwarf proportions. Charcoal steel armor with antique gold trims, large thick grey fur shoulders, leather belt, plated heavy boots, and a short deep purple cape carrying a small gold star. He carries his short-handled square-headed rune warhammer. NO staff, human tall body or reptilian face. Walking has short decisive alternating dwarf strides. Melee windup/impact is a compact hammer strike: the square hammer head stays above and close to shoulder for windup, then close in front of his knees during impact, never extended horizontally. Cast uses his free hand opening, with hammer held low and close. All48figures are this bearded dwarf.",
+      "transparent_background": true,
+      "correction": {
+        "prompt": "Edit this exact transparent 8-column by 6-row game sprite sheet. Keep all 48 original dwarf STONEGUARD figures, all their existing eight directions in every row, all six different pose rows, their identities, armor, braided beard, fur, purple gold cape and square hammer. Correct only the layout safety: REPAINT EVERY FIGURE 20% SMALLER inside its own grid cell, compact and complete. Keep EXACTLY 8 equally spaced columns by6 equally spaced rows. Each cell has the same square dimensions; target wholecanvas1448x1086. Put each small figure's body center at x50% of its cell and the lowest sole at y82% of its cell. Every head, foot, cape and hammer must be inside the central64%width of that cell, and at least15%away from every edge. Row1 and all other rows must have WIDE EMPTY TRANSPARENT GUTTERS above and below the figures: no feet near the next row. Both feet must be complete, no cropping. Preserve the walking opposite legs in rows1and2, compact hammer windup/strike inrows3and4, and free-hand cast gather/release inrows5and6. Keep the same elevated isometric camera, source drawing style and original row/column order. Do not invent text or marks. REAL TRANSPARENT RGBA background, no white or black canvas, no ground, no shadow disks, no token circles, no checkerboard, no ghost figures and no extra sprites. Hidden red/yellow RGB noise in transparent reference is not part of the drawing; do not make it opaque. Crucial: compact smaller figures with safe empty gutters, exactly48figures, not fewer.",
+        "reference": "/workspace/scratch/86df857ea250/generated_images/exec-95fb4432-fe8c-4264-9146-8c0fd1c1b38d.png",
+        "transparent_background": true
+      }
+    },
+    {
+      "id": "ashkin",
+      "file": "public/art/animation/ashkin.webp",
+      "dimensions": [
+        1448,
+        1086
+      ],
+      "bytes": 1301446,
+      "sha256": "6ecaed43976bae54ea8990772b58cc4f365fe13c2c856fa2b65522216ba9dffc",
+      "source_name": "exec-9b1e5963-c016-4a76-a97f-ea5fdf2ca86b.png",
+      "source_sha256": "210d97a0e2e9bcf63d1abf7cc2188d40d2cebdf8c9dfec94d3b4d31ab08bc447",
+      "decoded_rgba_identical": true,
+      "nonempty_cells_alpha20": 48,
+      "zero_alpha_fraction": 0.5699,
+      "fraction_above_alpha20": 0.277,
+      "minimum_margins_alpha20": [
+        18,
+        12,
+        20,
+        5
+      ],
+      "row_feet_normalized": [
+        [
+          0.972,
+          0.972,
+          0.961,
+          0.912,
+          0.967,
+          0.95,
+          0.972,
+          0.95
+        ],
+        [
+          0.939,
+          0.934,
+          0.928,
+          0.906,
+          0.934,
+          0.939,
+          0.917,
+          0.934
+        ],
+        [
+          0.917,
+          0.923,
+          0.934,
+          0.895,
+          0.934,
+          0.895,
+          0.895,
+          0.934
+        ],
+        [
+          0.884,
+          0.878,
+          0.878,
+          0.878,
+          0.884,
+          0.884,
+          0.89,
+          0.89
+        ],
+        [
+          0.884,
+          0.895,
+          0.895,
+          0.878,
+          0.884,
+          0.895,
+          0.884,
+          0.89
+        ],
+        [
+          0.884,
+          0.89,
+          0.89,
+          0.878,
+          0.884,
+          0.884,
+          0.884,
+          0.884
+        ]
+      ],
+      "cell_checks": [
+        {
+          "row": 0,
+          "column": 0,
+          "visible_pixels": 8611,
+          "margins_above_alpha20": [
+            60,
+            28,
+            31,
+            5
+          ]
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "visible_pixels": 9086,
+          "margins_above_alpha20": [
+            59,
+            28,
+            25,
+            5
+          ]
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "visible_pixels": 8957,
+          "margins_above_alpha20": [
+            56,
+            25,
+            29,
+            7
+          ]
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "visible_pixels": 8921,
+          "margins_above_alpha20": [
+            50,
+            27,
+            37,
+            16
+          ]
+        },
+        {
+          "row": 0,
+          "column": 4,
+          "visible_pixels": 8149,
+          "margins_above_alpha20": [
+            44,
+            25,
+            54,
+            6
+          ]
+        },
+        {
+          "row": 0,
+          "column": 5,
+          "visible_pixels": 8826,
+          "margins_above_alpha20": [
+            38,
+            27,
+            48,
+            9
+          ]
+        },
+        {
+          "row": 0,
+          "column": 6,
+          "visible_pixels": 8517,
+          "margins_above_alpha20": [
+            31,
+            29,
+            54,
+            5
+          ]
+        },
+        {
+          "row": 0,
+          "column": 7,
+          "visible_pixels": 8545,
+          "margins_above_alpha20": [
+            31,
+            28,
+            59,
+            9
+          ]
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "visible_pixels": 8704,
+          "margins_above_alpha20": [
+            58,
+            23,
+            29,
+            11
+          ]
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "visible_pixels": 8380,
+          "margins_above_alpha20": [
+            56,
+            23,
+            31,
+            12
+          ]
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "visible_pixels": 8313,
+          "margins_above_alpha20": [
+            57,
+            22,
+            35,
+            13
+          ]
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "visible_pixels": 8778,
+          "margins_above_alpha20": [
+            50,
+            22,
+            38,
+            17
+          ]
+        },
+        {
+          "row": 1,
+          "column": 4,
+          "visible_pixels": 8329,
+          "margins_above_alpha20": [
+            46,
+            22,
+            52,
+            12
+          ]
+        },
+        {
+          "row": 1,
+          "column": 5,
+          "visible_pixels": 8764,
+          "margins_above_alpha20": [
+            32,
+            23,
+            50,
+            11
+          ]
+        },
+        {
+          "row": 1,
+          "column": 6,
+          "visible_pixels": 8317,
+          "margins_above_alpha20": [
+            33,
+            23,
+            57,
+            15
+          ]
+        },
+        {
+          "row": 1,
+          "column": 7,
+          "visible_pixels": 8529,
+          "margins_above_alpha20": [
+            29,
+            24,
+            59,
+            12
+          ]
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "visible_pixels": 9677,
+          "margins_above_alpha20": [
+            52,
+            21,
+            22,
+            15
+          ]
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "visible_pixels": 9660,
+          "margins_above_alpha20": [
+            53,
+            20,
+            25,
+            14
+          ]
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "visible_pixels": 9304,
+          "margins_above_alpha20": [
+            54,
+            20,
+            27,
+            12
+          ]
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "visible_pixels": 9429,
+          "margins_above_alpha20": [
+            44,
+            19,
+            34,
+            19
+          ]
+        },
+        {
+          "row": 2,
+          "column": 4,
+          "visible_pixels": 9326,
+          "margins_above_alpha20": [
+            43,
+            19,
+            45,
+            12
+          ]
+        },
+        {
+          "row": 2,
+          "column": 5,
+          "visible_pixels": 9095,
+          "margins_above_alpha20": [
+            35,
+            20,
+            45,
+            19
+          ]
+        },
+        {
+          "row": 2,
+          "column": 6,
+          "visible_pixels": 8876,
+          "margins_above_alpha20": [
+            24,
+            19,
+            58,
+            19
+          ]
+        },
+        {
+          "row": 2,
+          "column": 7,
+          "visible_pixels": 9477,
+          "margins_above_alpha20": [
+            25,
+            20,
+            55,
+            12
+          ]
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "visible_pixels": 9078,
+          "margins_above_alpha20": [
+            54,
+            21,
+            24,
+            21
+          ]
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "visible_pixels": 8843,
+          "margins_above_alpha20": [
+            43,
+            21,
+            24,
+            22
+          ]
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "visible_pixels": 9319,
+          "margins_above_alpha20": [
+            36,
+            20,
+            23,
+            22
+          ]
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "visible_pixels": 9247,
+          "margins_above_alpha20": [
+            30,
+            18,
+            31,
+            22
+          ]
+        },
+        {
+          "row": 3,
+          "column": 4,
+          "visible_pixels": 8140,
+          "margins_above_alpha20": [
+            48,
+            19,
+            48,
+            21
+          ]
+        },
+        {
+          "row": 3,
+          "column": 5,
+          "visible_pixels": 9401,
+          "margins_above_alpha20": [
+            25,
+            19,
+            33,
+            21
+          ]
+        },
+        {
+          "row": 3,
+          "column": 6,
+          "visible_pixels": 9068,
+          "margins_above_alpha20": [
+            18,
+            22,
+            34,
+            20
+          ]
+        },
+        {
+          "row": 3,
+          "column": 7,
+          "visible_pixels": 9122,
+          "margins_above_alpha20": [
+            24,
+            21,
+            49,
+            20
+          ]
+        },
+        {
+          "row": 4,
+          "column": 0,
+          "visible_pixels": 9364,
+          "margins_above_alpha20": [
+            58,
+            15,
+            32,
+            21
+          ]
+        },
+        {
+          "row": 4,
+          "column": 1,
+          "visible_pixels": 9768,
+          "margins_above_alpha20": [
+            55,
+            14,
+            26,
+            19
+          ]
+        },
+        {
+          "row": 4,
+          "column": 2,
+          "visible_pixels": 8793,
+          "margins_above_alpha20": [
+            50,
+            12,
+            34,
+            19
+          ]
+        },
+        {
+          "row": 4,
+          "column": 3,
+          "visible_pixels": 9415,
+          "margins_above_alpha20": [
+            49,
+            14,
+            37,
+            22
+          ]
+        },
+        {
+          "row": 4,
+          "column": 4,
+          "visible_pixels": 8653,
+          "margins_above_alpha20": [
+            42,
+            14,
+            53,
+            21
+          ]
+        },
+        {
+          "row": 4,
+          "column": 5,
+          "visible_pixels": 8961,
+          "margins_above_alpha20": [
+            33,
+            15,
+            47,
+            19
+          ]
+        },
+        {
+          "row": 4,
+          "column": 6,
+          "visible_pixels": 8739,
+          "margins_above_alpha20": [
+            34,
+            13,
+            57,
+            21
+          ]
+        },
+        {
+          "row": 4,
+          "column": 7,
+          "visible_pixels": 9778,
+          "margins_above_alpha20": [
+            26,
+            14,
+            58,
+            20
+          ]
+        },
+        {
+          "row": 5,
+          "column": 0,
+          "visible_pixels": 10017,
+          "margins_above_alpha20": [
+            51,
+            15,
+            26,
+            21
+          ]
+        },
+        {
+          "row": 5,
+          "column": 1,
+          "visible_pixels": 9957,
+          "margins_above_alpha20": [
+            57,
+            15,
+            20,
+            20
+          ]
+        },
+        {
+          "row": 5,
+          "column": 2,
+          "visible_pixels": 9339,
+          "margins_above_alpha20": [
+            42,
+            12,
+            26,
+            20
+          ]
+        },
+        {
+          "row": 5,
+          "column": 3,
+          "visible_pixels": 9643,
+          "margins_above_alpha20": [
+            35,
+            13,
+            33,
+            22
+          ]
+        },
+        {
+          "row": 5,
+          "column": 4,
+          "visible_pixels": 9417,
+          "margins_above_alpha20": [
+            43,
+            14,
+            46,
+            21
+          ]
+        },
+        {
+          "row": 5,
+          "column": 5,
+          "visible_pixels": 9560,
+          "margins_above_alpha20": [
+            27,
+            15,
+            46,
+            21
+          ]
+        },
+        {
+          "row": 5,
+          "column": 6,
+          "visible_pixels": 9493,
+          "margins_above_alpha20": [
+            19,
+            17,
+            52,
+            21
+          ]
+        },
+        {
+          "row": 5,
+          "column": 7,
+          "visible_pixels": 9860,
+          "margins_above_alpha20": [
+            21,
+            16,
+            51,
+            21
+          ]
+        }
+      ],
+      "prompt": "Use case: identity-preserve. Draw a new production sprite atlas for the isometric browser fantasy RPG Chronicles of Aether. The attached image is ONLY a character-identity and painterly-style reference: choose ONLY the ONE character specified below, ignore the other three rows, and ignore noisy hidden RGB in transparent parts. Produce EXACTLY 48 complete separate full-body figures of that ONE same character, arranged in EXACTLY EIGHT EQUAL COLUMNS and SIX EQUAL ROWS. Canvas is landscape 4:3, preferably 1792 by 1344 with square224px cells. Output must have genuine TRANSPARENT ALPHA. No headers, captions, numbers, lines, margins between cells, text, watermarks or scene.\nGRID SAFETY IS CRITICAL: every figure is SMALL and COMPACT within its own cell. Body axis at x50%, top of head around y20%, soles on baseline y85%. Same lens, camera, scale and foot anchor in all48cells. Every hand, limb, weapon, hair and cape must stay wholly inside the central76% width and height: AT LEAST12% TRANSPARENT CLEARANCE from all four cell borders. Even attack weapons must not touch or cross any cell boundary. Angle long weapons diagonally inward alongside the torso, shorten gestures, and bend elbows. Never compensate with a wider silhouette. NO shadow, floor, circle, token base, podium or foot disc. Draw complete hands and feet.\nFixed slightly elevated isometric camera as in the reference. The eight columns from left to right must always be these eight actual body directions: column1SOUTH/front; column2SOUTHWEST/front-left three-quarter; column3WEST/left profile; column4NORTHWEST/back-left three-quarter; column5NORTH/back; column6NORTHEAST/back-right three-quarter; column7EAST/right profile; column8SOUTHEAST/front-right three-quarter. Back views show the back of the head, not a face. Weapons remain in the same anatomical hand. These eight directions repeat in every one of the six rows.\nSix distinct animation rows:\nROW1 WALK LEFT: left foot advanced, right foot trailing, counter-swing in arms, natural weight transfer, cloth shifts with the step.\nROW2 WALK RIGHT: the opposite gait, right foot advanced and left trailing, arms and cloth visibly respond oppositely. Must be a genuinely different painted pose, not a copied/translated sticker.\nROW3 MELEE WINDUP: compact anticipation, weapon drawn back close to shoulder, elbows bent, weight on back leg.\nROW4 MELEE IMPACT: a distinctly different active strike/follow-through close in front of torso, bent front knee, weight forward, arms and cloak follow; no opponent or projectile.\nROW5 CAST GATHER: hands/focus close to chest, elbows bent, shoulders drawn back, gathering posture, existing gear safely braced near body.\nROW6 CAST RELEASE: one free palm extended compactly forward, fingers opening, shoulders and clothing clearly follow, focus braced. Different silhouette from gather. No giant glow, magic circles, beams or particles.\nKeep identity, face, skin, hair, gender, gear, fabrics, anatomy, palette and painterly detailing faithfully consistent with the named reference character in all48views. Real separate limb, cloth and weapon poses; no detached body parts. Rich hand-painted fantasy miniature materials, crisp transparent silhouette readable at60px figure height. Equal grid spacing and compact contained figures are mandatory.\n\nCHARACTER IDENTITY:\nDraw ONLY the SECOND reference row: the ASHKIN cleric, an adult reptilian dragon-like person with pale silver-grey scaled head, short pointed crest/spines, angular draconic muzzle and grey clawed feet, no human face or human hair. Tall dignified build wearing ivory-white priestly robes with rich antique gold edging, an ornate gold solar chest symbol, and a deep purple gold-trimmed cloak. They carry the reference's gold sun-topped staff and a compact dark book. Preserve that exact reptilian face and small scale crest, no new wings or huge tail. Walking visibly alternates clawed feet beneath the split robe. Melee windup/impact is a short compact staff strike angled diagonally along the torso; staff top and bottom must fit inside the12% margin. Cast gather/release uses the free open hand while the sun staff stays close; no halos, huge light beams or glowing floor. All48figures are this silver-scaled robed Ashkin.",
+      "transparent_background": true,
+      "correction": null
+    },
+    {
+      "id": "warden",
+      "file": "public/art/animation/warden.webp",
+      "dimensions": [
+        1448,
+        1086
+      ],
+      "bytes": 1169674,
+      "sha256": "186f82b663000a5dc56f3426a03c604559e31c8c48006bb8cc62e683aabc1c49",
+      "source_name": "exec-8051b2b9-af9e-42aa-b62a-439894f31259.png",
+      "source_sha256": "139f8824ceb9404c60a45481f6eec34efdd7965b9081311ce23cdd8cc30d6e8d",
+      "decoded_rgba_identical": true,
+      "nonempty_cells_alpha20": 48,
+      "zero_alpha_fraction": 0.6482,
+      "fraction_above_alpha20": 0.2645,
+      "minimum_margins_alpha20": [
+        23,
+        19,
+        25,
+        5
+      ],
+      "row_feet_normalized": [
+        [
+          0.967,
+          0.95,
+          0.95,
+          0.956,
+          0.961,
+          0.961,
+          0.95,
+          0.961
+        ],
+        [
+          0.961,
+          0.95,
+          0.928,
+          0.95,
+          0.939,
+          0.956,
+          0.939,
+          0.967
+        ],
+        [
+          0.95,
+          0.939,
+          0.934,
+          0.934,
+          0.945,
+          0.945,
+          0.917,
+          0.945
+        ],
+        [
+          0.972,
+          0.967,
+          0.956,
+          0.95,
+          0.961,
+          0.961,
+          0.961,
+          0.967
+        ],
+        [
+          0.934,
+          0.928,
+          0.923,
+          0.928,
+          0.928,
+          0.928,
+          0.923,
+          0.934
+        ],
+        [
+          0.928,
+          0.923,
+          0.923,
+          0.917,
+          0.917,
+          0.917,
+          0.923,
+          0.928
+        ]
+      ],
+      "cell_checks": [
+        {
+          "row": 0,
+          "column": 0,
+          "visible_pixels": 8721,
+          "margins_above_alpha20": [
+            57,
+            25,
+            36,
+            6
+          ]
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "visible_pixels": 8691,
+          "margins_above_alpha20": [
+            56,
+            25,
+            29,
+            9
+          ]
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "visible_pixels": 8369,
+          "margins_above_alpha20": [
+            52,
+            26,
+            29,
+            9
+          ]
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "visible_pixels": 8723,
+          "margins_above_alpha20": [
+            50,
+            25,
+            39,
+            8
+          ]
+        },
+        {
+          "row": 0,
+          "column": 4,
+          "visible_pixels": 8883,
+          "margins_above_alpha20": [
+            41,
+            25,
+            47,
+            7
+          ]
+        },
+        {
+          "row": 0,
+          "column": 5,
+          "visible_pixels": 8854,
+          "margins_above_alpha20": [
+            30,
+            25,
+            53,
+            7
+          ]
+        },
+        {
+          "row": 0,
+          "column": 6,
+          "visible_pixels": 8449,
+          "margins_above_alpha20": [
+            28,
+            25,
+            53,
+            9
+          ]
+        },
+        {
+          "row": 0,
+          "column": 7,
+          "visible_pixels": 8703,
+          "margins_above_alpha20": [
+            36,
+            26,
+            53,
+            7
+          ]
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "visible_pixels": 8435,
+          "margins_above_alpha20": [
+            56,
+            25,
+            38,
+            7
+          ]
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "visible_pixels": 8298,
+          "margins_above_alpha20": [
+            55,
+            26,
+            27,
+            9
+          ]
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "visible_pixels": 8364,
+          "margins_above_alpha20": [
+            47,
+            26,
+            26,
+            13
+          ]
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "visible_pixels": 8227,
+          "margins_above_alpha20": [
+            53,
+            24,
+            36,
+            9
+          ]
+        },
+        {
+          "row": 1,
+          "column": 4,
+          "visible_pixels": 8965,
+          "margins_above_alpha20": [
+            41,
+            25,
+            47,
+            11
+          ]
+        },
+        {
+          "row": 1,
+          "column": 5,
+          "visible_pixels": 8359,
+          "margins_above_alpha20": [
+            37,
+            26,
+            52,
+            8
+          ]
+        },
+        {
+          "row": 1,
+          "column": 6,
+          "visible_pixels": 7782,
+          "margins_above_alpha20": [
+            29,
+            26,
+            54,
+            11
+          ]
+        },
+        {
+          "row": 1,
+          "column": 7,
+          "visible_pixels": 8156,
+          "margins_above_alpha20": [
+            40,
+            26,
+            56,
+            6
+          ]
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "visible_pixels": 8460,
+          "margins_above_alpha20": [
+            54,
+            28,
+            36,
+            9
+          ]
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "visible_pixels": 8039,
+          "margins_above_alpha20": [
+            54,
+            28,
+            27,
+            11
+          ]
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "visible_pixels": 7883,
+          "margins_above_alpha20": [
+            54,
+            28,
+            32,
+            12
+          ]
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "visible_pixels": 8533,
+          "margins_above_alpha20": [
+            44,
+            26,
+            35,
+            12
+          ]
+        },
+        {
+          "row": 2,
+          "column": 4,
+          "visible_pixels": 9199,
+          "margins_above_alpha20": [
+            36,
+            27,
+            46,
+            10
+          ]
+        },
+        {
+          "row": 2,
+          "column": 5,
+          "visible_pixels": 8600,
+          "margins_above_alpha20": [
+            28,
+            28,
+            46,
+            10
+          ]
+        },
+        {
+          "row": 2,
+          "column": 6,
+          "visible_pixels": 8122,
+          "margins_above_alpha20": [
+            28,
+            27,
+            60,
+            15
+          ]
+        },
+        {
+          "row": 2,
+          "column": 7,
+          "visible_pixels": 7714,
+          "margins_above_alpha20": [
+            33,
+            28,
+            59,
+            10
+          ]
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "visible_pixels": 8551,
+          "margins_above_alpha20": [
+            52,
+            33,
+            37,
+            5
+          ]
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "visible_pixels": 8209,
+          "margins_above_alpha20": [
+            43,
+            34,
+            26,
+            6
+          ]
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "visible_pixels": 8136,
+          "margins_above_alpha20": [
+            43,
+            34,
+            30,
+            8
+          ]
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "visible_pixels": 9014,
+          "margins_above_alpha20": [
+            38,
+            32,
+            34,
+            9
+          ]
+        },
+        {
+          "row": 3,
+          "column": 4,
+          "visible_pixels": 9303,
+          "margins_above_alpha20": [
+            34,
+            31,
+            43,
+            7
+          ]
+        },
+        {
+          "row": 3,
+          "column": 5,
+          "visible_pixels": 8845,
+          "margins_above_alpha20": [
+            23,
+            33,
+            39,
+            7
+          ]
+        },
+        {
+          "row": 3,
+          "column": 6,
+          "visible_pixels": 8353,
+          "margins_above_alpha20": [
+            24,
+            33,
+            45,
+            7
+          ]
+        },
+        {
+          "row": 3,
+          "column": 7,
+          "visible_pixels": 8250,
+          "margins_above_alpha20": [
+            28,
+            34,
+            39,
+            6
+          ]
+        },
+        {
+          "row": 4,
+          "column": 0,
+          "visible_pixels": 9149,
+          "margins_above_alpha20": [
+            54,
+            20,
+            38,
+            12
+          ]
+        },
+        {
+          "row": 4,
+          "column": 1,
+          "visible_pixels": 9045,
+          "margins_above_alpha20": [
+            55,
+            20,
+            25,
+            13
+          ]
+        },
+        {
+          "row": 4,
+          "column": 2,
+          "visible_pixels": 8253,
+          "margins_above_alpha20": [
+            57,
+            20,
+            35,
+            14
+          ]
+        },
+        {
+          "row": 4,
+          "column": 3,
+          "visible_pixels": 8947,
+          "margins_above_alpha20": [
+            52,
+            19,
+            36,
+            13
+          ]
+        },
+        {
+          "row": 4,
+          "column": 4,
+          "visible_pixels": 9144,
+          "margins_above_alpha20": [
+            44,
+            19,
+            47,
+            13
+          ]
+        },
+        {
+          "row": 4,
+          "column": 5,
+          "visible_pixels": 9104,
+          "margins_above_alpha20": [
+            33,
+            21,
+            49,
+            13
+          ]
+        },
+        {
+          "row": 4,
+          "column": 6,
+          "visible_pixels": 8614,
+          "margins_above_alpha20": [
+            32,
+            20,
+            54,
+            14
+          ]
+        },
+        {
+          "row": 4,
+          "column": 7,
+          "visible_pixels": 8786,
+          "margins_above_alpha20": [
+            37,
+            20,
+            54,
+            12
+          ]
+        },
+        {
+          "row": 5,
+          "column": 0,
+          "visible_pixels": 9446,
+          "margins_above_alpha20": [
+            54,
+            19,
+            38,
+            13
+          ]
+        },
+        {
+          "row": 5,
+          "column": 1,
+          "visible_pixels": 9095,
+          "margins_above_alpha20": [
+            55,
+            19,
+            28,
+            14
+          ]
+        },
+        {
+          "row": 5,
+          "column": 2,
+          "visible_pixels": 8562,
+          "margins_above_alpha20": [
+            35,
+            20,
+            36,
+            14
+          ]
+        },
+        {
+          "row": 5,
+          "column": 3,
+          "visible_pixels": 9270,
+          "margins_above_alpha20": [
+            28,
+            20,
+            40,
+            15
+          ]
+        },
+        {
+          "row": 5,
+          "column": 4,
+          "visible_pixels": 9599,
+          "margins_above_alpha20": [
+            37,
+            20,
+            44,
+            15
+          ]
+        },
+        {
+          "row": 5,
+          "column": 5,
+          "visible_pixels": 9352,
+          "margins_above_alpha20": [
+            35,
+            20,
+            32,
+            15
+          ]
+        },
+        {
+          "row": 5,
+          "column": 6,
+          "visible_pixels": 9013,
+          "margins_above_alpha20": [
+            29,
+            19,
+            38,
+            14
+          ]
+        },
+        {
+          "row": 5,
+          "column": 7,
+          "visible_pixels": 9400,
+          "margins_above_alpha20": [
+            39,
+            19,
+            41,
+            13
+          ]
+        }
+      ],
+      "rejected_first_attempt": {
+        "id": "warden",
+        "file": "public/art/animation/warden.webp",
+        "dimensions": [
+          1448,
+          1086
+        ],
+        "bytes": 2654130,
+        "sha256": "cbc3df9046b653eec6794708f105ee50effa32eb421befdd0c51b79556c348d9",
+        "source_name": "exec-1c9ab1e2-317d-4453-b19f-1b868e6001e1.png",
+        "source_sha256": "1a3ad3a05d2d11145fffa7cb15ddbc68aba3a474759481f189e763a7c1702bdc",
+        "decoded_rgba_identical": true,
+        "nonempty_cells_alpha20": 48,
+        "zero_alpha_fraction": 0,
+        "fraction_above_alpha20": 1,
+        "minimum_margins_alpha20": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "reason": "Opaque witte achtergrond, zero_alpha_fraction=0."
+      },
+      "prompt": "Use case: identity-preserve. Draw a new production sprite atlas for the isometric browser fantasy RPG Chronicles of Aether. The attached image is ONLY a character-identity and painterly-style reference: choose ONLY the ONE character specified below, ignore the other three rows, and ignore noisy hidden RGB in transparent parts. Produce EXACTLY 48 complete separate full-body figures of that ONE same character, arranged in EXACTLY EIGHT EQUAL COLUMNS and SIX EQUAL ROWS. Canvas is landscape 4:3, preferably 1792 by 1344 with square224px cells. Output must have genuine TRANSPARENT ALPHA. No headers, captions, numbers, lines, margins between cells, text, watermarks or scene.\nGRID SAFETY IS CRITICAL: every figure is SMALL and COMPACT within its own cell. Body axis at x50%, top of head around y20%, soles on baseline y85%. Same lens, camera, scale and foot anchor in all48cells. Every hand, limb, weapon, hair and cape must stay wholly inside the central76% width and height: AT LEAST12% TRANSPARENT CLEARANCE from all four cell borders. Even attack weapons must not touch or cross any cell boundary. Angle long weapons diagonally inward alongside the torso, shorten gestures, and bend elbows. Never compensate with a wider silhouette. NO shadow, floor, circle, token base, podium or foot disc. Draw complete hands and feet.\nFixed slightly elevated isometric camera as in the reference. The eight columns from left to right must always be these eight actual body directions: column1SOUTH/front; column2SOUTHWEST/front-left three-quarter; column3WEST/left profile; column4NORTHWEST/back-left three-quarter; column5NORTH/back; column6NORTHEAST/back-right three-quarter; column7EAST/right profile; column8SOUTHEAST/front-right three-quarter. Back views show the back of the head, not a face. Weapons remain in the same anatomical hand. These eight directions repeat in every one of the six rows.\nSix distinct animation rows:\nROW1 WALK LEFT: left foot advanced, right foot trailing, counter-swing in arms, natural weight transfer, cloth shifts with the step.\nROW2 WALK RIGHT: the opposite gait, right foot advanced and left trailing, arms and cloth visibly respond oppositely. Must be a genuinely different painted pose, not a copied/translated sticker.\nROW3 MELEE WINDUP: compact anticipation, weapon drawn back close to shoulder, elbows bent, weight on back leg.\nROW4 MELEE IMPACT: a distinctly different active strike/follow-through close in front of torso, bent front knee, weight forward, arms and cloak follow; no opponent or projectile.\nROW5 CAST GATHER: hands/focus close to chest, elbows bent, shoulders drawn back, gathering posture, existing gear safely braced near body.\nROW6 CAST RELEASE: one free palm extended compactly forward, fingers opening, shoulders and clothing clearly follow, focus braced. Different silhouette from gather. No giant glow, magic circles, beams or particles.\nKeep identity, face, skin, hair, gender, gear, fabrics, anatomy, palette and painterly detailing faithfully consistent with the named reference character in all48views. Real separate limb, cloth and weapon poses; no detached body parts. Rich hand-painted fantasy miniature materials, crisp transparent silhouette readable at60px figure height. Equal grid spacing and compact contained figures are mandatory.\n\nCHARACTER IDENTITY:\nDraw ONLY the THIRD reference row: the WARDEN, a slender athletic adult female woodland ranger with a human/elven face, long chestnut brown hair loosely braided with a few green leaves, small leaf circlet, a practical olive and forest-green layered cloak with fine gold leaf embroidery, fitted brown leather woodland armor and belts, bracers and brown boots. Preserve the reference's graceful curved wooden bow/stave and worn quiver over her shoulder. No purple priest robe, no silver hair and no giant horns. Walking clearly alternates boots and cloak folds. Melee windup/impact is a short compact defensive wooden bow/stave strike, held diagonally tight across her body, bent elbows, never extended outside the cell. Cast gather/release is a free-hand nature-magic gesture while the wooden weapon stays braced at her side; no oversized vines, arrows, animals or green circles. All48figures are this brown-haired green-cloaked ranger.",
+      "transparent_background": true,
+      "correction": {
+        "prompt": "Background removal edit for a production game sprite sheet. Preserve exactly the48 existing WARDEN sprites in the reference, in exactly the same 8-column by6-row layout, with all poses, directions, positions, proportions, faces, hair, green garments, wood staff and quiver unchanged. REMOVE THE ENTIRE WHITE/PALE PAPER BACKGROUND AND ALL CONTACT SHADOWS. Everything between and around the figures must be TRUE TRANSPARENT ALPHA, fully empty, including all spaces between arms, staff, legs and hair. Export actual RGBA transparency, NOT a painted grey checkerboard, NOT white, NOT black, NOT parchment and NOT a vignette. No ground or shadow oval under feet, no token circle, no base, no frame. Keep crisp naturally antialiased edges and preserve the original artwork and the exact six different animation rows. Keep 8directions per row, eight equalcolumns and six equalrows,48complete isolated figures, wholecanvas1448x1086. Do not crop or join sprites. This is a ready-to-sample transparent sprite atlas, not an illustration on paper.",
+        "reference": "/workspace/scratch/86df857ea250/generated_images/exec-1c9ab1e2-317d-4453-b19f-1b868e6001e1.png",
+        "transparent_background": true
+      }
+    },
+    {
+      "id": "lightbearer",
+      "file": "public/art/animation/lightbearer.webp",
+      "dimensions": [
+        1448,
+        1086
+      ],
+      "bytes": 1446970,
+      "sha256": "e94e73a29800346b0636e4ad374514a9f45387c76beace7b558fb6152f50a634",
+      "source_name": "exec-25430da3-561a-410c-938f-4175042e1171.png",
+      "source_sha256": "eccc86122364ab1726744d8919b7abfb6eb0bd2c9f073bab5f0324cfdee39099",
+      "decoded_rgba_identical": true,
+      "nonempty_cells_alpha20": 48,
+      "zero_alpha_fraction": 0.1941,
+      "fraction_above_alpha20": 0.301,
+      "minimum_margins_alpha20": [
+        18,
+        11,
+        20,
+        5
+      ],
+      "row_feet_normalized": [
+        [
+          0.967,
+          0.956,
+          0.95,
+          0.967,
+          0.972,
+          0.961,
+          0.939,
+          0.961
+        ],
+        [
+          0.939,
+          0.928,
+          0.928,
+          0.923,
+          0.939,
+          0.917,
+          0.906,
+          0.934
+        ],
+        [
+          0.956,
+          0.939,
+          0.923,
+          0.901,
+          0.939,
+          0.901,
+          0.934,
+          0.934
+        ],
+        [
+          0.945,
+          0.928,
+          0.917,
+          0.895,
+          0.917,
+          0.895,
+          0.912,
+          0.934
+        ],
+        [
+          0.895,
+          0.895,
+          0.895,
+          0.89,
+          0.901,
+          0.895,
+          0.901,
+          0.901
+        ],
+        [
+          0.895,
+          0.895,
+          0.895,
+          0.89,
+          0.895,
+          0.895,
+          0.895,
+          0.895
+        ]
+      ],
+      "cell_checks": [
+        {
+          "row": 0,
+          "column": 0,
+          "visible_pixels": 9500,
+          "margins_above_alpha20": [
+            60,
+            29,
+            24,
+            6
+          ]
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "visible_pixels": 9763,
+          "margins_above_alpha20": [
+            56,
+            29,
+            21,
+            8
+          ]
+        },
+        {
+          "row": 0,
+          "column": 2,
+          "visible_pixels": 9318,
+          "margins_above_alpha20": [
+            52,
+            29,
+            24,
+            9
+          ]
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "visible_pixels": 9322,
+          "margins_above_alpha20": [
+            54,
+            29,
+            34,
+            6
+          ]
+        },
+        {
+          "row": 0,
+          "column": 4,
+          "visible_pixels": 9117,
+          "margins_above_alpha20": [
+            38,
+            29,
+            51,
+            5
+          ]
+        },
+        {
+          "row": 0,
+          "column": 5,
+          "visible_pixels": 9748,
+          "margins_above_alpha20": [
+            28,
+            29,
+            53,
+            7
+          ]
+        },
+        {
+          "row": 0,
+          "column": 6,
+          "visible_pixels": 9459,
+          "margins_above_alpha20": [
+            22,
+            29,
+            55,
+            11
+          ]
+        },
+        {
+          "row": 0,
+          "column": 7,
+          "visible_pixels": 9095,
+          "margins_above_alpha20": [
+            30,
+            29,
+            56,
+            7
+          ]
+        },
+        {
+          "row": 1,
+          "column": 0,
+          "visible_pixels": 9161,
+          "margins_above_alpha20": [
+            62,
+            24,
+            29,
+            11
+          ]
+        },
+        {
+          "row": 1,
+          "column": 1,
+          "visible_pixels": 9483,
+          "margins_above_alpha20": [
+            61,
+            24,
+            22,
+            13
+          ]
+        },
+        {
+          "row": 1,
+          "column": 2,
+          "visible_pixels": 9466,
+          "margins_above_alpha20": [
+            56,
+            24,
+            25,
+            13
+          ]
+        },
+        {
+          "row": 1,
+          "column": 3,
+          "visible_pixels": 9364,
+          "margins_above_alpha20": [
+            53,
+            24,
+            30,
+            14
+          ]
+        },
+        {
+          "row": 1,
+          "column": 4,
+          "visible_pixels": 9015,
+          "margins_above_alpha20": [
+            43,
+            24,
+            52,
+            11
+          ]
+        },
+        {
+          "row": 1,
+          "column": 5,
+          "visible_pixels": 9285,
+          "margins_above_alpha20": [
+            31,
+            24,
+            53,
+            15
+          ]
+        },
+        {
+          "row": 1,
+          "column": 6,
+          "visible_pixels": 9893,
+          "margins_above_alpha20": [
+            25,
+            23,
+            51,
+            17
+          ]
+        },
+        {
+          "row": 1,
+          "column": 7,
+          "visible_pixels": 8944,
+          "margins_above_alpha20": [
+            28,
+            24,
+            58,
+            12
+          ]
+        },
+        {
+          "row": 2,
+          "column": 0,
+          "visible_pixels": 9846,
+          "margins_above_alpha20": [
+            63,
+            15,
+            27,
+            8
+          ]
+        },
+        {
+          "row": 2,
+          "column": 1,
+          "visible_pixels": 9774,
+          "margins_above_alpha20": [
+            65,
+            11,
+            23,
+            11
+          ]
+        },
+        {
+          "row": 2,
+          "column": 2,
+          "visible_pixels": 9876,
+          "margins_above_alpha20": [
+            58,
+            12,
+            28,
+            14
+          ]
+        },
+        {
+          "row": 2,
+          "column": 3,
+          "visible_pixels": 9788,
+          "margins_above_alpha20": [
+            46,
+            17,
+            34,
+            18
+          ]
+        },
+        {
+          "row": 2,
+          "column": 4,
+          "visible_pixels": 9492,
+          "margins_above_alpha20": [
+            41,
+            14,
+            46,
+            11
+          ]
+        },
+        {
+          "row": 2,
+          "column": 5,
+          "visible_pixels": 10026,
+          "margins_above_alpha20": [
+            30,
+            15,
+            52,
+            18
+          ]
+        },
+        {
+          "row": 2,
+          "column": 6,
+          "visible_pixels": 9777,
+          "margins_above_alpha20": [
+            26,
+            14,
+            55,
+            12
+          ]
+        },
+        {
+          "row": 2,
+          "column": 7,
+          "visible_pixels": 9404,
+          "margins_above_alpha20": [
+            21,
+            19,
+            54,
+            12
+          ]
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "visible_pixels": 9549,
+          "margins_above_alpha20": [
+            49,
+            24,
+            24,
+            10
+          ]
+        },
+        {
+          "row": 3,
+          "column": 1,
+          "visible_pixels": 9773,
+          "margins_above_alpha20": [
+            34,
+            24,
+            21,
+            13
+          ]
+        },
+        {
+          "row": 3,
+          "column": 2,
+          "visible_pixels": 9715,
+          "margins_above_alpha20": [
+            23,
+            26,
+            21,
+            15
+          ]
+        },
+        {
+          "row": 3,
+          "column": 3,
+          "visible_pixels": 9499,
+          "margins_above_alpha20": [
+            26,
+            32,
+            33,
+            19
+          ]
+        },
+        {
+          "row": 3,
+          "column": 4,
+          "visible_pixels": 9234,
+          "margins_above_alpha20": [
+            38,
+            26,
+            36,
+            15
+          ]
+        },
+        {
+          "row": 3,
+          "column": 5,
+          "visible_pixels": 9757,
+          "margins_above_alpha20": [
+            20,
+            29,
+            25,
+            19
+          ]
+        },
+        {
+          "row": 3,
+          "column": 6,
+          "visible_pixels": 9711,
+          "margins_above_alpha20": [
+            21,
+            25,
+            33,
+            16
+          ]
+        },
+        {
+          "row": 3,
+          "column": 7,
+          "visible_pixels": 9107,
+          "margins_above_alpha20": [
+            20,
+            25,
+            49,
+            12
+          ]
+        },
+        {
+          "row": 4,
+          "column": 0,
+          "visible_pixels": 10252,
+          "margins_above_alpha20": [
+            59,
+            18,
+            30,
+            19
+          ]
+        },
+        {
+          "row": 4,
+          "column": 1,
+          "visible_pixels": 10285,
+          "margins_above_alpha20": [
+            59,
+            19,
+            25,
+            19
+          ]
+        },
+        {
+          "row": 4,
+          "column": 2,
+          "visible_pixels": 9691,
+          "margins_above_alpha20": [
+            54,
+            19,
+            25,
+            19
+          ]
+        },
+        {
+          "row": 4,
+          "column": 3,
+          "visible_pixels": 9741,
+          "margins_above_alpha20": [
+            52,
+            18,
+            37,
+            20
+          ]
+        },
+        {
+          "row": 4,
+          "column": 4,
+          "visible_pixels": 9730,
+          "margins_above_alpha20": [
+            39,
+            20,
+            50,
+            18
+          ]
+        },
+        {
+          "row": 4,
+          "column": 5,
+          "visible_pixels": 10261,
+          "margins_above_alpha20": [
+            30,
+            19,
+            51,
+            19
+          ]
+        },
+        {
+          "row": 4,
+          "column": 6,
+          "visible_pixels": 10052,
+          "margins_above_alpha20": [
+            25,
+            19,
+            59,
+            18
+          ]
+        },
+        {
+          "row": 4,
+          "column": 7,
+          "visible_pixels": 9926,
+          "margins_above_alpha20": [
+            29,
+            18,
+            60,
+            18
+          ]
+        },
+        {
+          "row": 5,
+          "column": 0,
+          "visible_pixels": 10942,
+          "margins_above_alpha20": [
+            57,
+            17,
+            23,
+            19
+          ]
+        },
+        {
+          "row": 5,
+          "column": 1,
+          "visible_pixels": 11285,
+          "margins_above_alpha20": [
+            54,
+            17,
+            20,
+            19
+          ]
+        },
+        {
+          "row": 5,
+          "column": 2,
+          "visible_pixels": 10885,
+          "margins_above_alpha20": [
+            29,
+            19,
+            25,
+            19
+          ]
+        },
+        {
+          "row": 5,
+          "column": 3,
+          "visible_pixels": 11131,
+          "margins_above_alpha20": [
+            18,
+            17,
+            38,
+            20
+          ]
+        },
+        {
+          "row": 5,
+          "column": 4,
+          "visible_pixels": 11034,
+          "margins_above_alpha20": [
+            34,
+            20,
+            26,
+            19
+          ]
+        },
+        {
+          "row": 5,
+          "column": 5,
+          "visible_pixels": 11435,
+          "margins_above_alpha20": [
+            24,
+            21,
+            29,
+            19
+          ]
+        },
+        {
+          "row": 5,
+          "column": 6,
+          "visible_pixels": 11347,
+          "margins_above_alpha20": [
+            20,
+            19,
+            32,
+            19
+          ]
+        },
+        {
+          "row": 5,
+          "column": 7,
+          "visible_pixels": 11131,
+          "margins_above_alpha20": [
+            25,
+            18,
+            41,
+            19
+          ]
+        }
+      ],
+      "prompt": "Use case: identity-preserve. Draw a new production sprite atlas for the isometric browser fantasy RPG Chronicles of Aether. The attached image is ONLY a character-identity and painterly-style reference: choose ONLY the ONE character specified below, ignore the other three rows, and ignore noisy hidden RGB in transparent parts. Produce EXACTLY 48 complete separate full-body figures of that ONE same character, arranged in EXACTLY EIGHT EQUAL COLUMNS and SIX EQUAL ROWS. Canvas is landscape 4:3, preferably 1792 by 1344 with square224px cells. Output must have genuine TRANSPARENT ALPHA. No headers, captions, numbers, lines, margins between cells, text, watermarks or scene.\nGRID SAFETY IS CRITICAL: every figure is SMALL and COMPACT within its own cell. Body axis at x50%, top of head around y20%, soles on baseline y85%. Same lens, camera, scale and foot anchor in all48cells. Every hand, limb, weapon, hair and cape must stay wholly inside the central76% width and height: AT LEAST12% TRANSPARENT CLEARANCE from all four cell borders. Even attack weapons must not touch or cross any cell boundary. Angle long weapons diagonally inward alongside the torso, shorten gestures, and bend elbows. Never compensate with a wider silhouette. NO shadow, floor, circle, token base, podium or foot disc. Draw complete hands and feet.\nFixed slightly elevated isometric camera as in the reference. The eight columns from left to right must always be these eight actual body directions: column1SOUTH/front; column2SOUTHWEST/front-left three-quarter; column3WEST/left profile; column4NORTHWEST/back-left three-quarter; column5NORTH/back; column6NORTHEAST/back-right three-quarter; column7EAST/right profile; column8SOUTHEAST/front-right three-quarter. Back views show the back of the head, not a face. Weapons remain in the same anatomical hand. These eight directions repeat in every one of the six rows.\nSix distinct animation rows:\nROW1 WALK LEFT: left foot advanced, right foot trailing, counter-swing in arms, natural weight transfer, cloth shifts with the step.\nROW2 WALK RIGHT: the opposite gait, right foot advanced and left trailing, arms and cloth visibly respond oppositely. Must be a genuinely different painted pose, not a copied/translated sticker.\nROW3 MELEE WINDUP: compact anticipation, weapon drawn back close to shoulder, elbows bent, weight on back leg.\nROW4 MELEE IMPACT: a distinctly different active strike/follow-through close in front of torso, bent front knee, weight forward, arms and cloak follow; no opponent or projectile.\nROW5 CAST GATHER: hands/focus close to chest, elbows bent, shoulders drawn back, gathering posture, existing gear safely braced near body.\nROW6 CAST RELEASE: one free palm extended compactly forward, fingers opening, shoulders and clothing clearly follow, focus braced. Different silhouette from gather. No giant glow, magic circles, beams or particles.\nKeep identity, face, skin, hair, gender, gear, fabrics, anatomy, palette and painterly detailing faithfully consistent with the named reference character in all48views. Real separate limb, cloth and weapon poses; no detached body parts. Rich hand-painted fantasy miniature materials, crisp transparent silhouette readable at60px figure height. Equal grid spacing and compact contained figures are mandatory.\n\nCHARACTER IDENTITY:\nDraw ONLY the FOURTH/BOTTOM reference row: the LIGHTBEARER, a serene adult female cleric with fair skin, long flowing wavy silver-white hair, a delicate antique gold circlet, ivory-white layered robes densely edged with antique gold, a deep royal purple mantle/cape with gold solar/star embroidery, and a gold sun emblem at her chest. She carries the reference's elegant golden lantern-topped staff, a real small warm lantern, not a crystal spear. Same elegant face and graceful proportions in all cells. Walking alternates feet visibly under robe hems. Melee windup/impact is a close two-handed lantern-staff parry then short forward staff strike; both ends remain within the12% cell margin, keep lantern compact. Cast gather/release uses her free hand near heart then forward, with the lantern staff in the other hand; no giant halo, wings, magic circle or light beam. All48figures are this silver-haired purple-and-ivory cleric.",
+      "transparent_background": true,
+      "correction": null
+    }
+  ]
+}

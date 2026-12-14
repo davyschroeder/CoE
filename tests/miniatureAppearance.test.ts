@@ -21,10 +21,10 @@ function character(overrides: Partial<Character> = {}): Character {
 afterEach(() => { setRandomSource(null); vi.restoreAllMocks(); });
 
 describe('directional miniature identities', () => {
-  it('defines forty immutable bodies in the ten agreed four-row sheets', () => {
+  it('defines fifty-two immutable bodies in thirteen agreed four-row sheets', () => {
     const appearances = Object.values(MINIATURE_APPEARANCES);
-    expect(DIRECTIONAL_SHEETS).toHaveLength(10); expect(appearances).toHaveLength(40);
-    expect(new Set(appearances.map(art => `${art.sheet}:${art.row}`)).size).toBe(40);
+    expect(DIRECTIONAL_SHEETS).toHaveLength(13); expect(appearances).toHaveLength(52);
+    expect(new Set(appearances.map(art => `${art.sheet}:${art.row}`)).size).toBe(52);
     for (const art of appearances) {
       expect(art.sheet).toBe(DIRECTIONAL_SHEETS[art.page]);
       expect(art.row).toBeGreaterThanOrEqual(0); expect(art.row).toBeLessThan(4);
@@ -66,7 +66,7 @@ describe('directional miniature identities', () => {
   it('resolves companion-quest people by their own identities, never the quest owner substring', () => {
     const expected = {
       cq_kael_mira: 'mira', cq_seris_children: 'pell', cq_seris_weaver: 'merchant', cq_seris_knight: 'knight',
-      cq_ilyra_abel: 'smith', cq_ilyra_coll: 'smith', cq_korr_thal: 'korr', a1w_breaking: 'scholar',
+      cq_ilyra_abel: 'smith', cq_ilyra_coll: 'smith', cq_korr_thal: 'korr', a1w_breaking: 'npc-caddoc',
       a1w_sefa: 'wayfarer', a1w_rue: 'wayfarer',
     };
     for (const [id, art] of Object.entries(expected)) {

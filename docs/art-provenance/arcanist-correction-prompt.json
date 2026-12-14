@@ -1,0 +1,5 @@
+{
+  "reden": "Eerste generatie bevatte een ongewenste achtergrond; de tekentool verwijderde deze, geen lokale pixelbewerking.",
+  "prompt": "Use case: bg-extraction. Edit this exact sprite atlas. Preserve the48 painted characters and all individual poses, their placement, dimensions, outfits, faces, weapons and colours exactly. Remove the entire pale textured/checkered background and ALL contact shadows, halos, floor and ground surrounding every individual figure. The output must be a TRUE transparent RGBA PNG, alpha0 in every empty area between sprites and around every silhouette. No white background, no checkerboard drawn into the image, no new ground or rings. Keep exactly8columns and6rows of separated Arcanist figures. Each figure must remain a crisp cutout. Do not redraw the elf faces, silver hair or violet-gold robes.",
+  "bron": "exec-3b108ec6-abfa-4d9d-9ebc-1508d9c59c8e.png"
+}

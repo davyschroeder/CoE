@@ -1,6 +1,7 @@
 import type { MiniatureAction } from './miniatureAnimation';
 import { DIRECTIONAL_SHEETS, type MiniatureAppearance } from './miniatureAppearance';
 import { articulateMiniaturePoint, fitMiniatureMesh, hoverMiniatureTransform, type MiniatureRig } from './miniatureRig';
+import { drawPaintedAnimation, preparePaintedAnimation } from './paintedAnimationAtlas';
 
 /** Screen compass, clockwise from the front: S, SW, W, NW, N, NE, E, SE. */
 export type DirectionIndex = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7;
@@ -95,7 +96,7 @@ function readFrames(image: HTMLImageElement): Frame[] {
 }
 
 function sheetFor(name: MiniatureAppearance['sheet']): Sheet | null {
-  // A fixed ten-page manifest bounds decoded artwork and prevents per-token caches.
+  // The explicit page manifest bounds decoded artwork and prevents per-token caches.
   if (!DIRECTIONAL_SHEETS.includes(name) || typeof Image === 'undefined') return null;
   let sheet = sheets.get(name);
   if (!sheet) {
@@ -298,9 +299,14 @@ export function drawDirectionalMiniature(
   if (!Number.isFinite(tileWidth) || tileWidth <= 0) return;
   const direction = directionIndex(options.facing), motion = kinematics(options, direction);
   const height = tileWidth * appearance.height, sheet = sheetFor(appearance.sheet);
+  preparePaintedAnimation(appearance.id, options.motion);
   ctx.save(); ctx.globalAlpha *= appearance.alpha ?? 1;
   const frame = sheet?.frames?.[appearance.row * 8 + direction];
-  if (sheet && frame) painted(ctx, sheet, frame, height, appearance, motion);
+  if (sheet && frame) {
+    const drawnFrames = drawPaintedAnimation(ctx, height, appearance.id, direction, options,
+      (layer, bodyHeight) => painted(layer, sheet, frame, bodyHeight, appearance, { ...motion, step: 0, strike: 0, cast: 0 }));
+    if (!drawnFrames) painted(ctx, sheet, frame, height, appearance, motion);
+  }
   else procedural(ctx, height, appearance, motion, options.color ?? '#73858d');
   actionAccent(ctx, height, motion, options);
   ctx.restore();
