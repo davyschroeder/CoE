@@ -8,7 +8,7 @@ How to work is in [`UPDATE_RULES.md`](UPDATE_RULES.md); this file says **what** 
 
 | | |
 |---|---|
-| **In progress** | — |
+| **In progress** | ChatGPT · `chatgpt/painted-motion-and-dialogues` · R8/R9/R10: getekende animatieframes, gespreksachtergronden en unieke NPC-figuren · sinds 2026-12-14, vanaf nieuwste main `b88c8be`. |
 | **Waiting for review** | — |
 | **Published** | `main` @ v0.4.8 (painted landscape, distinctive buildings, idle life, lossless WebP art, fights never stuck) on davyschroeder.nl/chronicles-of-aether/ |
 
@@ -34,6 +34,10 @@ putting your name and branch behind it; tick it when it is merged.
 
 - [x] **R6 · Extra visual update** (Davy, 2026-12-05; ChatGPT, [PR #3](https://github.com/davyschroeder/CoE/pull/3), merged 2026-12-05): richer environmental light, architecture details and landscape depth; preserve R2/R5 and the current game rules.
 - [x] **R7 · Stronger visual update** (Davy, 2026-12-05; ChatGPT, [PR #3](https://github.com/davyschroeder/CoE/pull/3), merged 2026-12-05): new painted ground materials, coherent landscape edges, more distinctive architecture; all previous fixes preserved.
+
+- [ ] **R8 · Afzonderlijk getekende animatieframes** (Davy, 2026-12-14; ChatGPT, `chatgpt/painted-motion-and-dialogues`): echte loop- en actieposes voor spelerarchetypen en companions, met acht richtingen en behoud van tempo, CPU-snelheid en rustige animatiestand.
+- [ ] **R9 · Locatieachtergronden bij gesprekken** (Davy, 2026-12-14; ChatGPT, dezelfde branch): geschilderde achtergronden per locatie; tekst en keuzes blijven leesbaar en bereikbaar op telefoonformaat.
+- [ ] **R10 · Meer unieke NPC-figuren** (Davy, 2026-12-14; ChatGPT, dezelfde branch): extra herkenbare, afzonderlijk getekende NPC-lichamen met acht richtingen en consistente identiteit.
 
 ## Working together — what we learned (both add to this)
 
