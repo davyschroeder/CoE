@@ -24,6 +24,12 @@ export const PIPER_VCTK = {
   size: 76_972_979,
 };
 
+/**
+ * False in builds that cannot reach Hugging Face (the claude.ai artifact, whose pages may not fetch
+ * from other hosts): build with VITE_VOICES=off to hide the voice options there.
+ */
+export const VOICES_AVAILABLE = import.meta.env.VITE_VOICES !== 'off';
+
 /** What each mode downloads the first time, in megabytes (models plus the speech runtime). */
 export const DOWNLOAD_MB = { light: 93, full: 360 };
 

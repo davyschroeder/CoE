@@ -5,7 +5,7 @@
 import { h, clear } from '../dom';
 import { settings, updateSettings } from '../../core/settings';
 import { onVoiceStatus, prepareVoices, voiceMode, voiceStatus, type VoiceStatus } from '../../audio/voice';
-import { DOWNLOAD_MB } from '../../audio/voice/models';
+import { DOWNLOAD_MB, VOICES_AVAILABLE } from '../../audio/voice/models';
 
 const onPhone = () => typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
 
@@ -14,6 +14,7 @@ export function voiceBar(onChosen: () => void): { el: HTMLElement; dispose: () =
   const draw = (st: VoiceStatus) => {
     clear(el);
     const choice = settings().voices;
+    if (!VOICES_AVAILABLE) { el.style.display = 'none'; return; }
     if (choice === 'ask') {
       const pick = (v: 'light' | 'full' | 'off') => { updateSettings({ voices: v }); prepareVoices(); draw(voiceStatus()); onChosen(); };
       el.append(

@@ -5,7 +5,7 @@ import { applyVolumes } from '../../audio/audio';
 import { deviceReducesMotion } from '../render/motionPreference';
 import { applyNarrationVolume } from '../../audio/narration';
 import { applySpeechVolume, forgetVoices, prepareVoices, speak, stopSpeech } from '../../audio/voice';
-import { DOWNLOAD_MB } from '../../audio/voice/models';
+import { DOWNLOAD_MB, VOICES_AVAILABLE } from '../../audio/voice/models';
 import { storedBytes } from '../../audio/voice/fetchCache';
 
 export function openSettings(app: App): void {
@@ -41,10 +41,11 @@ export function openSettings(app: App): void {
       h('h4', null, 'Audio'),
       rng('Music volume', 'musicVolume', 0, 1, 0.05),
       rng('Effects volume', 'sfxVolume', 0, 1, 0.05),
-      sel('Voice acting', 'voices', [['off', 'Off'], ['light', `Light: Piper voices (~${DOWNLOAD_MB.light} MB)`], ['full', `Full: Supertonic + Piper (~${DOWNLOAD_MB.full} MB)`], ['ask', 'Ask me in the next dialogue']],
+      VOICES_AVAILABLE ? null : h('p', { class: 'muted small' }, 'Voice acting needs the voices from Hugging Face, which this copy of the game cannot reach. Play on davyschroeder.nl/chronicles-of-aether to hear them.'),
+      !VOICES_AVAILABLE ? null : sel('Voice acting', 'voices', [['off', 'Off'], ['light', `Light: Piper voices (~${DOWNLOAD_MB.light} MB)`], ['full', `Full: Supertonic + Piper (~${DOWNLOAD_MB.full} MB)`], ['ask', 'Ask me in the next dialogue']],
         'The voices are open text-to-speech models that your browser downloads from Hugging Face the first time, then keeps. Full gives the Dungeon Master and the companions the most natural voices; Light is smaller and easier on phones.'),
       rng('Voice volume', 'voiceVolume', 0, 1, 0.05),
-      h('div', { class: 'set-row' },
+      !VOICES_AVAILABLE ? null : h('div', { class: 'set-row' },
         h('button', { class: 'btn small', onclick: () => speak([{ speaker: 'dm', text: 'The lanterns are lit, and the road ahead is long.' }, { speaker: 'comp:kael', text: '“Stay close. And keep your purse closer.”' }]) }, '▶ Test the voices'),
         h('button', { class: 'btn small ghost', 'data-tip': 'Frees the space the voices use. They download again when needed.', onclick: async (e: Event) => { const b = e.target as HTMLButtonElement; b.disabled = true; await forgetVoices(); b.textContent = 'Voices deleted'; } }, '🗑 Delete downloaded voices')),
       voiceStore,

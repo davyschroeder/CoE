@@ -13,6 +13,7 @@ import { NPC_BY_ID } from '../../data/npcs';
 import { voiceFor, type VoiceMode, type VoiceSpec } from './cast';
 import { splitLine, chunkSentences } from './script';
 import { clearVoiceCache } from './fetchCache';
+import { VOICES_AVAILABLE } from './models';
 import type { FromWorker, ToWorker } from './worker';
 
 export interface Line { speaker: string; text: string }
@@ -32,6 +33,7 @@ export function voiceStatus(): VoiceStatus { return status; }
 
 /** The chosen mode, or null when voices are off or not chosen yet. */
 export function voiceMode(): VoiceMode | null {
+  if (!VOICES_AVAILABLE) return null;
   const v = settings().voices;
   return v === 'light' || v === 'full' ? v : null;
 }
