@@ -1,0 +1,656 @@
+{
+"p225": {
+"accent": "English",
+"f0": 172,
+"gender": "F",
+"region": "Southern England"
+},
+"p226": {
+"accent": "English",
+"f0": 110,
+"gender": "M",
+"region": "Surrey"
+},
+"p227": {
+"accent": "English",
+"f0": 115,
+"gender": "M",
+"region": "Cumbria"
+},
+"p228": {
+"accent": "English",
+"f0": 195,
+"gender": "F",
+"region": "Southern England"
+},
+"p229": {
+"accent": "English",
+"f0": 175,
+"gender": "F",
+"region": "Southern England"
+},
+"p230": {
+"accent": "English",
+"f0": 190,
+"gender": "F",
+"region": "Stockton-on-tees"
+},
+"p231": {
+"accent": "English",
+"f0": 175,
+"gender": "F",
+"region": "Southern England"
+},
+"p232": {
+"accent": "English",
+"f0": 111,
+"gender": "M",
+"region": "Southern England"
+},
+"p233": {
+"accent": "English",
+"f0": 202,
+"gender": "F",
+"region": "Staffordshire"
+},
+"p234": {
+"accent": "Scottish",
+"f0": 182,
+"gender": "F",
+"region": "West Dumfries"
+},
+"p236": {
+"accent": "English",
+"f0": 232,
+"gender": "F",
+"region": "Manchester"
+},
+"p237": {
+"accent": "Scottish",
+"f0": 81,
+"gender": "M",
+"region": "Fife"
+},
+"p238": {
+"accent": "NorthernIrish",
+"f0": 200,
+"gender": "F",
+"region": "Belfast"
+},
+"p239": {
+"accent": "English",
+"f0": 188,
+"gender": "F",
+"region": "SW England"
+},
+"p240": {
+"accent": "English",
+"f0": 232,
+"gender": "F",
+"region": "Southern England"
+},
+"p241": {
+"accent": "Scottish",
+"f0": 115,
+"gender": "M",
+"region": "Perth"
+},
+"p243": {
+"accent": "English",
+"f0": 119,
+"gender": "M",
+"region": "London"
+},
+"p244": {
+"accent": "English",
+"f0": 204,
+"gender": "F",
+"region": "Manchester"
+},
+"p245": {
+"accent": "Irish",
+"f0": 88,
+"gender": "M",
+"region": "Dublin"
+},
+"p246": {
+"accent": "Scottish",
+"f0": 102,
+"gender": "M",
+"region": "Selkirk"
+},
+"p247": {
+"accent": "Scottish",
+"f0": 132,
+"gender": "M",
+"region": "Argyll"
+},
+"p248": {
+"accent": "Indian",
+"f0": 230,
+"gender": "F",
+"region": null
+},
+"p249": {
+"accent": "Scottish",
+"f0": 177,
+"gender": "F",
+"region": "Aberdeen"
+},
+"p250": {
+"accent": "English",
+"f0": 197,
+"gender": "F",
+"region": "SE England"
+},
+"p251": {
+"accent": "Indian",
+"f0": 125,
+"gender": "M",
+"region": null
+},
+"p252": {
+"accent": "Scottish",
+"f0": 118,
+"gender": "M",
+"region": "Edinburgh"
+},
+"p253": {
+"accent": "Welsh",
+"f0": 225,
+"gender": "F",
+"region": "Cardiff"
+},
+"p254": {
+"accent": "English",
+"f0": 78,
+"gender": "M",
+"region": "Surrey"
+},
+"p255": {
+"accent": "Scottish",
+"f0": 144,
+"gender": "M",
+"region": "Galloway"
+},
+"p256": {
+"accent": "English",
+"f0": 88,
+"gender": "M",
+"region": "Birmingham"
+},
+"p257": {
+"accent": "English",
+"f0": 204,
+"gender": "F",
+"region": "Southern England"
+},
+"p258": {
+"accent": "English",
+"f0": 115,
+"gender": "M",
+"region": "Southern England"
+},
+"p259": {
+"accent": "English",
+"f0": 117,
+"gender": "M",
+"region": "Nottingham"
+},
+"p260": {
+"accent": "Scottish",
+"f0": 102,
+"gender": "M",
+"region": "Orkney"
+},
+"p261": {
+"accent": "NorthernIrish",
+"f0": 245,
+"gender": "F",
+"region": "Belfast"
+},
+"p262": {
+"accent": "Scottish",
+"f0": 159,
+"gender": "F",
+"region": "Edinburgh"
+},
+"p263": {
+"accent": "Scottish",
+"f0": 104,
+"gender": "M",
+"region": "Aberdeen"
+},
+"p264": {
+"accent": "Scottish",
+"f0": 197,
+"gender": "F",
+"region": "West Lothian"
+},
+"p265": {
+"accent": "Scottish",
+"f0": 192,
+"gender": "F",
+"region": "Ross"
+},
+"p266": {
+"accent": "Irish",
+"f0": 185,
+"gender": "F",
+"region": "Athlone"
+},
+"p267": {
+"accent": "English",
+"f0": 184,
+"gender": "F",
+"region": "Yorkshire"
+},
+"p268": {
+"accent": "English",
+"f0": 202,
+"gender": "F",
+"region": "Southern England"
+},
+"p269": {
+"accent": "English",
+"f0": 185,
+"gender": "F",
+"region": "Newcastle"
+},
+"p270": {
+"accent": "English",
+"f0": 107,
+"gender": "M",
+"region": "Yorkshire"
+},
+"p271": {
+"accent": "Scottish",
+"f0": 115,
+"gender": "M",
+"region": "Fife"
+},
+"p272": {
+"accent": "Scottish",
+"f0": 117,
+"gender": "M",
+"region": "Edinburgh"
+},
+"p273": {
+"accent": "English",
+"f0": 150,
+"gender": "M",
+"region": "Suffolk"
+},
+"p274": {
+"accent": "English",
+"f0": 98,
+"gender": "M",
+"region": "Essex"
+},
+"p275": {
+"accent": "Scottish",
+"f0": 106,
+"gender": "M",
+"region": "Midlothian"
+},
+"p276": {
+"accent": "English",
+"f0": 225,
+"gender": "F",
+"region": "Oxford"
+},
+"p277": {
+"accent": "English",
+"f0": 193,
+"gender": "F",
+"region": "NE England"
+},
+"p278": {
+"accent": "English",
+"f0": 106,
+"gender": "M",
+"region": "Cheshire"
+},
+"p279": {
+"accent": "English",
+"f0": 124,
+"gender": "M",
+"region": "Leicester"
+},
+"p280": {
+"accent": "Unknown",
+"f0": 178,
+"gender": "F",
+"region": "France"
+},
+"p281": {
+"accent": "Scottish",
+"f0": 92,
+"gender": "M",
+"region": "Edinburgh"
+},
+"p282": {
+"accent": "English",
+"f0": 187,
+"gender": "F",
+"region": "Newcastle"
+},
+"p283": {
+"accent": "Irish",
+"f0": 205,
+"gender": "F",
+"region": "Cork"
+},
+"p284": {
+"accent": "Scottish",
+"f0": 92,
+"gender": "M",
+"region": "Fife"
+},
+"p285": {
+"accent": "Scottish",
+"f0": 115,
+"gender": "M",
+"region": "Edinburgh"
+},
+"p286": {
+"accent": "English",
+"f0": 137,
+"gender": "M",
+"region": "Newcastle"
+},
+"p287": {
+"accent": "English",
+"f0": 95,
+"gender": "M",
+"region": "York"
+},
+"p288": {
+"accent": "Irish",
+"f0": 187,
+"gender": "F",
+"region": "Dublin"
+},
+"p292": {
+"accent": "NorthernIrish",
+"f0": 103,
+"gender": "M",
+"region": "Belfast"
+},
+"p293": {
+"accent": "NorthernIrish",
+"f0": 187,
+"gender": "F",
+"region": "Belfast"
+},
+"p294": {
+"accent": "American",
+"f0": 170,
+"gender": "F",
+"region": "San Francisco"
+},
+"p295": {
+"accent": "Irish",
+"f0": 187,
+"gender": "F",
+"region": "Dublin"
+},
+"p297": {
+"accent": "American",
+"f0": 181,
+"gender": "F",
+"region": "New York"
+},
+"p298": {
+"accent": "Irish",
+"f0": 119,
+"gender": "M",
+"region": "Tipperary"
+},
+"p299": {
+"accent": "American",
+"f0": 168,
+"gender": "F",
+"region": "California"
+},
+"p300": {
+"accent": "American",
+"f0": 193,
+"gender": "F",
+"region": "California"
+},
+"p301": {
+"accent": "American",
+"f0": 170,
+"gender": "F",
+"region": "North Carolina"
+},
+"p302": {
+"accent": "Canadian",
+"f0": 121,
+"gender": "M",
+"region": "Montreal"
+},
+"p303": {
+"accent": "Canadian",
+"f0": 219,
+"gender": "F",
+"region": "Toronto"
+},
+"p304": {
+"accent": "NorthernIrish",
+"f0": 101,
+"gender": "M",
+"region": "Belfast"
+},
+"p305": {
+"accent": "American",
+"f0": 237,
+"gender": "F",
+"region": "Philadelphia"
+},
+"p306": {
+"accent": "American",
+"f0": 184,
+"gender": "F",
+"region": "New York"
+},
+"p307": {
+"accent": "Canadian",
+"f0": 245,
+"gender": "F",
+"region": "Ontario"
+},
+"p308": {
+"accent": "American",
+"f0": 181,
+"gender": "F",
+"region": "Alabama"
+},
+"p310": {
+"accent": "American",
+"f0": 241,
+"gender": "F",
+"region": "Tennessee"
+},
+"p311": {
+"accent": "American",
+"f0": 98,
+"gender": "M",
+"region": "Iowa"
+},
+"p312": {
+"accent": "Canadian",
+"f0": 206,
+"gender": "F",
+"region": "Hamilton"
+},
+"p313": {
+"accent": "Irish",
+"f0": 179,
+"gender": "F",
+"region": "County Down"
+},
+"p314": {
+"accent": "SouthAfrican",
+"f0": 179,
+"gender": "F",
+"region": "Cape Town"
+},
+"p316": {
+"accent": "Canadian",
+"f0": 95,
+"gender": "M",
+"region": "Alberta"
+},
+"p317": {
+"accent": "Canadian",
+"f0": 253,
+"gender": "F",
+"region": "Hamilton"
+},
+"p318": {
+"accent": "American",
+"f0": 190,
+"gender": "F",
+"region": "Napa"
+},
+"p323": {
+"accent": "SouthAfrican",
+"f0": 206,
+"gender": "F",
+"region": "Pretoria"
+},
+"p326": {
+"accent": "Australian",
+"f0": 80,
+"gender": "M",
+"region": "English Sydney"
+},
+"p329": {
+"accent": "American",
+"f0": 204,
+"gender": "F",
+"region": null
+},
+"p330": {
+"accent": "American",
+"f0": 185,
+"gender": "F",
+"region": null
+},
+"p333": {
+"accent": "American",
+"f0": 181,
+"gender": "F",
+"region": "Indiana"
+},
+"p334": {
+"accent": "American",
+"f0": 95,
+"gender": "M",
+"region": "Chicago"
+},
+"p335": {
+"accent": "NewZealand",
+"f0": 202,
+"gender": "F",
+"region": "English"
+},
+"p336": {
+"accent": "SouthAfrican",
+"f0": 206,
+"gender": "F",
+"region": "Johannesburg"
+},
+"p339": {
+"accent": "American",
+"f0": 204,
+"gender": "F",
+"region": "Pennsylvania"
+},
+"p340": {
+"accent": "Irish",
+"f0": 203,
+"gender": "F",
+"region": "Dublin"
+},
+"p341": {
+"accent": "American",
+"f0": 181,
+"gender": "F",
+"region": "Ohio"
+},
+"p343": {
+"accent": "Canadian",
+"f0": 158,
+"gender": "F",
+"region": "Alberta"
+},
+"p345": {
+"accent": "American",
+"f0": 96,
+"gender": "M",
+"region": "Florida"
+},
+"p347": {
+"accent": "SouthAfrican",
+"f0": 90,
+"gender": "M",
+"region": "Johannesburg"
+},
+"p351": {
+"accent": "NorthernIrish",
+"f0": 218,
+"gender": "F",
+"region": "Derry"
+},
+"p360": {
+"accent": "American",
+"f0": 96,
+"gender": "M",
+"region": "New Jersey"
+},
+"p361": {
+"accent": "American",
+"f0": 182,
+"gender": "F",
+"region": "New Jersey"
+},
+"p362": {
+"accent": "American",
+"f0": 208,
+"gender": "F",
+"region": null
+},
+"p363": {
+"accent": "Canadian",
+"f0": 101,
+"gender": "M",
+"region": "Toronto"
+},
+"p364": {
+"accent": "Irish",
+"f0": 101,
+"gender": "M",
+"region": "Donegal"
+},
+"p374": {
+"accent": "Australian",
+"f0": 119,
+"gender": "M",
+"region": "English"
+},
+"p376": {
+"accent": "Indian",
+"f0": 102,
+"gender": "M",
+"region": null
+},
+"s5": {
+"accent": "British",
+"f0": 210,
+"gender": "F",
+"region": null
+}
+}

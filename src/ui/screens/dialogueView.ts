@@ -1,5 +1,7 @@
 import type { App } from '../app';
 import { narrate, stopNarration } from '../../audio/narration';
+import { speak, stopSpeech, type Line } from '../../audio/voice';
+import { voiceBar } from './voiceBar';
 import type { DialogueTree } from '../../data/schema';
 import type { Signal } from '../../engine/effects';
 import { DialogueSession } from '../../engine/dialogue';
@@ -32,9 +34,13 @@ export function openDialogue(app: App, tree: DialogueTree, onEnd: (signals: Sign
   };
   take(session.takeEnteredSignals());
 
+  let spokenKey = '';
+  const bar = voiceBar(() => { spokenKey = ''; render(); });
   const finish = () => {
     if (typing) clearInterval(typing);
     stopNarration();
+    stopSpeech();
+    bar.dispose();
     clear(layer);
     onEnd(flow);
   };
@@ -59,11 +65,21 @@ export function openDialogue(app: App, tree: DialogueTree, onEnd: (signals: Sign
     }, 16);
   };
 
-  const render = (extra?: HTMLElement) => {
+  /** `say`: extra lines to voice first (companion refusals, opinions, votes). */
+  const render = (extra?: HTMLElement, say: Line[] = []) => {
     clear(root);
     if (session.ended) { finish(); return; }
     const v = session.view();
-    narrate(tree.id, v.nodeId);
+    const key = `${tree.id}:${v.nodeId}:${v.text}`;
+    const lines = [...say];
+    if (key !== spokenKey) {
+      spokenKey = key;
+      const recorded = narrate(tree.id, v.nodeId);
+      if (!recorded) lines.push({ speaker: v.speaker, text: v.text });
+      lines.push(...v.interjections.map((ij) => ({ speaker: ij.speaker, text: ij.text })));
+      if (lines.length) speak(lines); else stopSpeech();
+    } else if (lines.length) speak(lines);
+    root.appendChild(bar.el);
     const textEl = h('div', { class: 'd-text' });
     const head = h('div', { class: 'd-head' },
       h('div', { class: 'd-portrait', html: speakerPortrait(v.speaker) }),
@@ -111,11 +127,12 @@ export function openDialogue(app: App, tree: DialogueTree, onEnd: (signals: Sign
   const showOpinions = () => {
     const ops = session.opinions();
     const v = session.view();
+    const say = ops.map((op) => ({ speaker: `comp:${op.compId}`, text: op.text }));
     render(h('div', { class: 'd-opinions' }, ops.map((op) => {
       const opt = v.options.find((o) => o.index === op.optionIndex);
       return h('div', { class: 'ij' }, h('span', { class: 'ij-portrait', html: npcPortrait(`comp:${op.compId}`, 32) }),
         h('div', null, h('b', null, COMPANION_BY_ID[op.compId].name.split(' ')[0] + ': '), op.text, h('div', { class: 'muted small' }, `→ favours: "${opt?.text.slice(0, 60)}${(opt?.text.length ?? 0) > 60 ? '…' : ''}"${op.strength > 2 ? ' (strongly)' : ''}`)));
-    })));
+    })), say);
   };
 
   const voteFlow = () => {
@@ -130,7 +147,8 @@ export function openDialogue(app: App, tree: DialogueTree, onEnd: (signals: Sign
           h('p', null, h('b', null, `The party decides: "${winner.text.slice(0, 80)}"`), ` (votes: ${res.tally.filter((t) => t > 0).join(' / ')})`),
           h('div', { class: 'row' },
             h('button', { class: 'btn', onclick: () => choose(res.winner) }, 'Go with the vote'),
-            res.winner !== o.index ? h('button', { class: 'btn ghost', 'data-tip': 'Overruling a vote may cost some respect.', onclick: () => { for (const b of res.ballots) if (b.index === res.winner) s.companions[b.compId].rel.respect -= 2; choose(o.index); } }, 'Overrule them (your call)') : null)));
+            res.winner !== o.index ? h('button', { class: 'btn ghost', 'data-tip': 'Overruling a vote may cost some respect.', onclick: () => { for (const b of res.ballots) if (b.index === res.winner) s.companions[b.compId].rel.respect -= 2; choose(o.index); } }, 'Overrule them (your call)') : null)),
+          res.ballots.map((b) => ({ speaker: `comp:${b.compId}`, text: b.text })));
       } }, o.text))));
   };
 
@@ -147,7 +165,7 @@ export function openDialogue(app: App, tree: DialogueTree, onEnd: (signals: Sign
         take(res.signals);
         const card = res.roll ? rollCard(res.roll) : undefined;
         if (res.roll?.success) setTimeout(() => sfx('quest'), 300);
-        render(card ? h('div', null, card, ...res.refusals.map((r) => h('div', { class: 'ij refuse' }, h('b', null, r.speakerName.split(' ')[0] + ': '), r.text))) : undefined);
+        render(card ? h('div', null, card, ...res.refusals.map((r) => h('div', { class: 'ij refuse' }, h('b', null, r.speakerName.split(' ')[0] + ': '), r.text))) : undefined, res.refusals);
       };
       const pickRoller = (after: (id: string) => void) => {
         if (opt.check!.who === 'player' || cands.length <= 1) { after(cands[0]?.char.id ?? player(s).id); return; }
@@ -165,7 +183,7 @@ export function openDialogue(app: App, tree: DialogueTree, onEnd: (signals: Sign
     const res = session.choose(index);
     sfx('click');
     take(res.signals);
-    render(res.refusals.length ? h('div', null, res.refusals.map((r) => h('div', { class: 'ij refuse' }, h('b', null, r.speakerName.split(' ')[0] + ': '), r.text))) : undefined);
+    render(res.refusals.length ? h('div', null, res.refusals.map((r) => h('div', { class: 'ij refuse' }, h('b', null, r.speakerName.split(' ')[0] + ': '), r.text))) : undefined, res.refusals);
   };
 
   const volunteer = (cands: { char: any; bonus: number }[]) => {

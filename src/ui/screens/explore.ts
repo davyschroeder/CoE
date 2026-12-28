@@ -39,6 +39,7 @@ import { walkToward, WALK_MS_PER_TILE } from '../render/motion';
 import { walkPose, fallenPose, type MiniaturePose } from '../render/miniatureAnimation';
 import { reducedMotion as prefersCalmMotion, motionScale } from '../render/motionPreference';
 import { resolveMiniatureAppearance } from '../render/miniatureAppearance';
+import { speak, stopSpeech } from '../../audio/voice';
 
 interface Float { x: number; y: number; text: string; color: string; born: number; }
 interface ExplorationActor { x: number; y: number; facing: number; stride: number; idleMs?: number; moving?: boolean; pose?: MiniaturePose; }
@@ -164,7 +165,8 @@ export class ExploreScreen implements Screen {
     const text = resolveList(s, m.enter.map((e) => ({ if: e.if, value: e.text })), '');
     if (text) {
       addLog(s, 'dm', text);
-      modal(m.name, (close) => h('div', { class: 'narration' }, h('p', null, text), h('button', { class: 'btn', onclick: close }, 'Continue')), { cls: 'narration-modal' });
+      speak([{ speaker: 'narrator', text }]);
+      modal(m.name, (close) => h('div', { class: 'narration' }, h('p', null, text), h('button', { class: 'btn', onclick: close }, 'Continue')), { cls: 'narration-modal', onClose: stopSpeech });
     }
   }
 

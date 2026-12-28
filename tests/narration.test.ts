@@ -19,10 +19,17 @@ describe('narration', () => {
   });
 
   it('a clip keeps playing across its own nodes and nowhere else', () => {
-    expect(narrationFor('intro', 'a')).toBe(NARRATION.intro);
-    expect(narrationFor('intro', 'b')).toBe(NARRATION.intro);
-    expect(narrationFor('intro', 'zz')).toBeNull();
+    const [treeId, clip] = Object.entries(NARRATION)[0] ?? [];
+    if (treeId && clip) {
+      for (const n of clip.nodes) expect(narrationFor(treeId, n)).toBe(clip);
+      expect(narrationFor(treeId, 'zz')).toBeNull();
+    }
     expect(narrationFor('maren', 'a')).toBeNull();
+  });
+
+  it('the ElevenLabs intro is parked for now, so the voice acting reads the opening', () => {
+    expect(narrationFor('intro', 'a')).toBeNull();
+    expect(Object.keys(import.meta.glob('../assets-archive/narration/prologue-arrival.mp3'))).toHaveLength(1);
   });
 
   it('every recording in public/audio/narration is used', () => {

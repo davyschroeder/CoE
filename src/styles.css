@@ -122,6 +122,8 @@ label.check { display: flex; gap: 6px; align-items: center; margin: 6px 0; }
 /* Dialogue */
 .dialogue { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); width: min(960px, 96vw); max-height: 70vh; overflow: auto; padding: 14px 18px; border-color: var(--bronze); }
 .d-head { display: flex; gap: 14px; }
+.voice-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: -4px 0 10px; padding: 6px 8px; border-radius: 6px; background: rgba(0, 0, 0, 0.22); font-size: 0.9em; }
+.voice-bar > span { flex: 1 1 220px; }
 .d-portrait { flex: none; }
 .d-speaker { font-family: var(--display); color: var(--gold-2); letter-spacing: 0.05em; margin-bottom: 4px; }
 .d-title { color: var(--muted); font-size: 0.8rem; letter-spacing: 0; }

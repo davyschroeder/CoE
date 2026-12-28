@@ -4,9 +4,14 @@ import { settings, updateSettings, type Settings } from '../../core/settings';
 import { applyVolumes } from '../../audio/audio';
 import { deviceReducesMotion } from '../render/motionPreference';
 import { applyNarrationVolume } from '../../audio/narration';
+import { applySpeechVolume, forgetVoices, prepareVoices, speak, stopSpeech } from '../../audio/voice';
+import { DOWNLOAD_MB } from '../../audio/voice/models';
+import { storedBytes } from '../../audio/voice/fetchCache';
 
 export function openSettings(app: App): void {
   const root = h('div', { class: 'settings' });
+  const voiceStore = h('p', { class: 'muted small' });
+  void storedBytes().then((n) => { if (n > 5e6) voiceStore.textContent = `This game stores about ${Math.round(n / 1e6)} MB in your browser (mostly voices).`; });
   const render = () => {
     clear(root);
     const st = settings();
@@ -36,7 +41,14 @@ export function openSettings(app: App): void {
       h('h4', null, 'Audio'),
       rng('Music volume', 'musicVolume', 0, 1, 0.05),
       rng('Effects volume', 'sfxVolume', 0, 1, 0.05),
-      rng('Narration voice (0 = off)', 'voiceVolume', 0, 1, 0.05),
+      sel('Voice acting', 'voices', [['off', 'Off'], ['light', `Light: Piper voices (~${DOWNLOAD_MB.light} MB)`], ['full', `Full: Supertonic + Piper (~${DOWNLOAD_MB.full} MB)`], ['ask', 'Ask me in the next dialogue']],
+        'The voices are open text-to-speech models that your browser downloads from Hugging Face the first time, then keeps. Full gives the Dungeon Master and the companions the most natural voices; Light is smaller and easier on phones.'),
+      rng('Voice volume', 'voiceVolume', 0, 1, 0.05),
+      h('div', { class: 'set-row' },
+        h('button', { class: 'btn small', onclick: () => speak([{ speaker: 'dm', text: 'The lanterns are lit, and the road ahead is long.' }, { speaker: 'comp:kael', text: '“Stay close. And keep your purse closer.”' }]) }, '▶ Test the voices'),
+        h('button', { class: 'btn small ghost', 'data-tip': 'Frees the space the voices use. They download again when needed.', onclick: async (e: Event) => { const b = e.target as HTMLButtonElement; b.disabled = true; await forgetVoices(); b.textContent = 'Voices deleted'; } }, '🗑 Delete downloaded voices')),
+      voiceStore,
+      h('p', { class: 'muted small' }, 'Voices: Supertonic 2 by Supertone (OpenRAIL-M) and Piper by Rhasspy with the VCTK voices (CC BY 4.0, University of Edinburgh), running in your browser.'),
       app.state ? h('p', { class: 'muted small' }, `Difficulty: ${app.state.difficulty}${app.state.rules.permadeath ? ' · permadeath' : ''}${app.state.rules.limitedRest ? ' · limited rest' : ''} (chosen at character creation).`) : null,
       app.state ? h('div', { class: 'set-row' }, h('span', null, 'Difficulty'), h('select', { onchange: (e: Event) => { app.state!.difficulty = (e.target as HTMLSelectElement).value as any; } },
         ['storyteller', 'adventurer', 'veteran', 'tactician'].map((d) => h('option', { value: d, selected: app.state!.difficulty === d }, d)))) : null);
@@ -46,6 +58,8 @@ export function openSettings(app: App): void {
     document.documentElement.style.setProperty('--font-scale', String(settings().fontScale));
     applyVolumes();
     applyNarrationVolume();
+    applySpeechVolume();
+    if (k === 'voices') { if (v === 'off' || v === 'ask') stopSpeech(); else prepareVoices(); }
     render();
   };
   render();

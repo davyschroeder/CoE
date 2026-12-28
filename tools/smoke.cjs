@@ -367,12 +367,19 @@ async function desktop(browser, width, height) {
   await ctx.addInitScript(() => { try { if (!localStorage.getItem('coe.settings')) localStorage.setItem('coe.settings', JSON.stringify({ cpuSpeed: 'normal' })); } catch {} });
   const page = await ctx.newPage();
   const errors = watch(page, label);
+  const voiceDownloads = [];
+  page.on('request', (r) => { if (/huggingface\.co|piper_phonemize|ort-wasm/.test(r.url())) voiceDownloads.push(r.url()); });
   await page.goto(BASE); await page.waitForTimeout(800);
   await page.screenshot({ path: path.join(SHOTS, `${label}-1-menu.png`) });
   await createCharacter(page, label);
   await page.waitForTimeout(1500);
   check(!!(await page.$('.dialogue')), `${label}: the opening dialogue appears`);
+  check(await page.$eval('.dialogue .voice-bar', (e) => getComputedStyle(e).display !== 'none' && /Voice acting/.test(e.textContent)).catch(() => false), `${label}: the first dialogue offers voice acting`);
   await page.screenshot({ path: path.join(SHOTS, `${label}-2-intro.png`) });
+  const noVoices = await page.$('.dialogue .voice-bar button.ghost');
+  if (noVoices) { await noVoices.click(); await page.waitForTimeout(200); }
+  check(await page.$eval('.dialogue .voice-bar', (e) => getComputedStyle(e).display === 'none').catch(() => true), `${label}: choosing No voices hides the offer`);
+  check(voiceDownloads.length === 0, `${label}: nothing is downloaded for the voices until they are chosen${voiceDownloads.length ? ' (' + voiceDownloads[0] + ')' : ''}`);
   for (let i = 0; i < 3; i++) { const o = await page.$('.d-opt'); if (o) { await o.click(); await page.waitForTimeout(250); } }
   await page.waitForTimeout(500);
   // HUD intact (a theme once collapsed it): action bar on screen, one card per party member.

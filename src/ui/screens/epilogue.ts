@@ -5,6 +5,7 @@ import { activeCompanionIds } from '../../engine/state';
 import { relationshipSummary } from '../../engine/companionMind';
 import { evalCond } from '../../engine/conditions';
 import { ACT1_EPILOGUE } from '../../data/act1/epilogue';
+import { speak, stopSpeech } from '../../audio/voice';
 
 /** End-of-prologue summary: consequences, companions, and the honest state of the build. */
 export function showEpilogue(app: App, act = 'prologue'): void {
@@ -20,6 +21,7 @@ export function showEpilogue(app: App, act = 'prologue'): void {
   lines.push(`Brother Halric: ${f.halric_named ? 'remembered his own name at the end' : 'destroyed without ever being named'}${f.halric_rest ? ', and was laid to rest with the old rites' : ''}.`);
   lines.push(`Seeker Ysolt Ravencourt: ${({ fought: 'defeated, and now your enemy', persuaded: 'persuaded to walk away — perhaps an ally', escaped: 'evaded — and now hunting you' } as any)[String(f.ysolt_outcome)] ?? 'unknown'}.`);
   const comps = activeCompanionIds(s).map((id) => h('li', null, h('b', null, COMPANION_BY_ID[id].name), ': ', relationshipSummary(s.companions[id])));
+  speak([{ speaker: 'narrator', text: 'The fog has lifted. The bell is silent. In your pack, the Heart of Aether beats, slow and patient.' }, ...lines.map((text) => ({ speaker: 'narrator', text }))]);
   modal('The Bell That Never Rang — Epilogue', (close) => h('div', { class: 'epilogue prose' },
     h('p', null, 'The fog has lifted. The bell is silent. In your pack, the Heart of Aether beats, slow and patient.'),
     h('h4', null, 'What you leave behind'),
@@ -32,7 +34,7 @@ export function showEpilogue(app: App, act = 'prologue'): void {
       h('p', null, 'You can keep exploring Hollowmere, talk to your companions at camp, and save your game.')),
     h('div', { class: 'row' },
       h('button', { class: 'btn', onclick: () => { close(); app.autosave('epilogue'); } }, 'Continue exploring Hollowmere'),
-      h('button', { class: 'btn ghost', onclick: () => { close(); app.showMenu(); } }, 'Main menu'))), { wide: true, closable: false });
+      h('button', { class: 'btn ghost', onclick: () => { close(); app.showMenu(); } }, 'Main menu'))), { wide: true, closable: false, onClose: stopSpeech });
   // After the epilogue the party is back in Hollowmere at dawn.
   if (s.location.mapId !== 'hollowmere') app.travel('hollowmere', 25, 14);
 }
@@ -42,6 +44,7 @@ export function showAct1Epilogue(app: App): void {
   const s = app.state!;
   const f = s.flags;
   const lines = ACT1_EPILOGUE.filter((l) => { try { return evalCond(s, l.if); } catch { return false; } }).map((l) => l.text);
+  speak([{ speaker: 'narrator', text: 'Behind you, Valdros flickers between its lost lives. Ahead, the road to Solmara. Somewhere above it all, a man who never lies has learned your name.' }, ...lines.map((text) => ({ speaker: 'narrator', text }))]);
   modal('Whispers of the Veil — End of Act I', (close) => h('div', { class: 'epilogue prose' },
     h('p', null, 'Behind you, Valdros flickers between its lost lives. Ahead, the road to Solmara. Somewhere above it all, a man who never lies has learned your name.'),
     h('h4', null, 'What Act I has written'), h('ul', null, lines.map((l) => h('li', null, l))),
@@ -51,6 +54,6 @@ export function showAct1Epilogue(app: App): void {
       h('p', null, 'You can keep exploring Elyndra’s Act I regions, finish side quests and personal quests, and save your game.')),
     h('div', { class: 'row' },
       h('button', { class: 'btn', onclick: () => { close(); app.autosave('act I epilogue'); } }, 'Continue exploring'),
-      h('button', { class: 'btn ghost', onclick: () => { close(); app.showMenu(); } }, 'Main menu'))), { wide: true, closable: false });
+      h('button', { class: 'btn ghost', onclick: () => { close(); app.showMenu(); } }, 'Main menu'))), { wide: true, closable: false, onClose: stopSpeech });
   void f;
 }

@@ -25,6 +25,8 @@ import { resolveMiniatureAppearance } from '../render/miniatureAppearance';
 import { charPortrait } from '../portraits';
 import { settings, cpuDelay } from '../../core/settings';
 import { playMusic, sfx } from '../../audio/audio';
+import { speak, stopSpeech } from '../../audio/voice';
+import { ENCOUNTER_BY_ID } from '../../data/encounters';
 import { openParty } from './party';
 import { t } from '../../i18n/index';
 
@@ -123,6 +125,8 @@ export class CombatScreen implements Screen {
 
   constructor(private app: App, encounterId: string, ambush: 'party' | 'enemy' | undefined, private onDone: (r: 'victory' | 'defeat' | 'fled') => void) {
     this.cb = new Combat(app.state!, encounterId, { ambush });
+    const intro = ENCOUNTER_BY_ID[encounterId]?.intro;
+    if (intro) speak([{ speaker: 'dm', text: intro }]);
     this.canvas = h('canvas', { class: 'combat-canvas' });
     this.ctx = this.canvas.getContext('2d')!;
     this.timeline = h('div', { class: 'cb-timeline panel' });
@@ -188,6 +192,7 @@ export class CombatScreen implements Screen {
 
   unmount(): void {
     this.disposed = true;
+    stopSpeech();
     cancelAnimationFrame(this.raf);
     document.removeEventListener('visibilitychange', this.visibilityChanged);
     this.animations.clear();

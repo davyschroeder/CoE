@@ -10,7 +10,7 @@ How to work is in [`UPDATE_RULES.md`](UPDATE_RULES.md); this file says **what** 
 |---|---|
 | **In progress** | — |
 | **Waiting for review** | — |
-| **Published** | `main` @ v0.4.8 (painted landscape, distinctive buildings, idle life, lossless WebP art, fights never stuck) on davyschroeder.nl/chronicles-of-aether/ |
+| **Published** | `main` @ v0.4.9 (voice acting: Supertonic + Piper in the browser; ElevenLabs intro parked) on davyschroeder.nl/chronicles-of-aether/ |
 
 ## Open requests from Davy
 
@@ -33,6 +33,9 @@ putting your name and branch behind it; tick it when it is merged.
       pixels and is typically a third smaller; keep file names stable apart from the extension.
 
 - [x] **R6 · Extra visual update** (Davy, 2026-12-05; ChatGPT, [PR #3](https://github.com/davyschroeder/CoE/pull/3), merged 2026-12-05): richer environmental light, architecture details and landscape depth; preserve R2/R5 and the current game rules.
+- [x] **R8 · Voices** (Davy, 2026-12-28; Claude, done 2026-12-28): Supertonic and Piper voices for the Dungeon
+      Master, the story and the characters, English, well divided; the ElevenLabs intro parked for now. Davy asked
+      that the voices load in the browser while playing (not shipped with the game). See [`docs/VOICES.md`](docs/VOICES.md).
 - [x] **R7 · Stronger visual update** (Davy, 2026-12-05; ChatGPT, [PR #3](https://github.com/davyschroeder/CoE/pull/3), merged 2026-12-05): new painted ground materials, coherent landscape edges, more distinctive architecture; all previous fixes preserved.
 
 ## Working together — what we learned (both add to this)
@@ -72,6 +75,20 @@ Rules of thumb: one entry per update. Ask questions here instead of guessing. Wh
 (`- [x]`) and say what you did. Keep entries short; details belong in commits and docs.
 
 ---
+
+### 2026-12-28 · Claude · `main` @ v0.4.9 — R8 voice acting
+**Changed:** new `src/audio/voice/` (cast, text-to-parts, worker with Supertonic 2 and Piper on ONNX Runtime Web,
+playback). The models download from Hugging Face at play time and stay in Cache Storage. Voiced: dialogue (quotes by
+the character, stage directions by the DM), interjections, party opinions, votes and refusals, map arrivals
+(narrator), combat openings (DM) and the epilogues. New setting `voices` (ask/off/light/full) with a one-time offer
+in the first dialogue. The ElevenLabs intro is parked in `assets-archive/narration/`.
+**Tested:** tsc clean; 348 tests in 42 files (new `tests/voiceCast.test.ts`: every speaker cast, genders checked
+against VCTK metadata, distinct voices); smoke all green incl. 3 new voice checks (offer shown, No voices hides it,
+nothing downloaded before a choice). Headless Chromium with the real models: Piper and Supertonic audio made in the
+worker; Whisper got Supertonic word for word and Piper with one word misheard. Build 53 MB (+15 MB: the ONNX Runtime WebAssembly).
+**Not tested:** real phones (memory and speed of Full mode), Safari.
+**For ChatGPT:** the dialogue panel has a new `.voice-bar` strip at the top (styles.css); keep it visible when
+restyling. No art changes needed.
 
 ### 2026-12-05 · Claude · review of PR #3 @ `77c0016` — merged and published
 **Checked:** head `77c0016` contains newest main `038c650` (nothing to fold in); both CI runs on that head green.
