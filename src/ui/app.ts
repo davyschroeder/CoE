@@ -12,7 +12,9 @@ import { addLog, activeParty, mapRuntime } from '../engine/state';
 import { companionLeaves } from '../engine/companionMind';
 import { saveGame, loadGame } from '../engine/save';
 import { getMap, resetTriggerMemory, music } from '../engine/exploration';
-import { canLevelUp } from '../engine/character';
+import { canLevelUp, applyLevelUp, autoLevelChoices } from '../engine/character';
+import { settings } from '../core/settings';
+import { openCharacter } from './screens/character';
 import { clear, closeAllModals, toast, modal, h } from './dom';
 import { playMusic, sfx } from '../audio/audio';
 import { stopNarration } from '../audio/narration';
@@ -53,6 +55,43 @@ export class App {
     const now = performance.now();
     if (this.state && !document.hidden) this.state.playtimeSec += (now - this.lastTick) / 1000;
     this.lastTick = now;
+    this.levelUps();
+  }
+
+  private promptedLevel = 0;
+
+  /**
+   * Companions level up by themselves (unless the player chose to do it by hand), and the player is asked
+   * once per level as soon as they are back in the world, so nobody walks into the next fight a level behind.
+   */
+  levelUps(): void {
+    const s = this.state;
+    if (!s) return;
+    if (settings().companionLevelUp !== 'manual') {
+      const raised: string[] = [];
+      for (const c of s.party) {
+        if (c.kind === 'player' || c.dead) continue;
+        let up = false;
+        while (canLevelUp(c)) { applyLevelUp(c, autoLevelChoices(c)); up = true; }
+        if (up) raised.push(`${c.name.split(' ')[0]} (level ${c.level})`);
+      }
+      if (raised.length) {
+        const text = `${raised.join(', ')} grew stronger.`;
+        addLog(s, 'system', text); toast(text, 'good', 4000);
+        this.explore?.refresh();
+      }
+    }
+    const player = s.party.find((c) => c.kind === 'player');
+    const idle = this.screen === this.explore && !document.getElementById('modal-layer')?.children.length && !document.querySelector('.dialogue');
+    if (player && canLevelUp(player) && idle && this.promptedLevel !== player.level + 1) {
+      this.promptedLevel = player.level + 1;
+      sfx('levelup');
+      modal('Level up!', (close) => h('div', { class: 'narration' },
+        h('p', null, `${player.name} has enough experience to reach level ${player.level + 1}: more hit points, and new abilities to choose.`),
+        h('div', { class: 'row' },
+          h('button', { class: 'btn', onclick: () => { close(); openCharacter(this, player.id); } }, '▲ Level up now'),
+          h('button', { class: 'btn ghost', onclick: close }, 'Later'))));
+    }
   }
 
   private onKey(e: KeyboardEvent): void {
@@ -233,6 +272,7 @@ export class App {
       resetTriggerMemory();
       this.explore.refresh();
     }
+    this.levelUps();
     if (activeParty(s).some((c) => canLevelUp(c))) toast('Level up available! Open the Character sheet.', 'good', 5000);
   }
 

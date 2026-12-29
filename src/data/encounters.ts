@@ -91,13 +91,16 @@ export const ENCOUNTERS: EncounterDef[] = [
       { id: 'pillar_c', kind: 'pillar', x: 13, y: 13, hp: 10, ac: 11, name: 'Resonance Pillar' },
     ],
     intro: 'The bell that was the Bellwarden\'s body swings, and the vault fills with a sound like grief made solid. Three crystal pillars hum in answer — they are feeding him.',
-    onVictory: ['set bellwarden_defeated', 'give silver_bell_clapper 1', 'give bellbreaker 1', 'xp 300', 'quest mq_bell heart', 'dialogue bellwarden_after'],
+    onVictory: ['set bellwarden_defeated', 'give silver_bell_clapper 1', 'give bellbreaker 1', 'xp 300', 'heal half', 'log With the Bellwarden at rest, the hum of the pillars fades into a warmth that settles in your bones (everyone recovers half their health).', 'quest mq_bell heart', 'dialogue bellwarden_after'],
   },
   {
-    id: 'enc_ysolt', name: 'The Seeker', map: 'vault', music: 'boss', canFlee: false,
-    enemies: [{ t: 'seeker_ysolt', x: 13, y: 17 }, { t: 'conclave_warden', x: 11, y: 15 }, { t: 'conclave_warden', x: 15, y: 15 }],
+    // She wants you alive: losing does not end the game. One warden (two made the fight after the
+    // Bellwarden nearly unwinnable at the level a party reaches it).
+    id: 'enc_ysolt', name: 'The Seeker', map: 'vault', music: 'boss', canFlee: false, nonlethal: true,
+    enemies: [{ t: 'seeker_ysolt', x: 13, y: 17 }, { t: 'conclave_warden', x: 12, y: 15 }],
     intro: 'Ysolt Ravencourt sighs, as if you have disappointed her personally. "Very well. Wardens — alive, if convenient."',
     onVictory: ['set ysolt_outcome fought', 'xp 200', 'rep conclave -20', 'dialogue ysolt_defeated'],
+    onDefeat: ['set ysolt_outcome escaped', 'rep conclave -10', 'xp 100', 'log You come to on the vault floor, ears ringing. The wardens tried to pry the Heart from your fist and could not: it will not leave you. Boots retreat up the stair to fetch something stronger, and you are gone before they return.', 'dialogue prologue_end'],
   },
 ];
 

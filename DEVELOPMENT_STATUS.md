@@ -124,6 +124,12 @@ Made with ChatGPT as an update package and merged here; details in `docs/ISOMETR
 - **Changed during the merge:** the update shipped the original theme CSS with the two layout bugs fixed in v0.3.1 (character creation could not be finished; the HUD collapsed) — the fixed theme is kept. Six companions (Kael, Seris, Nima, Ilyra, Varek, Korr) were mapped to shared archetype faces that NPCs and player choices also use (Seris looked like Captain Dray); they keep their own painted portraits, so every companion has a unique face (guarded by `tests/visuals.test.ts`). The unused Dutch UI table was removed.
 - **Tests:** 158 in 19 files, incl. the update's projection, sprite selection, combat hit-testing, building-footprint and material-loading tests. Checked in Chromium: menu, all creation steps incl. the portrait gallery, exploration in Hollowmere, Ashenford and Valdros (ruin and other realities), the Senate Dome, world map, dialogue and a combat round — no console errors.
 
+## Balance and progression (v0.4.11)
+
+Fights are tuned to the level a party has when it reaches them (level 2 for the fog night, 3 for the
+Bellwarden); companions level up by themselves and the player is asked. Measurements, changes and how to
+re-measure: [`docs/BALANCE.md`](docs/BALANCE.md); guarded by `tests/progression.test.ts`.
+
 ## Start-up and art loading (v0.4.10)
 
 A loading screen waits until all painted art in `public/art/` is downloaded and decoded

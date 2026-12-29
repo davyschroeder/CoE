@@ -122,6 +122,7 @@ function applyEffect(s: GameState, e: string, out: Signal[], context: string): v
     case 'heal': {
       for (const c of activeParty(s)) {
         if (args[0] === 'all') { c.hp = c.maxHp; c.deathSaves = { successes: 0, failures: 0 }; c.stable = false; }
+        else if (args[0] === 'half') { c.hp = Math.min(c.maxHp, Math.max(c.hp, 0) + Math.ceil(c.maxHp / 2)); c.deathSaves = { successes: 0, failures: 0 }; c.stable = false; }
         else c.hp = Math.min(c.maxHp, c.hp + n(0));
       }
       break;

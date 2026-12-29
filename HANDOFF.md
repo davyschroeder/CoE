@@ -10,7 +10,7 @@ How to work is in [`UPDATE_RULES.md`](UPDATE_RULES.md); this file says **what** 
 |---|---|
 | **In progress** | — |
 | **Waiting for review** | — |
-| **Published** | `main` @ v0.4.10 (art loads before play; Supertonic voices for every NPC; music without an endless tone) on davyschroeder.nl/chronicles-of-aether/ |
+| **Published** | `main` @ v0.4.11 (difficulty follows progression; automatic companion level-ups) on davyschroeder.nl/chronicles-of-aether/ |
 
 ## Open requests from Davy
 
@@ -75,6 +75,15 @@ Rules of thumb: one entry per update. Ask questions here instead of guessing. Wh
 (`- [x]`) and say what you did. Keep entries short; details belong in commits and docs.
 
 ---
+
+### 2026-12-29 · Claude · `main` @ v0.4.11 — difficulty follows progression
+**Davy reported:** the first encounters were too hard. Measured: the fog-night rescues were fought at level 1
+back to back (10–23% got through), the Bellwarden at level 2 (17%), the Seeker after it was nearly unwinnable.
+**Changed:** 300 XP milestone at midnight; companions level up automatically, the player is asked; half health
+back after each rescue fight and the Bellwarden; Bellwarden 8d10+16 HP; the Seeker has one warden and a loss is
+not game over. Details and numbers: [`docs/BALANCE.md`](docs/BALANCE.md).
+**Tested:** tsc clean; 363 tests in 43 files (new `tests/progression.test.ts`); smoke all green incl. new
+level-up checks. **Please keep:** run `tests/progression.test.ts` after changing enemies or encounters.
 
 ### 2026-12-29 · Claude · `main` @ v0.4.10 — art waits, natural NPC voices, no endless tone
 **Davy reported:** old graphics flash at start-up; Old Hob sounds like browser speech; a long tone in the music.

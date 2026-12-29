@@ -469,6 +469,29 @@ async function slowArt(browser) {
   await ctx.close();
 }
 
+// Level-ups: companions rise by themselves, the player is asked once back in the world.
+async function levelUp(browser) {
+  const label = 'level up';
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+  await ctx.addInitScript(() => { try { localStorage.setItem('coe.settings', JSON.stringify({ voices: 'off' })); } catch {} });
+  const page = await ctx.newPage();
+  const errors = watch(page, label);
+  await page.goto(BASE); await page.waitForTimeout(500);
+  await createCharacter(page, label);
+  await page.waitForTimeout(1200);
+  for (let i = 0; i < 4; i++) { const o = await page.$('.d-opt'); if (o) { await o.click(); await page.waitForTimeout(250); } }
+  await page.waitForTimeout(500);
+  await page.evaluate(() => { for (const c of window.aether.state.party) c.xp = 300; });
+  await page.waitForTimeout(1600);
+  const levels = await page.evaluate(() => window.aether.state.party.map((c) => [c.kind, c.level]));
+  check(levels.filter(([k]) => k !== 'player').every(([, l]) => l === 2) && levels.find(([k]) => k === 'player')[1] === 1, `${label}: companions level up by themselves (${JSON.stringify(levels)})`);
+  check(await page.$('.modal-head:has-text("Level up!")') !== null, `${label}: the player is asked to level up`);
+  await page.click('text=Level up now'); await page.waitForTimeout(400);
+  check(await page.$('.btn.levelup') !== null, `${label}: "Level up now" opens the character sheet at the level-up button`);
+  check(errors.length === 0, `${label}: no errors in the console or network${errors.length ? '\n      ' + errors.slice(0, 8).join('\n      ') : ''}`);
+  await ctx.close();
+}
+
 async function phone(browser) {
   const label = 'phone';
   const ctx = await browser.newContext({ ...devices['Pixel 7'] });
@@ -512,6 +535,7 @@ async function blockedStorage(browser) {
     await desktop(browser, 1600, 900);
     await desktop(browser, 1280, 720);
     await slowArt(browser);
+    await levelUp(browser);
     await phone(browser);
     await blockedStorage(browser);
     await browser.close();

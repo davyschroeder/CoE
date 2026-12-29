@@ -87,7 +87,7 @@ export const ENEMIES: EnemyTemplate[] = [
     desc: 'An Ithari guardian of carved stone and singing crystal, built to keep the living away from the Anchor. Vulnerable to thunder. Its Erasure Beam recharges.',
   },
   {
-    id: 'bellwarden', name: 'The Bellwarden', type: 'echo', level: 3, abilities: ab(17, 10, 16, 10, 14, 14), ac: 14, hp: '9d10+27', speed: 5,
+    id: 'bellwarden', name: 'The Bellwarden', type: 'echo', level: 3, abilities: ab(17, 10, 16, 10, 14, 14), ac: 14, hp: '8d10+16', speed: 5,
     actions: ['m_bell_strike', 'm_toll', 'm_summon_echo'], multiattack: 2, vuln: ['radiant'], immune: ['poison'], condImmune: ['poisoned', 'charmed', 'frightened'],
     xp: 900, ai: 'boss_bellwarden', resources: { toll: 1, summon: 1 }, traits: ['pillar_ward', 'phase2'], glyph: 'B', color: '#d9b45a', boss: true, size: 1,
     desc: 'Once Brother Halric Venn, bell-ringer, in a Hollowmere where the tower never fell. Displaced into this world, he fused with his bell. While resonance pillars stand, he resists all damage except radiant and thunder and heals each round. Shatter the pillars.',

@@ -48,6 +48,12 @@ export class Harness {
       this.log.push(`${treeId}.${v.nodeId} -> ${pick.opt.text.slice(0, 60)}`);
       signals.push(...session.choose(pick.index).signals);
     }
+    // Level up as soon as the XP is there, like the game does (companions automatically, the player is asked).
+    this.levelUps();
+    if (process.env.BALANCE && !this.s.flags.__xp_logged_fog && this.s.flags.hale_briefed) {
+      this.s.flags.__xp_logged_fog = true;
+      console.log(`FOG NIGHT starts: xp ${this.s.party[0].xp} level ${this.s.party[0].level}`);
+    }
     this.process(signals);
   }
 
@@ -65,6 +71,9 @@ export class Harness {
   fight(encId: string, seed = 11): void {
     const enc = ENCOUNTER_BY_ID[encId];
     const saved = { ...this.s.location };
+    const before = this.s.party.filter((c) => this.s.activeIds.includes(c.id) || c.kind === 'player');
+    const hpBefore = Math.round(100 * before.reduce((a, c) => a + c.hp, 0) / before.reduce((a, c) => a + c.maxHp, 0));
+    let tries = 0;
     let result = '';
     for (let attempt = 0; attempt < 4 && result !== 'victory'; attempt++) {
       // Reload-on-defeat, like a player would: restore HP and retry with fresh dice.
@@ -74,8 +83,10 @@ export class Harness {
       stageFor(this.s, encId);
       const r = simulate(this.s, encId);
       expect(r.illegal, encId).toEqual([]);
-      result = r.result;
+      result = r.result; tries++;
     }
+    // BALANCE=1: report the party's level and health going into each fight, and how many tries it took.
+    if (process.env.BALANCE) console.log(`FIGHT ${encId.padEnd(24)} level ${before.map((c) => c.level).join('/')} xp ${before[0].xp} hp-before ${hpBefore}% tries ${tries} ${result}`);
     this.fights[encId] = result;
     if (result !== 'victory' && enc.onDefeat) {
       for (const c of this.s.party) { if (c.hp <= 0) c.hp = 1; c.conditions = []; }

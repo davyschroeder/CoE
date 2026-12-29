@@ -355,7 +355,7 @@ export class CombatScreen implements Screen {
         h('button', { class: 'btn', onclick: () => { close(); } }, 'Continue')), { onClose: () => this.onDone('victory') });
     } else if (r === 'defeat') {
       if (this.cb.encounter.nonlethal) {
-        modal('Beaten', (close) => h('div', { class: 'narration' }, h('p', null, 'You lose the brawl — bruised, but alive.'), h('button', { class: 'btn', onclick: close }, 'Continue')), { onClose: () => this.onDone('defeat') });
+        modal('Beaten', (close) => h('div', { class: 'narration' }, h('p', null, this.cb.encounter.id === 'enc_brawl' ? 'You lose the brawl — bruised, but alive.' : 'You are beaten — bruised, but alive.'), h('button', { class: 'btn', onclick: close }, 'Continue')), { onClose: () => this.onDone('defeat') });
       } else this.onDone('defeat');
     } else this.onDone('fled');
   }

@@ -36,7 +36,7 @@
  *   bond COMPA COMPB N       change companion bond            memory COMP VALENCE text...
  *   combat ENCOUNTER_ID      end dialogue and start combat
  *   goto MAP X Y             move party to a map position     time MINUTES   (advance clock)
- *   heal all|N               heal the party                   damage DICE [TYPE]  (each active member)
+ *   heal all|half|N          heal the party                   damage DICE [TYPE]  (each active member)
  *   rest long|short          rest                             res N   (change current resonance)
  *   unlockres                unlock Aether Resonance          resmax N
  *   instab N                 change current map instability   reveal MAP OBJ  (reveal hidden object)

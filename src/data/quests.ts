@@ -17,7 +17,7 @@ export const QUESTS: QuestDef[] = [
     summary: 'A bell has rung from a tower that fell eighty years ago. Hollowmere is forgetting itself.',
     stages: {
       festival: { objective: 'Enjoy the Festival of Lanterns. Meet the townsfolk, then hang your lantern on the Lantern Tree in the square.', journal: 'You arrived in Hollowmere on the last night of the Festival of Lanterns, when families hang lanterns "for those we have forgotten."' },
-      midnight: { objective: 'Find Captain Hale in the square and learn what happened.', journal: 'At midnight a bell tolled from the Cathedral of Saint Orlen — whose bell tower collapsed eighty years ago. Grey fog swallowed the streets. You alone heard it toll a second time.' },
+      midnight: { objective: 'Find Captain Hale in the square and learn what happened.', journal: 'At midnight a bell tolled from the Cathedral of Saint Orlen — whose bell tower collapsed eighty years ago. Grey fog swallowed the streets. You alone heard it toll a second time.', xp: 300 },
       investigate: { objective: 'Learn what you can from those who remember (Old Wenna, Sister Maren), then search the Cathedral of Saint Orlen beyond the north gate.', journal: 'Captain Hale asked for your help. People are missing, and some have woken remembering different families.' },
       cathedral: { objective: 'Search the ruined cathedral for the source of the bell and find a way below.', journal: 'The cathedral smells of burnt incense, though no one has lit any in eighty years.' },
       undercroft: { objective: 'Explore the undercroft and find where the toll is coming from.', journal: 'Beneath the cathedral lie catacombs, an old chapel, and signs of a recent excavation.' },

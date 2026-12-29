@@ -19,13 +19,15 @@ export interface Settings {
   /** Character animation: follow the device's reduced-motion setting, or always full / always subtle. */
   animation: 'device' | 'full' | 'subtle';
   companionChatter: 'low' | 'normal' | 'high';
+  /** Companions level up by themselves ('auto', the default) or wait for the player on the Character sheet. */
+  companionLevelUp: 'auto' | 'manual';
   language: 'en';
 }
 
 const KEY = 'coe.settings';
 export const DEFAULT_SETTINGS: Settings = {
   cpuSpeed: 'normal', manualDice: false, showDiceDetails: true, hideEnemyHp: false, autoEndTurn: true,
-  textSpeed: 'fast', fontScale: 1, musicVolume: 0.35, sfxVolume: 0.6, voiceVolume: 0.9, voices: 'ask', animation: 'device', companionChatter: 'normal', language: 'en',
+  textSpeed: 'fast', fontScale: 1, musicVolume: 0.35, sfxVolume: 0.6, voiceVolume: 0.9, voices: 'ask', animation: 'device', companionChatter: 'normal', companionLevelUp: 'auto', language: 'en',
 };
 
 let current: Settings = { ...DEFAULT_SETTINGS };

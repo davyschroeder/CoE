@@ -33,6 +33,7 @@ export function openSettings(app: App): void {
       chk('Show detailed dice calculations', 'showDiceDetails'),
       chk('Hide exact enemy health', 'hideEnemyHp'),
       chk('Automatically end empty turns', 'autoEndTurn'),
+      sel('Companion level-ups', 'companionLevelUp', [['auto', 'Automatic'], ['manual', 'I choose (Character sheet)']]),
       sel('Companion chatter', 'companionChatter', [['low', 'Low'], ['normal', 'Normal'], ['high', 'High']], 'How often companions make unprompted remarks and banter.'),
       h('h4', null, 'Display'),
       sel('Dialogue text speed', 'textSpeed', [['instant', 'Instant'], ['fast', 'Fast'], ['normal', 'Normal']]),

@@ -1540,7 +1540,7 @@ export const SIDE_DIALOGUES: DialogueTree[] = [
     nodes: {
       rescue: {
         speaker: 'dm',
-        effects: ['set mill_resolved', 'set mill_saved', 'add rescued_count 1', 'rep hollowmere 5'],
+        effects: ['set mill_resolved', 'set mill_saved', 'add rescued_count 1', 'rep hollowmere 5', 'heal half', 'log Abel’s family press bread and a flask of something strong into your hands. You catch your breath before going back into the fog (everyone recovers half their health).'],
         text: "The last hound comes apart like smoke in a draught, and the yard is suddenly, ringingly quiet but for the creak of the wheel. The mill door bangs open and Abel goes through it like a bull through a hedge. A moment later he's back with his whole family bundled against him: Bett, white-faced and furious, with a carving knife she hasn't put down; a boy of six with a rolling pin; and a toddler wrapped in a flour sack, who has stopped screaming and is now merely very, very offended.",
         interjections: [
           { who: 'brakka', text: "Four. All four of them. Good work. That's what we're for." },
@@ -1673,7 +1673,7 @@ export const SIDE_DIALOGUES: DialogueTree[] = [
     nodes: {
       after: {
         speaker: 'dm',
-        effects: ['set shop_resolved', 'set ysolde_saved', 'add rescued_count 1'],
+        effects: ['set shop_resolved', 'set ysolde_saved', 'add rescued_count 1', 'heal half', 'log Ysolde pours out her best restorative tonic with shaking hands, refusing payment. You catch your breath (everyone recovers half their health).'],
         text: "The last echo unravels into the fog like wet wool, and the frost on the shop windows runs down the glass in long, weeping lines. The Other Ysolde is gone. Where she stood there is only a puddle, drying fast, that smells of river. The bell over the door of Quill's Sundries jangles, and Ysolde Quill steps out, a broom held in front of her like a pike.",
         interjections: [
           { who: 'varek', text: "She didn't want to hurt anyone. She wanted her life back. I know the feeling." },
@@ -1771,7 +1771,7 @@ export const SIDE_DIALOGUES: DialogueTree[] = [
     nodes: {
       after: {
         speaker: 'dm',
-        effects: ['set well_resolved', 'set pell_safe', 'add rescued_count 1', 'quest sq_lira search'],
+        effects: ['set well_resolved', 'set pell_safe', 'add rescued_count 1', 'quest sq_lira search', 'heal half', 'log While Ilyra checks Pell over, the watch brings blankets and hot cider. You catch your breath (everyone recovers half their health).'],
         text: "The last hound dissolves into the fog it came from. Where the grey woman knelt there is nothing but a cold patch on the cobbles, already warming. Pell is crouched against the side of the well with his arms over his head and the music box crushed against his chest. He doesn't move until you say his name. Then he looks up, and his face is white, and furious, and soaked.",
         interjections: [
           { who: 'ilyra', text: "Pell. Pell, sweetheart, it's over. Are you hurt? Let me see your hands." },
