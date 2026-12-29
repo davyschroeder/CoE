@@ -1,6 +1,7 @@
 import type { Lighting, Tileset } from '../../data/maps/types';
 import type { IsoView } from './isometric';
 import { sceneLight, sceneryTime, scenerySeed as seed, type SceneLight } from './sceneAtmosphere';
+import { artImage } from './artLoader';
 
 /** Already-revealed, culled tiles supplied by either board. No game state is read. */
 export interface IsoEnvironmentTile { readonly x: number; readonly y: number; readonly ch: string; readonly dim?: boolean; }
@@ -39,9 +40,9 @@ function glow(ctx: CanvasRenderingContext2D, x: number, y: number, radius: numbe
 function atlas(): HTMLImageElement | null {
   if (failed || typeof Image === 'undefined') return null;
   if (!artwork) {
-    artwork = new Image(); artwork.decoding = 'async';
+    artwork = artImage('environment.webp');
     artwork.onerror = () => { failed = true; };
-    artwork.src = `${import.meta.env.BASE_URL}art/environment.webp`;
+    if (artwork.complete && !artwork.naturalWidth) failed = true;
   }
   if (!artwork.complete || artwork.naturalWidth < 8 || artwork.naturalHeight < 8) return null;
   if (!frames) {

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { MAIN_CAST, NPC_CAST, voiceFor, voiceKey, SUPERTONIC_STYLES } from '../src/audio/voice/cast';
+import { MAIN_CAST, NPC_CAST, NPC_FULL, voiceFor, voiceKey, styleId, SUPERTONIC_STYLES } from '../src/audio/voice/cast';
 import { splitLine, cleanForSpeech, chunkSentences, findQuotes, supertonicText } from '../src/audio/voice/script';
 import { piecesFor } from '../src/audio/voice';
 import { ALL_DIALOGUES } from '../src/data/dialogue/index';
@@ -84,6 +84,32 @@ describe('voice cast', () => {
       expect(v.rate ?? 1).toBeGreaterThan(0.75); expect(v.rate ?? 1).toBeLessThan(1.25);
       expect(v.length ?? 1).toBeGreaterThan(0.85); expect(v.length ?? 1).toBeLessThan(1.3);
     }
+  });
+
+  it('full mode: every NPC speaks with their own blend of two Supertonic voices of their gender', () => {
+    const seen = new Map<string, string>();
+    for (const id of Object.keys(NPC_CAST)) {
+      const v = voiceFor(id, 'full');
+      expect(v.engine, id).toBe('supertonic');
+      if (v.engine !== 'supertonic') continue;
+      expect(v.mix, `${id} is a blend`).toBeTruthy();
+      const { style: a } = v, { style: b, weight } = v.mix!;
+      expect(a < b, `${id}: write the pair in order`).toBe(true);
+      expect(weight).toBeGreaterThan(0.1); expect(weight).toBeLessThan(0.9);
+      const gender = NPC_GENDER[id];
+      expect(a[0] + b[0], `${id} (${gender})`).toBe(gender + gender);
+      expect(v.speed ?? 1).toBeGreaterThan(0.8); expect(v.speed ?? 1).toBeLessThan(1.15);
+      expect(v.rate ?? 1).toBeGreaterThan(0.75); expect(v.rate ?? 1).toBeLessThan(1.25);
+      const blend = styleId(v);
+      if (id !== 'ysolde_echo') {
+        expect(seen.get(blend), `${id} and ${seen.get(blend)} share ${blend}`).toBeUndefined();
+        seen.set(blend, id);
+      }
+    }
+    expect(styleId(NPC_FULL.ysolde_echo)).toBe(styleId(NPC_FULL.ysolde));
+    expect(Object.keys(NPC_FULL).sort()).toEqual(Object.keys(NPC_CAST).sort());
+    expect(styleId(NPC_FULL.hob)).toBe('M2+M5@0.5');
+    expect(voiceFor('hob', 'light')).toEqual(NPC_CAST.hob);
   });
 
   it('unknown speakers get a stable spare voice', () => {

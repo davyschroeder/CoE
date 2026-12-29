@@ -449,6 +449,26 @@ async function desktop(browser, width, height) {
   await ctx.close();
 }
 
+// A slow connection: the start screen waits for every painted atlas, so the simple stand-in figures
+// and tiles are never drawn (Davy saw them flash before the art arrived).
+async function slowArt(browser) {
+  const label = 'slow art';
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+  const page = await ctx.newPage();
+  const errors = watch(page, label);
+  const pending = new Set();
+  await page.route('**/*.webp', async (route) => { if (!/\/art\//.test(route.request().url())) return route.continue(); pending.add(route.request().url()); await new Promise((r) => setTimeout(r, 1500)); await route.continue(); pending.delete(route.request().url()); });
+  // Not waiting for the load event: that waits for the art too.
+  await page.goto(BASE, { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(300);
+  check(await page.$eval('.boot', (e) => getComputedStyle(e).display !== 'none').catch(() => false) && !(await page.$('text=New Game')), `${label}: a loading screen shows until the artwork is in`);
+  await page.waitForSelector('text=New Game', { timeout: 30000 });
+  const total = await page.evaluate(() => performance.getEntriesByType('resource').filter((e) => /\/art\//.test(e.name)).length);
+  await page.waitForTimeout(100);
+  check(pending.size === 0 && total >= 20 && !(await page.$('.boot')), `${label}: the menu opens only once all ${total} art files have arrived`);
+  check(errors.length === 0, `${label}: no errors in the console or network${errors.length ? '\n      ' + errors.slice(0, 8).join('\n      ') : ''}`);
+  await ctx.close();
+}
+
 async function phone(browser) {
   const label = 'phone';
   const ctx = await browser.newContext({ ...devices['Pixel 7'] });
@@ -491,6 +511,7 @@ async function blockedStorage(browser) {
     const browser = await chromium.launch();
     await desktop(browser, 1600, 900);
     await desktop(browser, 1280, 720);
+    await slowArt(browser);
     await phone(browser);
     await blockedStorage(browser);
     await browser.close();

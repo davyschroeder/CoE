@@ -19,15 +19,22 @@ function ensure(): AudioContext | null {
   sfxGain = ctx!.createGain();
   musicGain.connect(ctx!.destination);
   sfxGain.connect(ctx!.destination);
-  applyVolumes();
+  musicGain.gain.value = settings().musicVolume * 0.5;
+  sfxGain.gain.value = settings().sfxVolume;
   return ctx;
 }
 
 let ducked = false;
 
 export function applyVolumes(): void {
-  if (musicGain) musicGain.gain.value = settings().musicVolume * 0.5 * (ducked ? 0.3 : 1);
-  if (sfxGain) sfxGain.gain.value = settings().sfxVolume;
+  // Glide rather than jump, so ducking for a voice never clicks.
+  const set = (g: GainNode | null, v: number) => {
+    if (!g || !ctx) return;
+    g.gain.cancelScheduledValues(ctx.currentTime);
+    g.gain.setTargetAtTime(v, ctx.currentTime, 0.08);
+  };
+  set(musicGain, settings().musicVolume * 0.5 * (ducked ? 0.3 : 1));
+  set(sfxGain, settings().sfxVolume);
 }
 
 /** Lower the music while narration plays. */
@@ -115,12 +122,17 @@ export function playMusic(mood: string): void {
   const c = ensure();
   const m = MOODS[mood];
   if (!c || !m || !musicGain) return;
-  // Drone
-  for (const mult of [0.5, 0.75]) {
-    const o = c.createOscillator(); const g = c.createGain();
-    o.type = 'sine'; o.frequency.value = m.base * mult; g.gain.value = m.drone;
-    o.connect(g); g.connect(musicGain); o.start(); nodes.push(o, g);
-  }
+  // A soft pad under the melody that swells and fades, moving between the root, fourth and fifth,
+  // instead of a drone that holds one tone for as long as the mood lasts.
+  const PAD_EVERY = Math.max(4, Math.round(7000 / m.tempo));
+  const padRoots = [0, 0, 5, 7, 0, 3];
+  const pad = (n: number) => {
+    const deg = padRoots[n % padRoots.length];
+    const len = (PAD_EVERY * m.tempo) / 1000 * 1.6;
+    const f = m.base * 0.5 * 2 ** (deg / 12);
+    tone(f, len, 'sine', m.drone, musicGain, 0, len * 0.4);
+    tone(f * 1.5, len * 0.9, 'sine', m.drone * 0.45, musicGain, 0.3, len * 0.4);
+  };
   let step = 0;
   const tick = () => {
     if (Math.random() < m.density) {
@@ -128,6 +140,7 @@ export function playMusic(mood: string): void {
       const f = m.base * 2 ** (deg / 12) * (Math.random() < 0.2 ? 2 : 1);
       tone(f, m.tempo / 1000 * 2.2, m.wave, m.wave === 'sine' ? 0.12 : 0.05, musicGain, 0, 0.02);
     }
+    if (step % PAD_EVERY === 0) pad(step / PAD_EVERY);
     if (mood === 'boss' && step % 16 === 0) [1, 2.4, 3].forEach((mm, i) => tone(55 * mm, 3, 'sine', 0.12 / (i + 1), musicGain, 0, 0.005));
     step++;
   };

@@ -1,6 +1,7 @@
 import type { MiniatureAction } from './miniatureAnimation';
 import { DIRECTIONAL_SHEETS, type MiniatureAppearance } from './miniatureAppearance';
 import { articulateMiniaturePoint, fitMiniatureMesh, hoverMiniatureTransform, type MiniatureRig } from './miniatureRig';
+import { artImage } from './artLoader';
 
 /** Screen compass, clockwise from the front: S, SW, W, NW, N, NE, E, SE. */
 export type DirectionIndex = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7;
@@ -99,16 +100,14 @@ function sheetFor(name: MiniatureAppearance['sheet']): Sheet | null {
   if (!DIRECTIONAL_SHEETS.includes(name) || typeof Image === 'undefined') return null;
   let sheet = sheets.get(name);
   if (!sheet) {
-    const image = new Image();
+    const image = artImage(`directional/${name}.webp`);
     sheet = { image, ready: false, failed: false, frames: null }; sheets.set(name, sheet);
     const entry = sheet;
-    image.decoding = 'async';
     image.onload = () => {
       entry.ready = image.naturalWidth >= 16 && image.naturalHeight >= 8;
       entry.failed = !entry.ready;
     };
     image.onerror = () => { entry.failed = true; };
-    image.src = `${import.meta.env.BASE_URL}art/directional/${name}.webp`;
     if (image.complete && image.naturalWidth >= 16 && image.naturalHeight >= 8) entry.ready = true;
   }
   if (!sheet.ready || sheet.failed) return null;

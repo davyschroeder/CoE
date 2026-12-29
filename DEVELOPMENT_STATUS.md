@@ -124,11 +124,17 @@ Made with ChatGPT as an update package and merged here; details in `docs/ISOMETR
 - **Changed during the merge:** the update shipped the original theme CSS with the two layout bugs fixed in v0.3.1 (character creation could not be finished; the HUD collapsed) — the fixed theme is kept. Six companions (Kael, Seris, Nima, Ilyra, Varek, Korr) were mapped to shared archetype faces that NPCs and player choices also use (Seris looked like Captain Dray); they keep their own painted portraits, so every companion has a unique face (guarded by `tests/visuals.test.ts`). The unused Dutch UI table was removed.
 - **Tests:** 158 in 19 files, incl. the update's projection, sprite selection, combat hit-testing, building-footprint and material-loading tests. Checked in Chromium: menu, all creation steps incl. the portrait gallery, exploration in Hollowmere, Ashenford and Valdros (ruin and other realities), the Senate Dome, world map, dialogue and a combat round — no console errors.
 
-## Voice acting (v0.4.9)
+## Start-up and art loading (v0.4.10)
+
+A loading screen waits until all painted art in `public/art/` is downloaded and decoded
+(`src/ui/render/artLoader.ts`, `ART_FILES`), so the simple drawn stand-ins in the renderers never appear
+while art is on its way. If a file fails, the screen says so and offers "Try again".
+
+## Voice acting (v0.4.9, NPC voices v0.4.10)
 
 The Dungeon Master, the story narrator, the companions and every NPC speak English with Supertonic 2 and
 Piper, running in the browser; the models download from Hugging Face the first time and stay cached.
-Full mode (~360 MB) or Light mode (~93 MB, Piper only); the first dialogue asks, Settings → Audio changes it.
+Full mode (~360 MB; every NPC has their own blend of two Supertonic voices) or Light mode (~93 MB, Piper only); the first dialogue asks, Settings → Audio changes it.
 Details, cast and licences: [`docs/VOICES.md`](docs/VOICES.md). The ElevenLabs intro recording (v0.4.5) is
 parked in `assets-archive/narration/` for now; `src/data/narration.ts` says how to restore it.
 

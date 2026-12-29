@@ -7,7 +7,7 @@ keeps them in Cache Storage (`coe-voices-v1`), so later sessions start straight 
 
 | Mode | Engines | First download |
 |---|---|---|
-| **Full** (★ on laptops) | Supertonic 2 for the Dungeon Master and nine companions, Piper for the rest | about 360 MB |
+| **Full** (★ on laptops) | Supertonic 2 for the Dungeon Master, nine companions and every NPC; Piper for the narrator and Korr | about 360 MB |
 | **Light** (★ on phones) | Piper for everyone | about 93 MB |
 | Off | — | nothing |
 
@@ -22,9 +22,13 @@ the volume and deletes the downloaded voices. In Full mode Piper speaks until Su
   Orren M4 (soft, friendly), Brakka F1 (low, steady), Nima F2 (bright, playful), Tessa F3 (clear),
   Seris F4 (crisp, confident), Ilyra F5 (kind, gentle). Korr: Piper p237 (Fife), pitched down.
   Light mode gives each companion their own VCTK speaker of the same gender.
-- **NPCs:** each one has their own VCTK speaker (British, Irish, Scottish, Welsh and other English
-  accents), chosen by gender, age and character. Children are pitched up; the wyrm, the sentinel and the
-  Bellwarden are pitched down and slowed.
+- **NPCs, Full mode:** each one has their own blend of two Supertonic voices of their gender
+  (`NPC_FULL`; e.g. Old Hob is half M2 "deep", half M5 "warm", slowed and a little lower). A style
+  between two voices is a new voice that sounds just as natural; no blend is used twice.
+- **NPCs, Light mode:** each one has their own VCTK speaker (British, Irish, Scottish, Welsh and other
+  English accents), chosen by gender, age and character.
+- Children are pitched up; the wyrm, the sentinel and the Bellwarden are pitched down and slowed.
+- The game never uses the browser's own speech: every line is Supertonic or Piper.
 
 Who says what (`src/audio/voice/script.ts`): in a character's line, the quoted words are spoken by the
 character and the stage directions around them by the Dungeon Master, like an audiobook. Companion

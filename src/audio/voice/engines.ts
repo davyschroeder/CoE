@@ -76,9 +76,23 @@ export class Supertonic {
     return new Supertonic(cfg, indexer, dp, enc, est, voc);
   }
 
+  /** `id` is a voice ("M2") or a blend of two ("M2+M5@0.5": half way from M2 to M5). */
   private async style(id: string): Promise<{ ttl: ort.Tensor; dp: ort.Tensor }> {
     const have = this.styles.get(id);
     if (have) return have;
+    const blend = /^(\w+)\+(\w+)@([\d.]+)$/.exec(id);
+    if (blend) {
+      const [a, b] = await Promise.all([this.style(blend[1]), this.style(blend[2])]);
+      const w = Number(blend[3]);
+      const mix = (x: ort.Tensor, y: ort.Tensor) => {
+        const p = x.data as Float32Array, q = y.data as Float32Array, out = new Float32Array(p.length);
+        for (let i = 0; i < p.length; i++) out[i] = p[i] * (1 - w) + q[i] * w;
+        return new ort.Tensor('float32', out, x.dims);
+      };
+      const s = { ttl: mix(a.ttl, b.ttl), dp: mix(a.dp, b.dp) };
+      this.styles.set(id, s);
+      return s;
+    }
     const j = await fetchJson<StyleJson>(SUPERTONIC_FILES.style(id));
     const flat = (d: unknown) => Float32Array.from((d as number[]).flat(Infinity as 1) as number[]);
     const s = { ttl: new ort.Tensor('float32', flat(j.style_ttl.data), j.style_ttl.dims), dp: new ort.Tensor('float32', flat(j.style_dp.data), j.style_dp.dims) };

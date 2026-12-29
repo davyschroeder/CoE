@@ -8,6 +8,7 @@ import { drawDirectionalMiniature } from './directionalMiniatures';
 import { resolveMiniatureAppearance } from './miniatureAppearance';
 import { drawTerrainDetail, terrainDetailKey, terrainFamily, type TerrainNeighbors } from './terrainDetail';
 import { drawEnvironmentProp } from './environment';
+import { artImage } from './artLoader';
 export { drawIsoEnvironment, drawIsoAtmosphere, type IsoEnvironmentTile } from './environment';
 
 /** A 2:1 diamond camera. Integer world coordinates identify tile centres. */
@@ -114,7 +115,7 @@ const artFrames = new WeakMap<HTMLImageElement, AtlasFrame[]>();
 function getArtAtlas(name: AtlasName): HTMLImageElement | null {
   if (typeof Image === 'undefined') return null;
   let im = artAtlases.get(name);
-  if (!im) { im = new Image(); im.src = `${import.meta.env.BASE_URL}art/${name}.webp`; artAtlases.set(name, im); }
+  if (!im) { im = artImage(`${name}.webp`); artAtlases.set(name, im); }
   return im.complete && im.naturalWidth ? im : null;
 }
 function atlasFrame(im: HTMLImageElement, index: number): AtlasFrame {

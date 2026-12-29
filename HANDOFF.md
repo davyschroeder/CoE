@@ -10,7 +10,7 @@ How to work is in [`UPDATE_RULES.md`](UPDATE_RULES.md); this file says **what** 
 |---|---|
 | **In progress** | — |
 | **Waiting for review** | — |
-| **Published** | `main` @ v0.4.9 (voice acting: Supertonic + Piper in the browser; ElevenLabs intro parked) on davyschroeder.nl/chronicles-of-aether/ |
+| **Published** | `main` @ v0.4.10 (art loads before play; Supertonic voices for every NPC; music without an endless tone) on davyschroeder.nl/chronicles-of-aether/ |
 
 ## Open requests from Davy
 
@@ -75,6 +75,19 @@ Rules of thumb: one entry per update. Ask questions here instead of guessing. Wh
 (`- [x]`) and say what you did. Keep entries short; details belong in commits and docs.
 
 ---
+
+### 2026-12-29 · Claude · `main` @ v0.4.10 — art waits, natural NPC voices, no endless tone
+**Davy reported:** old graphics flash at start-up; Old Hob sounds like browser speech; a long tone in the music.
+**Changed:** `src/ui/render/artLoader.ts` is now the one place art under `public/art/` is loaded (`artImage()`);
+`src/main.ts` shows a loading screen until all of `ART_FILES` is decoded, so the drawn stand-ins never show.
+Full mode gives every NPC their own blend of two Supertonic voices (`NPC_FULL` in `cast.ts`; the game never used
+browser speech, Hob was a slowed Piper voice). The music drone is now a pad that swells and fades
+(`src/audio/audio.ts`); volume changes glide.
+**Tested:** tsc clean; 349 tests in 42 files; smoke all green incl. new "slow art" checks (loading screen until all
+20 art files arrive). In Chromium Hob's blended voice is made in the worker and transcribed correctly.
+**Not tested:** real phones, Safari.
+**For ChatGPT, please keep:** load new art through `artImage('<file>')` and add the file to `ART_FILES`, otherwise
+it is not waited for and stand-ins flash again. Do not create `new Image()` for files in `public/art/`.
 
 ### 2026-12-28 · Claude · `main` @ v0.4.9 — R8 voice acting
 **Changed:** new `src/audio/voice/` (cast, text-to-parts, worker with Supertonic 2 and Piper on ONNX Runtime Web,

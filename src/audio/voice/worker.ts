@@ -3,6 +3,7 @@
  * Voice worker: loads the speech engines and turns text into audio off the main thread.
  * Requests are handled one at a time; requests older than a `cancel` are skipped.
  */
+import { styleId } from './cast';
 import { Piper, Supertonic, type Pcm } from './engines';
 import type { VoiceSpec } from './cast';
 
@@ -39,7 +40,7 @@ async function synth(id: number, text: string, voice: VoiceSpec): Promise<void> 
   if (id < cancelledBefore) return;
   const started = performance.now();
   let out: Pcm;
-  if (voice.engine === 'supertonic') out = await (await load('supertonic') as Supertonic).synth(text, voice.style, voice.speed ?? 1);
+  if (voice.engine === 'supertonic') out = await (await load('supertonic') as Supertonic).synth(text, styleId(voice), voice.speed ?? 1);
   else out = await (await load('piper') as Piper).synth(text, voice.speaker, voice.length ?? 1);
   const pcm = out.pcm.slice();
   post({ t: 'pcm', id, pcm, sampleRate: out.sampleRate, ms: performance.now() - started }, [pcm.buffer]);

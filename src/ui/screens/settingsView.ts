@@ -46,7 +46,7 @@ export function openSettings(app: App): void {
         'The voices are open text-to-speech models that your browser downloads from Hugging Face the first time, then keeps. Full gives the Dungeon Master and the companions the most natural voices; Light is smaller and easier on phones.'),
       rng('Voice volume', 'voiceVolume', 0, 1, 0.05),
       !VOICES_AVAILABLE ? null : h('div', { class: 'set-row' },
-        h('button', { class: 'btn small', onclick: () => speak([{ speaker: 'dm', text: 'The lanterns are lit, and the road ahead is long.' }, { speaker: 'comp:kael', text: '“Stay close. And keep your purse closer.”' }]) }, '▶ Test the voices'),
+        h('button', { class: 'btn small', onclick: () => speak([{ speaker: 'dm', text: 'The lanterns are lit, and the road ahead is long.' }, { speaker: 'comp:kael', text: '“Stay close. And keep your purse closer.”' }, { speaker: 'hob', text: "“Evenin'! You're not from here, I can tell. Locals don't look up.”" }]) }, '▶ Test the voices'),
         h('button', { class: 'btn small ghost', 'data-tip': 'Frees the space the voices use. They download again when needed.', onclick: async (e: Event) => { const b = e.target as HTMLButtonElement; b.disabled = true; await forgetVoices(); b.textContent = 'Voices deleted'; } }, '🗑 Delete downloaded voices')),
       voiceStore,
       h('p', { class: 'muted small' }, 'Voices: Supertonic 2 by Supertone (OpenRAIL-M) and Piper by Rhasspy with the VCTK voices (CC BY 4.0, University of Edinburgh), running in your browser.'),

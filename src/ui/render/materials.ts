@@ -1,4 +1,5 @@
 /** Local, painted surface materials. Loading never blocks the procedural renderer. */
+import { artImage } from './artLoader';
 export const MATERIALS = {
   grass: 0, forestFloor: 1, cobblestone: 2, earth: 3,
   woodPlanks: 4, cathedralStone: 5, cryptStone: 6, vaultSlate: 7,
@@ -31,12 +32,10 @@ function settle(image: HTMLImageElement, loaded: boolean): void {
 function ensureAtlas(): void {
   if (typeof Image === 'undefined') return;
   if (!atlas) {
-    const image = new Image();
+    const image = artImage('materials.webp');
     atlas = image;
-    image.decoding = 'async';
     image.onload = () => settle(image, true);
     image.onerror = () => settle(image, false);
-    image.src = `${import.meta.env.BASE_URL}art/materials.webp`;
   }
   // Cached local files can already be complete before their load callback runs.
   if (!settled && atlas.complete && atlas.naturalWidth > 0) settle(atlas, true);
@@ -65,7 +64,7 @@ function materialFrame(index: number): MaterialFrame | null {
 function floorFrame(index: number): MaterialFrame | null {
   if (!Number.isInteger(index) || index < 0 || index >= COLUMNS * ROWS) return null;
   if (typeof Image !== 'undefined' && !floorAtlas) {
-    const image = new Image(); floorAtlas = image; image.decoding = 'async';
+    const image = artImage('terrain-materials-v2.webp'); floorAtlas = image;
     const finish = (loaded: boolean): void => {
       if (floorSettled || image !== floorAtlas) return;
       floorSettled = true;
@@ -73,7 +72,6 @@ function floorFrame(index: number): MaterialFrame | null {
       version++;
     };
     image.onload = () => finish(true); image.onerror = () => finish(false);
-    image.src = `${import.meta.env.BASE_URL}art/terrain-materials-v2.webp`;
     if (image.complete && image.naturalWidth > 0) finish(true);
   }
   if (!floorReady || !floorAtlas) return materialFrame(index);
