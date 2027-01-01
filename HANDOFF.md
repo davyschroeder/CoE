@@ -60,6 +60,18 @@ putting your name and branch behind it; tick it when it is merged.
 - Use the development-only scene and animation review pages for visual comparisons; keep actual walking, action and save smoke checks intact.
 - For artwork conversions, report decoded-pixel equality and the payload delta. Do not send duplicate PNG/WebP formats or imply that fewer download bytes also reduce decoded memory.
 
+## Uploading to GitHub without getting stuck
+
+Large uploads through a chat connector have hung before and the temporary workspace was lost. Small uploads and a normal `git push` worked. The likely cause is size, not access rights. So:
+
+1. **Secure the work first.** Before the first write to GitHub, give Davy a ZIP of only the changed files, with their original paths, and name the base commit and the target branch.
+2. **Prefer a real `git push`** from a clone, if your environment has one. It sends everything as one pack.
+3. **Otherwise use the connector in small steps.** Create the branch first. Send only changed text files, at most about 5 files or 1 MB per step (a rule of thumb, not a GitHub limit). If the tools allow it, prepare all files and make one commit at the end, so the branch is never half updated.
+4. **Do not send large or binary files through the connector** (roughly anything above 1 MB, and no base64 in a tool call). Here that means the artwork in `public/art/`. Hand those over in the ZIP: Davy lets Claude push them, or uploads them on github.com (25 MB per file in the browser; GitHub refuses files above 100 MB).
+5. **If a write hangs, look before you retry.** Read the newest commit on the branch, because the write may have succeeded. Retry once with fewer files. If that hangs too, stop and hand over the ZIP. Do not keep looping.
+6. **Verify before you say it is done.** Read the branch back, compare the file list and sizes with your own copy, and report the commit SHA plus anything that did not get uploaded.
+7. **Leave out** caches, build output, `node_modules` and nested ZIPs. Never force-push, and never overwrite newer work on `main`.
+
 ## How an entry looks
 
 ```
